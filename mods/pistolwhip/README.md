@@ -6,7 +6,7 @@ MelonLoader mod that sends haptic events to the Third Space Vest daemon over TCP
 
 ## What to install
 
-Install **`ThirdSpace_PistolWhip.dll`** into `Pistol Whip/Mods/`.
+Install **`TSCHaptics_PistolWhip.dll`** into `Pistol Whip/Mods/`.
 
 Do **not** install `PistolWhip_bhaptics.dll` from the NexusMods dump. That file is the original Tactsuit mod (bHaptics Player). It was the Harmony-patch reference for our C# source; it does not talk to this daemon.
 
@@ -25,7 +25,7 @@ cd pistolwhip-mod
 ./build.ps1 -GameDir "F:\SteamLibrary\steamapps\common\Pistol Whip"
 ```
 
-That writes `ThirdSpace_PistolWhip.dll` into this folder. **Install Mod** in the Electron UI copies it into the game `Mods/` directory (and will try to build first if the DLL is missing).
+That writes `TSCHaptics_PistolWhip.dll` into this folder. **Install Mod** in the Electron UI copies it into the game `Mods/` directory (and will try to build first if the DLL is missing).
 
 ## Installation
 

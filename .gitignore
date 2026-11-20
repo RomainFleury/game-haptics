@@ -189,20 +189,6 @@ _ReSharper*/
 .idea/
 *.sln.iml
 
-# SimHub Plugin specific
-# Ignore build outputs and Visual Studio artifacts
-simhub-plugin/**/bin/
-simhub-plugin/**/obj/
-simhub-plugin/.vs/
-simhub-plugin/**/*.pdb
-simhub-plugin/**/*.cache
-# Ignore all DLLs (including SDK DLLs in lib/ and libs/ folders)
-simhub-plugin/**/*.dll
-# Ignore Visual Studio user-specific files
-simhub-plugin/**/*.suo
-simhub-plugin/**/*.user
-simhub-plugin/**/*.userosscache
-simhub-plugin/**/*.sln.docstates
 misc-documentations/bhaptics-svg-24-nov/mordhau/exampleMod/heartbeatmod/HeartbeatModWindowsClient.pak
 misc-documentations/bhaptics-svg-24-nov/mordhau/modManager/autoloaderwindowsclient/AutoLoaderWindowsClient.pak
 /misc-documentations/bhaptics-svg-24-nov/mordhau/Mods

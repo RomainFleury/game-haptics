@@ -49,21 +49,21 @@ const MOD_CONFIG = {
   "pistolwhip": {
     name: "Pistol Whip",
     directory: "pistolwhip",
-    files: ["ThirdSpace_PistolWhip.dll"],
+    files: ["TSCHaptics_PistolWhip.dll"],
     targetFolder: "Mods",
     description: "MelonLoader TCP client for Pistol Whip haptic feedback",
   },
   "battlesister": {
     name: "Warhammer 40,000: Battle Sister",
     directory: "battlesister",
-    files: ["ThirdSpace_BattleSister.dll"],
+    files: ["TSCHaptics_BattleSister.dll"],
     targetFolder: "Mods",
     description: "MelonLoader TCP client for Battle Sister haptic feedback",
   },
   "gunmancontracts": {
     name: "Gunman Contracts Standalone",
     directory: "gunmancontracts",
-    files: ["ThirdSpace_GunmanContracts.dll"],
+    files: ["TSCHaptics_GunmanContracts.dll"],
     targetFolder: "Mods",
     description: "MelonLoader TCP client for Gunman Contracts haptic feedback",
   },
@@ -82,7 +82,7 @@ const MOD_CONFIG = {
   "titanfall2": {
     name: "Titanfall 2",
     directory: "titanfall2",
-    files: ["ThirdSpace_Titanfall2.dll", "ThirdSpace_Titanfall2/mod.json"],
+    files: ["TSCHaptics_Titanfall2.dll", "TSCHaptics_Titanfall2/mod.json"],
     targetFolder: "plugins + mods (Northstar)",
     description: "Northstar / TF2VR plugin + mod package for Titanfall 2 haptic feedback",
   },

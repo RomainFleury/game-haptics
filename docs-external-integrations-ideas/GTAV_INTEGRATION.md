@@ -90,7 +90,7 @@ Based on GTA V gameplay, we should capture:
 | Event Category | Events | Haptic Mapping Strategy |
 |----------------|--------|------------------------|
 | **Combat** | Player damage, death, weapon fire, reload | Directional damage (angle-based), recoil on front cells |
-| **Vehicles** | Crash, acceleration, braking, cornering, speed | Similar to SimHub racing (G-forces, impacts) |
+| **Vehicles** | Crash, acceleration, braking, cornering, speed | G-forces and impacts |
 | **Explosions** | Explosion nearby, explosion damage | All cells, intensity based on distance |
 | **Environment** | Falling, landing, water entry | Directional (front/back based on impact) |
 | **Health** | Low health heartbeat, healing | Subtle pulse on front left (heart) |
@@ -365,7 +365,7 @@ web/electron/ipc/
 
 - **CS2**: HTTP GSI approach (we'll use TCP instead for lower latency)
 - **Alyx**: Log file watching (we'll use real-time hooks instead)
-- **SimHub**: Telemetry-based (we'll hook game state directly)
+- **Telemetry plugins**: We'll hook game state directly instead
 
 **Key Patterns to Apply**:
 - Directional damage mapping (angle-based)

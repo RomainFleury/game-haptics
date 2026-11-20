@@ -1,7 +1,7 @@
 /**
  * IPC handlers for Warhammer 40,000: Battle Sister.
  *
- * Installs ThirdSpace_BattleSister.dll. Do not install BattleSister_bhaptics.dll
+ * Installs TSCHaptics_BattleSister.dll. Do not install BattleSister_bhaptics.dll
  * (NexusMods Tactsuit dump) — that talks to bHaptics Player, not this daemon.
  */
 
@@ -14,7 +14,7 @@ const battlesisterStorage = require("../battlesisterStorage.cjs");
 const { detectMelonLoader, MELON_MISSING_WARNING } = require("../melonLoaderDetect.cjs");
 
 const IS_PACKAGED = !process.env.VITE_DEV_SERVER_URL;
-const MOD_DLL = "ThirdSpace_BattleSister.dll";
+const MOD_DLL = "TSCHaptics_BattleSister.dll";
 
 function repoRoot() {
   return path.resolve(__dirname, "..", "..", "..");
@@ -30,8 +30,8 @@ function getModSourcePath() {
   const root = repoRoot();
   const candidates = [
     path.join(root, "mods", "battlesister"),
-    path.join(root, "battlesister-mod", "ThirdSpace_BattleSister", "bin", "Release"),
-    path.join(root, "battlesister-mod", "ThirdSpace_BattleSister", "bin", "Debug"),
+    path.join(root, "battlesister-mod", "TSCHaptics_BattleSister", "bin", "Release"),
+    path.join(root, "battlesister-mod", "TSCHaptics_BattleSister", "bin", "Debug"),
   ];
   for (const dir of candidates) {
     if (fs.existsSync(path.join(dir, MOD_DLL))) return dir;
@@ -194,6 +194,11 @@ function registerBattleSisterHandlers(getMainWindow) {
       const destDir = modsFolder(gameDir);
       fs.mkdirSync(destDir, { recursive: true });
       fs.copyFileSync(sourcePath, path.join(destDir, MOD_DLL));
+      const legacyPath = path.join(destDir, "ThirdSpace_BattleSister.dll");
+      if (fs.existsSync(legacyPath)) {
+        fs.unlinkSync(legacyPath);
+        console.log("[battlesister] Removed legacy ThirdSpace_BattleSister.dll");
+      }
 
       const melon = detectMelonLoader(gameDir);
       if (!melon.installed) {

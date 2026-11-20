@@ -1,7 +1,7 @@
 /**
  * IPC handlers for Pistol Whip integration.
  *
- * Installable artifact is ThirdSpace_PistolWhip.dll (TCP client to daemon 5050).
+ * Installable artifact is TSCHaptics_PistolWhip.dll (TCP client to daemon 5050).
  * The NexusMods dump at
  *   misc-documentations/achived-untested-mods/pistolwhip-mod/bHaptics-nexusmods/
  * is the original PistolWhip_bhaptics.dll used as a Harmony-patch reference only —
@@ -17,14 +17,14 @@ const pistolwhipStorage = require("../pistolwhipStorage.cjs");
 const { detectMelonLoader, MELON_MISSING_WARNING } = require("../melonLoaderDetect.cjs");
 
 const IS_PACKAGED = !process.env.VITE_DEV_SERVER_URL;
-const MOD_DLL = "ThirdSpace_PistolWhip.dll";
+const MOD_DLL = "TSCHaptics_PistolWhip.dll";
 
 function repoRoot() {
   return path.resolve(__dirname, "..", "..", "..");
 }
 
 /**
- * Directory that contains ThirdSpace_PistolWhip.dll.
+ * Directory that contains TSCHaptics_PistolWhip.dll.
  * Packaged app: resources/mods/pistolwhip/
  * Dev: mods/pistolwhip/ or a local MSBuild output folder.
  */
@@ -41,8 +41,8 @@ function getModSourcePath() {
   const root = repoRoot();
   const candidates = [
     path.join(root, "mods", "pistolwhip"),
-    path.join(root, "pistolwhip-mod", "ThirdSpace_PistolWhip", "bin", "Release"),
-    path.join(root, "pistolwhip-mod", "ThirdSpace_PistolWhip", "bin", "Debug"),
+    path.join(root, "pistolwhip-mod", "TSCHaptics_PistolWhip", "bin", "Release"),
+    path.join(root, "pistolwhip-mod", "TSCHaptics_PistolWhip", "bin", "Debug"),
   ];
   for (const dir of candidates) {
     if (fs.existsSync(path.join(dir, MOD_DLL))) {
@@ -238,6 +238,11 @@ function registerPistolWhipHandlers(getMainWindow) {
       fs.mkdirSync(destDir, { recursive: true });
       const destPath = path.join(destDir, MOD_DLL);
       fs.copyFileSync(sourcePath, destPath);
+      const legacyPath = path.join(destDir, "ThirdSpace_PistolWhip.dll");
+      if (fs.existsSync(legacyPath)) {
+        fs.unlinkSync(legacyPath);
+        console.log("[pistolwhip] Removed legacy ThirdSpace_PistolWhip.dll");
+      }
       console.log(`[pistolwhip] Copied ${MOD_DLL} -> ${destPath}`);
 
       const melon = detectMelonLoader(gameDir);

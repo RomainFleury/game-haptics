@@ -7,7 +7,7 @@ This folder contains documentation and strategies for integrating the Third Spac
 These documents outline approaches, patterns, and implementation strategies for connecting the Third Space Vest to various external systems beyond the core debugger functionality. This includes:
 
 - Game integrations (via mods, APIs, telemetry)
-- Platform integrations (SimHub, other haptic systems)
+- Platform integrations (other haptic systems)
 - Protocol bridges and adapters
 - Event streaming and telemetry systems
 
@@ -56,14 +56,6 @@ These documents outline approaches, patterns, and implementation strategies for 
   - Embedded in daemon with UI panel
   - ✅ **IMPLEMENTED**
 
-- **`SIMHUB_IRACING_INTEGRATION.md`** - SimHub integration for 90+ sim racing games
-  - C# plugin using SimHub SDK (IDataPlugin interface)
-  - Supports iRacing, Assetto Corsa, F1, Forza, BeamNG, etc.
-  - TCP connection to Python daemon (port 5050)
-  - Effects: braking, acceleration, G-forces, impacts, gear shifts, rumble
-  - WPF settings UI with intensity controls
-  - ✅ **IMPLEMENTED** - See `simhub-plugin/`
-
 - **`SUPERHOTVR_INTEGRATION.md`** - SUPERHOT VR integration via MelonLoader mod
   - Fork of OWO_SuperhotVR mod with TCP client instead of OWO SDK
   - 12 events: death, gunfire (pistol/shotgun/uzi), punch, throw, parry, mindwave
@@ -81,7 +73,7 @@ These documents outline approaches, patterns, and implementation strategies for 
 - **`BATTLESISTER_INTEGRATION.md`** - Warhammer 40,000: Battle Sister via MelonLoader TCP
   - Harmony patches from [BattleSister_bhaptics](https://github.com/floh-bhaptics/BattleSister_bhaptics)
   - Events: bolter/grenade-launcher fire, melee, two-hand brace, directional hits, explosions, death, low health
-  - Steam App ID 1733890; install `ThirdSpace_BattleSister.dll` (not the NexusMods bHaptics DLL)
+  - Steam App ID 1733890; install `TSCHaptics_BattleSister.dll` (not the NexusMods bHaptics DLL)
   - ✅ **IMPLEMENTED** - See `battlesister-mod/`
 
 - **`GUNMANCONTRACTS_INTEGRATION.md`** - Gunman Contracts Standalone via MelonLoader TCP
@@ -89,7 +81,7 @@ These documents outline approaches, patterns, and implementation strategies for 
   - Recoil inspiration from [GunmanContracts_Provolver](https://github.com/Astienth/GunmanContracts_Provolver) (fire + dual wield)
   - Events: pistol/shotgun/rifle/bow fire, directional hits, gun+knife holsters, mag eject/reload, cocking, chest ammo pouch, low-HP heartbeat loop, healing
   - Per-event enable/disable on the integration page (defaults all ON)
-  - Steam App ID 2421750; install `ThirdSpace_GunmanContracts.dll`
+  - Steam App ID 2421750; install `TSCHaptics_GunmanContracts.dll`
   - ✅ **IMPLEMENTED** - See `gunmancontracts-mod/`
 
 - **`CYBERPUNK_INTEGRATION.md`** - Cyberpunk 2077 via RED4ext + redscript TCP
@@ -121,7 +113,6 @@ These documents outline approaches, patterns, and implementation strategies for 
 This folder will grow as new integration strategies are developed for:
 - Other game modding frameworks
 - Native game APIs (GSI, etc.)
-- SimHub plugins
 - Other haptic device bridges
 
 ## Usage

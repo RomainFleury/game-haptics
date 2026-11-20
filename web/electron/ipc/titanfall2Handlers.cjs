@@ -1,7 +1,7 @@
 /**
  * IPC handlers for Titanfall 2 integration (flat Northstar + CircuitLord VR).
  *
- * Northstar plugin: titanfall2-mod/ThirdSpace_Titanfall2
+ * Northstar plugin: titanfall2-mod/TSCHaptics_Titanfall2
  * Event hooks adapted from https://github.com/floh-bhaptics/Titanfall2VR_bhaptics
  *
  * Install copies the same DLL + mod into every detected Northstar profile
@@ -15,8 +15,8 @@ const { spawnSync } = require("child_process");
 const { getDaemonBridge } = require("../daemonBridge.cjs");
 const titanfall2Storage = require("../titanfall2Storage.cjs");
 
-const PLUGIN_DLL = "ThirdSpace_Titanfall2.dll";
-const MOD_FOLDER = "ThirdSpace_Titanfall2";
+const PLUGIN_DLL = "TSCHaptics_Titanfall2.dll";
+const MOD_FOLDER = "TSCHaptics_Titanfall2";
 const KNOWN_PROFILES = ["TF2VR", "R2Northstar"];
 const IS_PACKAGED = !process.env.VITE_DEV_SERVER_URL;
 
@@ -91,7 +91,7 @@ function getModSourceDir() {
   if (fs.existsSync(path.join(bundled, "mod.json"))) {
     return bundled;
   }
-  const dir = path.join(repoRoot(), "titanfall2-mod", "ThirdSpace_Titanfall2", "mod", MOD_FOLDER);
+  const dir = path.join(repoRoot(), "titanfall2-mod", "TSCHaptics_Titanfall2", "mod", MOD_FOLDER);
   return fs.existsSync(path.join(dir, "mod.json")) ? dir : null;
 }
 
@@ -202,6 +202,19 @@ function installIntoProfile(profileDir, sourceDll, sourceMod) {
   fs.mkdirSync(modsDir, { recursive: true });
   fs.copyFileSync(sourceDll, path.join(pluginsDir, PLUGIN_DLL));
   fs.cpSync(sourceMod, modsDir, { recursive: true });
+
+  // Remove pre-TSCHaptics plugin / mod folder so Northstar only loads one copy.
+  const legacyDll = path.join(pluginsDir, "ThirdSpace_Titanfall2.dll");
+  if (fs.existsSync(legacyDll)) {
+    fs.unlinkSync(legacyDll);
+    console.log("[titanfall2] Removed legacy ThirdSpace_Titanfall2.dll");
+  }
+  const legacyMod = path.join(profileDir, "mods", "ThirdSpace_Titanfall2");
+  if (fs.existsSync(legacyMod)) {
+    fs.rmSync(legacyMod, { recursive: true, force: true });
+    console.log("[titanfall2] Removed legacy mods/ThirdSpace_Titanfall2");
+  }
+
   return {
     plugins: path.join(pluginsDir, PLUGIN_DLL),
     mods: modsDir,

@@ -18,4 +18,4 @@ Needs a .NET 6 or 8 SDK. If MelonLoader is installed in Battle Sister, pass that
 ./build.ps1 -GameDir "C:\path\to\Battle Sister"
 ```
 
-Otherwise the script can compile against another game's `MelonLoader\net6` (same MelonLoader/Harmony DLLs). Copy `..\mods\battlesister\ThirdSpace_BattleSister.dll` into `Battle Sister/Mods/` after MelonLoader is installed, or use **Install Mod** in the Electron UI.
+Otherwise the script can compile against another game's `MelonLoader\net6` (same MelonLoader/Harmony DLLs). Copy `..\mods\battlesister\TSCHaptics_BattleSister.dll` into `Battle Sister/Mods/` after MelonLoader is installed, or use **Install Mod** in the Electron UI.

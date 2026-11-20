@@ -33,14 +33,14 @@ cd titanfall2-mod
 Or:
 
 ```powershell
-msbuild ThirdSpace_Titanfall2.sln /p:Configuration=Release /p:Platform=x64
+msbuild TSCHaptics_Titanfall2.sln /p:Configuration=Release /p:Platform=x64
 ```
 
 Output:
 
-- `bin\x64\Release\ThirdSpace_Titanfall2.dll`
-- `mods\titanfall2\ThirdSpace_Titanfall2.dll` (copied by `build.ps1`)
-- `bin\x64\Release\ThirdSpace_Titanfall2.zip` (plugins + mods layout)
+- `bin\x64\Release\TSCHaptics_Titanfall2.dll`
+- `mods\titanfall2\TSCHaptics_Titanfall2.dll` (copied by `build.ps1`)
+- `bin\x64\Release\TSCHaptics_Titanfall2.zip` (plugins + mods layout)
 
 ## Install
 
@@ -57,11 +57,11 @@ Copy into each profile you use:
 ```
 Titanfall2\
 ├─ TF2VR\                 (VR)
-│  ├─ plugins\ThirdSpace_Titanfall2.dll
-│  └─ mods\ThirdSpace_Titanfall2\
+│  ├─ plugins\TSCHaptics_Titanfall2.dll
+│  └─ mods\TSCHaptics_Titanfall2\
 └─ R2Northstar\           (flat)
-   ├─ plugins\ThirdSpace_Titanfall2.dll
-   └─ mods\ThirdSpace_Titanfall2\
+   ├─ plugins\TSCHaptics_Titanfall2.dll
+   └─ mods\TSCHaptics_Titanfall2\
 ```
 
 Log lines are prefixed `[THIRDSPACE]` in that profile’s `logs` folder.

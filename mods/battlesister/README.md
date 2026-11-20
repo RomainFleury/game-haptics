@@ -4,7 +4,7 @@ MelonLoader mod that sends haptic events to the Third Space Vest daemon over TCP
 
 **Status:** BETA — Harmony patches adapted from [BattleSister_bhaptics](https://github.com/floh-bhaptics/BattleSister_bhaptics).
 
-Do **not** install `BattleSister_bhaptics.dll` from the NexusMods dump (`BattleSister_bhaptics.zip-1-2-0-0-1690973096`). That file talks to bHaptics Player. Install **`ThirdSpace_BattleSister.dll`**.
+Do **not** install `BattleSister_bhaptics.dll` from the NexusMods dump (`BattleSister_bhaptics.zip-1-2-0-0-1690973096`). That file talks to bHaptics Player. Install **`TSCHaptics_BattleSister.dll`**.
 
 ## Build
 
@@ -15,7 +15,7 @@ cd battlesister-mod
 ./build.ps1 -GameDir "D:\Jeux\SteamLibrary\steamapps\common\Battle Sister"
 ```
 
-That writes `ThirdSpace_BattleSister.dll` into this folder. **Install Mod** in the Electron UI copies it into the game `Mods/` directory (and will try to build first if the DLL is missing).
+That writes `TSCHaptics_BattleSister.dll` into this folder. **Install Mod** in the Electron UI copies it into the game `Mods/` directory (and will try to build first if the DLL is missing).
 
 ## Installation
 

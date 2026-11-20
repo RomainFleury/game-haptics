@@ -20,13 +20,13 @@ Warhammer 40,000: Battle Sister is a VR shooter by Pixel Toys / Soul Assembly (S
 
 `MelonGame`: `"Pixel Toys"`, `"Battle Sister"`.
 
-The NexusMods dump `BattleSister_bhaptics.zip-1-2-0-0-1690973096` is the original Tactsuit DLL (bHaptics Player). Do **not** install it for this vest — install `ThirdSpace_BattleSister.dll` instead.
+The NexusMods dump `BattleSister_bhaptics.zip-1-2-0-0-1690973096` is the original Tactsuit DLL (bHaptics Player). Do **not** install it for this vest — install `TSCHaptics_BattleSister.dll` instead.
 
 ## Architecture
 
 ```
 Battle Sister (Unity/Il2Cpp)
-  MelonLoader → ThirdSpace_BattleSister.dll
+  MelonLoader → TSCHaptics_BattleSister.dll
        TCP 5050 → Python daemon → vest / USB solenoid
 ```
 
@@ -47,5 +47,5 @@ Battle Sister (Unity/Il2Cpp)
 ## Setup
 
 1. Install MelonLoader 0.6.x+ into Battle Sister and launch once.
-2. Build `battlesister-mod/` and copy `ThirdSpace_BattleSister.dll` to `Battle Sister/Mods/` (or use Install Mod in the app).
+2. Build `battlesister-mod/` and copy `TSCHaptics_BattleSister.dll` to `Battle Sister/Mods/` (or use Install Mod in the app).
 3. Start the daemon, click **Start** on the Battle Sister page, then launch the game.

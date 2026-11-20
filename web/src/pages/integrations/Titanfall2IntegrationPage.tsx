@@ -95,7 +95,7 @@ export function Titanfall2IntegrationPage() {
   }));
 
   const modInfo: ModInfo = {
-    name: "ThirdSpace_Titanfall2 (Northstar)",
+    name: "TSCHaptics_Titanfall2 (Northstar)",
     downloadUrl: "https://github.com/CircuitLord/CircuitLordVRModInstaller",
     githubUrl: "https://github.com/floh-bhaptics/Titanfall2VR_bhaptics",
     installInstructions: [
@@ -255,7 +255,7 @@ export function Titanfall2IntegrationPage() {
         <li>
           <strong className="text-slate-300">Build</strong>{" "}
           <code className="bg-slate-800 px-1 rounded">titanfall2-mod</code> (Release|x64) to produce{" "}
-          <code className="bg-slate-800 px-1 rounded">ThirdSpace_Titanfall2.dll</code>.
+          <code className="bg-slate-800 px-1 rounded">TSCHaptics_Titanfall2.dll</code>.
         </li>
         <li>
           <strong className="text-slate-300">Install Mod</strong> into the Titanfall 2 folder, Start this integration, then launch VR or Northstar.

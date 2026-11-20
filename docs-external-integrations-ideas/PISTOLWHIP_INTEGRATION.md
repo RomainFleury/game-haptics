@@ -22,7 +22,7 @@ Pistol Whip is a rhythm-based VR shooter by Cloudhead Games. Players shoot enemi
 │  ┌─────────────────────────────────────────────────────────────┐   │
 │  │                      MelonLoader                             │   │
 │  │  ┌───────────────────────────────────────────────────────┐  │   │
-│  │  │     ThirdSpace_PistolWhip Mod (Harmony patches)       │  │   │
+│  │  │     TSCHaptics_PistolWhip Mod (Harmony patches)       │  │   │
 │  │  │                                                        │  │   │
 │  │  │  Gun.Fire() ──────────────┐                           │  │   │
 │  │  │  Gun.Reload() ────────────┤                           │  │   │
@@ -122,9 +122,9 @@ BOTH     // Position-based
 **Files to create:**
 ```
 pistolwhip-mod/
-├── ThirdSpace_PistolWhip.sln
-├── ThirdSpace_PistolWhip/
-│   ├── ThirdSpace_PistolWhip.cs    # Main mod (Harmony patches)
+├── TSCHaptics_PistolWhip.sln
+├── TSCHaptics_PistolWhip/
+│   ├── TSCHaptics_PistolWhip.cs    # Main mod (Harmony patches)
 │   ├── DaemonClient.cs              # TCP client (reuse from SuperHot)
 │   ├── HapticEvents.cs              # Event definitions
 │   └── Properties/
@@ -134,12 +134,12 @@ pistolwhip-mod/
 
 **Key code structure:**
 ```csharp
-[assembly: MelonInfo(typeof(ThirdSpace_PistolWhip), "ThirdSpace_PistolWhip", "1.0.0", "ThirdSpace")]
+[assembly: MelonInfo(typeof(TSCHaptics_PistolWhip), "TSCHaptics_PistolWhip", "1.0.0", "ThirdSpace")]
 [assembly: MelonGame("Cloudhead Games, Ltd.", "Pistol Whip")]
 
-namespace ThirdSpace_PistolWhip
+namespace TSCHaptics_PistolWhip
 {
-    public class ThirdSpace_PistolWhip : MelonMod
+    public class TSCHaptics_PistolWhip : MelonMod
     {
         public static DaemonClient daemon;
         
@@ -226,7 +226,7 @@ web/electron/ipc/pistolwhipHandlers.cjs
 
 ### Installation
 1. Install MelonLoader into Pistol Whip
-2. Download `ThirdSpace_PistolWhip.dll`
+2. Download `TSCHaptics_PistolWhip.dll`
 3. Copy to `Pistol Whip/Mods/`
 4. Start daemon and launch game
 
@@ -299,7 +299,7 @@ The game supports dual wielding, so:
 
 ## Implementation Summary
 
-✅ **Mod Created**: `pistolwhip-mod/ThirdSpace_PistolWhip/`
+✅ **Mod Created**: `pistolwhip-mod/TSCHaptics_PistolWhip/`
 - Reused Harmony patches from bHaptics/OWO mods
 - Replaced SDK calls with TCP daemon client (same pattern as SUPERHOT)
 - Handles all major events: gun fire, shotgun fire, reload (hip/shoulder), melee, player hit, death, low health, healing

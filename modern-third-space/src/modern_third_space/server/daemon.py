@@ -1860,6 +1860,7 @@ class VestDaemon:
             angle=command.angle,
             weapon=command.weapon,
             holster=command.holster,
+            two_handed=command.two_handed,
         )
         if not handled:
             return response_gunmancontracts_event(

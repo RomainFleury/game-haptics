@@ -30,7 +30,7 @@ A MelonLoader mod that provides haptic feedback for Pistol Whip using the Third 
 
 ### Step 2: Install the Mod
 
-1. Download `ThirdSpace_PistolWhip.dll` from releases
+1. Download `TSCHaptics_PistolWhip.dll` from releases
 2. Copy to `Pistol Whip/Mods/` folder
 3. That's it!
 
@@ -92,7 +92,7 @@ cd pistolwhip-mod
 ./build.ps1 -GameDir "C:\path\to\Pistol Whip"
 ```
 
-Copy `..\mods\pistolwhip\ThirdSpace_PistolWhip.dll` into `Pistol Whip/Mods/`, or use **Install Mod** in the Electron UI (it will build if needed).
+Copy `..\mods\pistolwhip\TSCHaptics_PistolWhip.dll` into `Pistol Whip/Mods/`, or use **Install Mod** in the Electron UI (it will build if needed).
 
 ## Troubleshooting
 

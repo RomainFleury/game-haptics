@@ -65,12 +65,12 @@ export function PistolWhipIntegrationPage() {
   }));
 
   const modInfo: ModInfo = {
-    name: "ThirdSpace_PistolWhip (MelonLoader)",
+    name: "TSCHaptics_PistolWhip (MelonLoader)",
     downloadUrl: "https://github.com/LavaGang/MelonLoader/releases",
     githubUrl: "https://github.com/floh-bhaptics/PistolWhip_bhaptics",
     installInstructions: [
       "Install MelonLoader 0.6.x or 0.7.x into Pistol Whip and launch once to create Mods/",
-          "Select the Pistol Whip folder below and click Install Mod (builds ThirdSpace_PistolWhip.dll if needed)",
+          "Select the Pistol Whip folder below and click Install Mod (builds TSCHaptics_PistolWhip.dll if needed)",
       "Start the vest daemon, click Start on this page, then launch Pistol Whip",
     ],
     credits: {
@@ -118,7 +118,7 @@ export function PistolWhipIntegrationPage() {
 
         <MelonModInstallStatus
           gameDir={gameDir}
-          modDllName="ThirdSpace_PistolWhip.dll"
+          modDllName="TSCHaptics_PistolWhip.dll"
           modStatus={modStatus}
           loading={loading}
           installMessage={installMessage}
@@ -176,7 +176,7 @@ export function PistolWhipIntegrationPage() {
           <strong className="text-slate-300">Install MelonLoader</strong> into Pistol Whip (0.6.x or 0.7.x for Il2Cpp), then launch once so it creates a <code className="bg-slate-800 px-1 rounded">Mods</code> folder.
         </li>
         <li>
-          <strong className="text-slate-300">Install the vest mod:</strong> select the Pistol Whip folder above and click Install Mod. That builds <code className="bg-slate-800 px-1 rounded">ThirdSpace_PistolWhip.dll</code> if needed and copies it into <code className="bg-slate-800 px-1 rounded">Mods/</code>.
+          <strong className="text-slate-300">Install the vest mod:</strong> select the Pistol Whip folder above and click Install Mod. That builds <code className="bg-slate-800 px-1 rounded">TSCHaptics_PistolWhip.dll</code> if needed and copies it into <code className="bg-slate-800 px-1 rounded">Mods/</code>.
         </li>
         <li>
           <strong className="text-slate-300">Start this integration</strong> (and the daemon) before launching the game. Events are ignored until Start is pressed.

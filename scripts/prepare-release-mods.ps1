@@ -49,20 +49,20 @@ function Require-File([string]$RelPath) {
 # --- Titanfall 2 (VS C++) ---
 if (-not $SkipTitanfall2) {
     Invoke-ModBuild "titanfall2-mod\build.ps1"
-    Require-File "mods\titanfall2\ThirdSpace_Titanfall2.dll"
-    Require-File "mods\titanfall2\ThirdSpace_Titanfall2\mod.json"
+    Require-File "mods\titanfall2\TSCHaptics_Titanfall2.dll"
+    Require-File "mods\titanfall2\TSCHaptics_Titanfall2\mod.json"
 } else {
     Write-Host "Skipping Titanfall 2 build (-SkipTitanfall2)" -ForegroundColor DarkYellow
-    Require-File "mods\titanfall2\ThirdSpace_Titanfall2.dll"
-    Require-File "mods\titanfall2\ThirdSpace_Titanfall2\mod.json"
+    Require-File "mods\titanfall2\TSCHaptics_Titanfall2.dll"
+    Require-File "mods\titanfall2\TSCHaptics_Titanfall2\mod.json"
 }
 
 # --- MelonLoader mods (.NET + MelonLoader in game install) ---
 if (-not $SkipMelon) {
     $melonMods = @(
-        @{ Script = "pistolwhip-mod\build.ps1"; Dll = "mods\pistolwhip\ThirdSpace_PistolWhip.dll" },
-        @{ Script = "battlesister-mod\build.ps1"; Dll = "mods\battlesister\ThirdSpace_BattleSister.dll" },
-        @{ Script = "gunmancontracts-mod\build.ps1"; Dll = "mods\gunmancontracts\ThirdSpace_GunmanContracts.dll" }
+        @{ Script = "pistolwhip-mod\build.ps1"; Dll = "mods\pistolwhip\TSCHaptics_PistolWhip.dll" },
+        @{ Script = "battlesister-mod\build.ps1"; Dll = "mods\battlesister\TSCHaptics_BattleSister.dll" },
+        @{ Script = "gunmancontracts-mod\build.ps1"; Dll = "mods\gunmancontracts\TSCHaptics_GunmanContracts.dll" }
     )
     foreach ($m in $melonMods) {
         try {
@@ -77,9 +77,9 @@ if (-not $SkipMelon) {
     }
 } else {
     Write-Host "Skipping Melon builds (-SkipMelon); verifying existing DLLs..." -ForegroundColor DarkYellow
-    Require-File "mods\pistolwhip\ThirdSpace_PistolWhip.dll"
-    Require-File "mods\battlesister\ThirdSpace_BattleSister.dll"
-    Require-File "mods\gunmancontracts\ThirdSpace_GunmanContracts.dll"
+    Require-File "mods\pistolwhip\TSCHaptics_PistolWhip.dll"
+    Require-File "mods\battlesister\TSCHaptics_BattleSister.dll"
+    Require-File "mods\gunmancontracts\TSCHaptics_GunmanContracts.dll"
 }
 
 # --- L4D2 VScripts (source of truth for electron-builder) ---

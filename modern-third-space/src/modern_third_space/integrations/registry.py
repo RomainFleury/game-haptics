@@ -21,8 +21,8 @@ class IntegrationType(Enum):
     """Type of integration method used to receive game events."""
     HTTP_GSI = "http_gsi"           # HTTP POST endpoint (e.g., CS2 GSI)
     LOG_FILE = "log_file"           # Console.log file watching (e.g., Alyx, L4D2)
-    TCP_CLIENT = "tcp_client"       # Game mod connects to daemon as TCP client (e.g., SimHub plugin)
-    PLUGIN = "plugin"               # External plugin (e.g., SimHub)
+    TCP_CLIENT = "tcp_client"       # Game mod connects to daemon as TCP client (e.g., MelonLoader)
+    PLUGIN = "plugin"               # External plugin (e.g., Northstar)
     SCREEN_CAPTURE = "screen_capture"  # Visual signal detection via screen capture (generic)
 
 
@@ -43,7 +43,7 @@ class GameIntegrationSpec:
     and where they are located.
     """
     # Required fields
-    game_id: str                    # Unique identifier (e.g., "cs2", "alyx", "simhub")
+    game_id: str                    # Unique identifier (e.g., "cs2", "alyx", "gunmancontracts")
     game_name: str                  # Display name (e.g., "Counter-Strike 2")
     integration_type: IntegrationType
     status: IntegrationStatus

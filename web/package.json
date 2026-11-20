@@ -21,13 +21,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/RomainFleury/libthirdspacevest-simhub.git"
+    "url": "git+https://github.com/RomainFleury/game-haptics.git"
   },
   "license": "BSD-3-Clause",
   "bugs": {
-    "url": "https://github.com/RomainFleury/libthirdspacevest-simhub/issues"
+    "url": "https://github.com/RomainFleury/game-haptics/issues"
   },
-  "homepage": "https://github.com/RomainFleury/libthirdspacevest-simhub#readme",
+  "homepage": "https://github.com/RomainFleury/game-haptics#readme",
   "dependencies": {
     "python-shell": "^5.0.0",
     "react": "^18.3.1",

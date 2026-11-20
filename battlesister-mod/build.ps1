@@ -1,4 +1,4 @@
-# Build ThirdSpace_BattleSister.dll against MelonLoader 0.7 net6 (Il2Cpp).
+# Build TSCHaptics_BattleSister.dll against MelonLoader 0.7 net6 (Il2Cpp).
 # Usage:
 #   ./build.ps1
 #   ./build.ps1 -GameDir "D:\Jeux\SteamLibrary\steamapps\common\Battle Sister"
@@ -11,7 +11,7 @@ $ErrorActionPreference = "Stop"
 $modRoot = $PSScriptRoot
 Set-Location $modRoot
 
-Write-Host "=== Third Space Vest Battle Sister Mod Build ===" -ForegroundColor Cyan
+Write-Host "=== TSCHaptics Battle Sister Mod Build ===" -ForegroundColor Cyan
 
 if (-not $GameDir) {
     $candidates = @(
@@ -55,7 +55,7 @@ if (-not $dotnet) {
     exit 1
 }
 
-$csproj = Join-Path $modRoot "ThirdSpace_BattleSister\ThirdSpace_BattleSister.csproj"
+$csproj = Join-Path $modRoot "TSCHaptics_BattleSister\TSCHaptics_BattleSister.csproj"
 $buildArgs = @("build", $csproj, "-c", "Release", "--nologo")
 if ($melonDir) {
     $buildArgs += "/p:BattleSisterDir=$melonDir"
@@ -67,7 +67,7 @@ Write-Host "Building with $melonDll"
 & dotnet @buildArgs
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-$dllPath = Join-Path $modRoot "ThirdSpace_BattleSister\bin\Release\ThirdSpace_BattleSister.dll"
+$dllPath = Join-Path $modRoot "TSCHaptics_BattleSister\bin\Release\TSCHaptics_BattleSister.dll"
 if (-not (Test-Path $dllPath)) {
     Write-Host "ERROR: DLL not found at $dllPath" -ForegroundColor Red
     exit 1
@@ -75,6 +75,6 @@ if (-not (Test-Path $dllPath)) {
 
 $destDir = Join-Path $modRoot "..\mods\battlesister"
 New-Item -ItemType Directory -Path $destDir -Force | Out-Null
-Copy-Item $dllPath (Join-Path $destDir "ThirdSpace_BattleSister.dll") -Force
+Copy-Item $dllPath (Join-Path $destDir "TSCHaptics_BattleSister.dll") -Force
 Write-Host "Built $dllPath" -ForegroundColor Green
-Write-Host "Copied to mods/battlesister/ThirdSpace_BattleSister.dll" -ForegroundColor Green
+Write-Host "Copied to mods/battlesister/TSCHaptics_BattleSister.dll" -ForegroundColor Green

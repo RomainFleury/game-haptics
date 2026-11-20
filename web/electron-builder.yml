@@ -47,21 +47,21 @@ extraResources:
       - "*.lua"
       - "README.md"
 
-  # Pistol Whip MelonLoader DLL (built ThirdSpace_PistolWhip.dll, plus README)
+  # Pistol Whip MelonLoader DLL (built TSCHaptics_PistolWhip.dll, plus README)
   - from: "../mods/pistolwhip/"
     to: "mods/pistolwhip/"
     filter:
       - "*.dll"
       - "README.md"
 
-  # Battle Sister MelonLoader DLL (built ThirdSpace_BattleSister.dll, plus README)
+  # Battle Sister MelonLoader DLL (built TSCHaptics_BattleSister.dll, plus README)
   - from: "../mods/battlesister/"
     to: "mods/battlesister/"
     filter:
       - "*.dll"
       - "README.md"
 
-  # Gunman Contracts MelonLoader DLL (built ThirdSpace_GunmanContracts.dll, plus README)
+  # Gunman Contracts MelonLoader DLL (built TSCHaptics_GunmanContracts.dll, plus README)
   - from: "../mods/gunmancontracts/"
     to: "mods/gunmancontracts/"
     filter:
@@ -138,4 +138,4 @@ portable:
 # publish:
 #   provider: github
 #   owner: YourGitHubUsername
-#   repo: libthirdspacevest-simhub
+#   repo: game-haptics

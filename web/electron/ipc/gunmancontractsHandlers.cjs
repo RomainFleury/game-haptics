@@ -1,7 +1,7 @@
 /**
  * IPC handlers for Gunman Contracts Standalone integration.
  *
- * Installable artifact is ThirdSpace_GunmanContracts.dll (TCP client to daemon 5050).
+ * Installable artifact is TSCHaptics_GunmanContracts.dll (TCP client to daemon 5050).
  * Harmony reference: https://github.com/floh-bhaptics/GunmanContracts_bhaptics
  * Recoil inspiration: https://github.com/Astienth/GunmanContracts_Provolver
  */
@@ -15,14 +15,18 @@ const gunmancontractsStorage = require("../gunmancontractsStorage.cjs");
 const { detectMelonLoader, MELON_MISSING_WARNING } = require("../melonLoaderDetect.cjs");
 
 const IS_PACKAGED = !process.env.VITE_DEV_SERVER_URL;
-const MOD_DLL = "ThirdSpace_GunmanContracts.dll";
+const MOD_DLL = "TSCHaptics_GunmanContracts.dll";
+const LEGACY_MOD_DLLS = [
+  "ThirdSpace_GunmanContracts.dll",
+  "TSC_Haptics_GunmanContracts.dll",
+];
 
 function repoRoot() {
   return path.resolve(__dirname, "..", "..", "..");
 }
 
 /**
- * Directory that contains ThirdSpace_GunmanContracts.dll.
+ * Directory that contains TSCHaptics_GunmanContracts.dll.
  * Packaged app: resources/mods/gunmancontracts/
  * Dev: mods/gunmancontracts/ or a local MSBuild output folder.
  */
@@ -39,8 +43,8 @@ function getModSourcePath() {
   const root = repoRoot();
   const candidates = [
     path.join(root, "mods", "gunmancontracts"),
-    path.join(root, "gunmancontracts-mod", "ThirdSpace_GunmanContracts", "bin", "Release"),
-    path.join(root, "gunmancontracts-mod", "ThirdSpace_GunmanContracts", "bin", "Debug"),
+    path.join(root, "gunmancontracts-mod", "TSCHaptics_GunmanContracts", "bin", "Release"),
+    path.join(root, "gunmancontracts-mod", "TSCHaptics_GunmanContracts", "bin", "Debug"),
   ];
   for (const dir of candidates) {
     if (fs.existsSync(path.join(dir, MOD_DLL))) {
@@ -250,6 +254,13 @@ function registerGunmanContractsHandlers(getMainWindow) {
       fs.mkdirSync(destDir, { recursive: true });
       const destPath = path.join(destDir, MOD_DLL);
       fs.copyFileSync(sourcePath, destPath);
+      for (const legacyName of LEGACY_MOD_DLLS) {
+        const legacyPath = path.join(destDir, legacyName);
+        if (fs.existsSync(legacyPath)) {
+          fs.unlinkSync(legacyPath);
+          console.log(`[gunmancontracts] Removed legacy ${legacyName}`);
+        }
+      }
       console.log(`[gunmancontracts] Copied ${MOD_DLL} -> ${destPath}`);
 
       const melon = detectMelonLoader(gameDir);

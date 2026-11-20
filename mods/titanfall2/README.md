@@ -4,8 +4,8 @@ Place / build artifacts here for **release packaging** and Electron **Install Mo
 
 | Path | Role |
 |------|------|
-| `ThirdSpace_Titanfall2.dll` | Northstar / TF2VR plugin |
-| `ThirdSpace_Titanfall2/` | Northstar mod (`mod.json` + vscripts) |
+| `TSCHaptics_Titanfall2.dll` | Northstar / TF2VR plugin |
+| `TSCHaptics_Titanfall2/` | Northstar mod (`mod.json` + vscripts) |
 
 ## Build
 
@@ -22,5 +22,5 @@ Release scripts (`windows/build-release.bat`, `web/scripts/build-release.mjs`) r
 ## Install (end user)
 
 1. In the app, set the Titanfall 2 game folder (with `TF2VR` and/or `R2Northstar`).
-2. Click **Install Mod** — copies plugin → `plugins\` and mod → `mods\ThirdSpace_Titanfall2\`.
+2. Click **Install Mod** — copies plugin → `plugins\` and mod → `mods\TSCHaptics_Titanfall2\`.
 3. Start the vest daemon, then **Start** Titanfall 2 integration.

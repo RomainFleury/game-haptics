@@ -12,7 +12,7 @@ Stock Steam/EA without Northstar does not load the plugin.
 | --- | --- |
 | Daemon mapping | `modern_third_space/server/titanfall2_manager.py` |
 | Protocol | `titanfall2_start` / `stop` / `status` / `event` |
-| Northstar plugin | `titanfall2-mod/` (`ThirdSpace_Titanfall2.dll`) |
+| Northstar plugin | `titanfall2-mod/` (`TSCHaptics_Titanfall2.dll`) |
 | Squirrel hooks | Adapted from Florian (`tf2vr_ts_client.nut`, `tf2vr_ts_server.nut`) |
 | Electron page | Games → Titanfall 2 |
 
@@ -25,7 +25,7 @@ Stock Steam/EA without Northstar does not load the plugin.
 
 ```powershell
 cd titanfall2-mod
-msbuild ThirdSpace_Titanfall2.sln /p:Configuration=Release /p:Platform=x64
+msbuild TSCHaptics_Titanfall2.sln /p:Configuration=Release /p:Platform=x64
 ```
 
 3. In the app: Browse to the **Titanfall 2** folder → **Install Mod (all profiles)**. That copies the same DLL + mod into every Northstar profile found (`TF2VR`, `R2Northstar`, …).

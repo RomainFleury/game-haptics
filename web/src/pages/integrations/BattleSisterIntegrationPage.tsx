@@ -65,12 +65,12 @@ export function BattleSisterIntegrationPage() {
   }));
 
   const modInfo: ModInfo = {
-    name: "ThirdSpace_BattleSister (MelonLoader)",
+    name: "TSCHaptics_BattleSister (MelonLoader)",
     downloadUrl: "https://github.com/LavaGang/MelonLoader/releases",
     githubUrl: "https://github.com/floh-bhaptics/BattleSister_bhaptics",
     installInstructions: [
       "Install MelonLoader 0.6.x+ into Battle Sister and launch once to create Mods/",
-          "Select the Battle Sister folder below and click Install Mod (builds ThirdSpace_BattleSister.dll if needed)",
+          "Select the Battle Sister folder below and click Install Mod (builds TSCHaptics_BattleSister.dll if needed)",
       "Start the vest daemon, click Start on this page, then launch the game",
     ],
     credits: {
@@ -110,7 +110,7 @@ export function BattleSisterIntegrationPage() {
         </div>
         <MelonModInstallStatus
           gameDir={gameDir}
-          modDllName="ThirdSpace_BattleSister.dll"
+          modDllName="TSCHaptics_BattleSister.dll"
           modStatus={modStatus}
           loading={loading}
           installMessage={installMessage}
@@ -168,7 +168,7 @@ export function BattleSisterIntegrationPage() {
           <strong className="text-slate-300">Install MelonLoader</strong> into Battle Sister, then launch once so it creates <code className="bg-slate-800 px-1 rounded">Mods</code>.
         </li>
         <li>
-          <strong className="text-slate-300">Install the vest mod</strong> with the button above. That builds <code className="bg-slate-800 px-1 rounded">ThirdSpace_BattleSister.dll</code> if needed and copies it into <code className="bg-slate-800 px-1 rounded">Mods/</code>.
+          <strong className="text-slate-300">Install the vest mod</strong> with the button above. That builds <code className="bg-slate-800 px-1 rounded">TSCHaptics_BattleSister.dll</code> if needed and copies it into <code className="bg-slate-800 px-1 rounded">Mods/</code>.
         </li>
         <li>
           <strong className="text-slate-300">Start this integration</strong> before launching the game.

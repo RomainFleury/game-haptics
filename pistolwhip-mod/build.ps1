@@ -1,4 +1,4 @@
-# Build ThirdSpace_PistolWhip.dll against MelonLoader 0.7 net6 (Il2Cpp).
+# Build TSCHaptics_PistolWhip.dll against MelonLoader 0.7 net6 (Il2Cpp).
 # Usage:
 #   ./build.ps1
 #   ./build.ps1 -GameDir "F:\SteamLibrary\steamapps\common\Pistol Whip"
@@ -11,7 +11,7 @@ $ErrorActionPreference = "Stop"
 $modRoot = $PSScriptRoot
 Set-Location $modRoot
 
-Write-Host "=== Third Space Vest Pistol Whip Mod Build ===" -ForegroundColor Cyan
+Write-Host "=== TSCHaptics Pistol Whip Mod Build ===" -ForegroundColor Cyan
 
 if (-not $GameDir) {
     $candidates = @(
@@ -36,7 +36,7 @@ if (-not $dotnet) {
     exit 1
 }
 
-$csproj = Join-Path $modRoot "ThirdSpace_PistolWhip\ThirdSpace_PistolWhip.csproj"
+$csproj = Join-Path $modRoot "TSCHaptics_PistolWhip\TSCHaptics_PistolWhip.csproj"
 $buildArgs = @("build", $csproj, "-c", "Release", "--nologo")
 if ($GameDir) {
     $buildArgs += "/p:PistolWhipDir=$GameDir"
@@ -46,7 +46,7 @@ Write-Host "Building with $melonDll"
 & dotnet @buildArgs
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-$dllPath = Join-Path $modRoot "ThirdSpace_PistolWhip\bin\Release\ThirdSpace_PistolWhip.dll"
+$dllPath = Join-Path $modRoot "TSCHaptics_PistolWhip\bin\Release\TSCHaptics_PistolWhip.dll"
 if (-not (Test-Path $dllPath)) {
     Write-Host "ERROR: DLL not found at $dllPath" -ForegroundColor Red
     exit 1
@@ -54,6 +54,6 @@ if (-not (Test-Path $dllPath)) {
 
 $destDir = Join-Path $modRoot "..\mods\pistolwhip"
 New-Item -ItemType Directory -Path $destDir -Force | Out-Null
-Copy-Item $dllPath (Join-Path $destDir "ThirdSpace_PistolWhip.dll") -Force
+Copy-Item $dllPath (Join-Path $destDir "TSCHaptics_PistolWhip.dll") -Force
 Write-Host "Built $dllPath" -ForegroundColor Green
-Write-Host "Copied to mods/pistolwhip/ThirdSpace_PistolWhip.dll" -ForegroundColor Green
+Write-Host "Copied to mods/pistolwhip/TSCHaptics_PistolWhip.dll" -ForegroundColor Green

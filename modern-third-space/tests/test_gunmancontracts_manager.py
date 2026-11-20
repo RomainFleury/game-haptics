@@ -10,7 +10,7 @@ from modern_third_space.server.gunmancontracts_manager import (
     map_event_to_haptics,
     normalize_enabled_events,
 )
-from modern_third_space.vest.cell_layout import LEFT_ARM, LEFT_SIDE, LOWER_CELLS, RIGHT_ARM, Cell
+from modern_third_space.vest.cell_layout import LEFT_ARM, LEFT_SIDE, LOWER_CELLS, RIGHT_ARM, RIGHT_SIDE, Cell
 
 
 def test_gun_fire_left_uses_left_arm():
@@ -26,6 +26,15 @@ def test_gun_fire_right_uses_right_arm():
     commands = map_event_to_haptics(event)
     cells = [cell for cell, _speed in commands]
     assert cells == list(RIGHT_ARM)
+
+
+def test_gun_fire_two_handed_uses_both_arms():
+    event = GunmanContractsEvent(
+        type="gun_fire",
+        params={"hand": "right", "two_handed": True},
+    )
+    cells = {cell for cell, _speed in map_event_to_haptics(event)}
+    assert cells == set(LEFT_ARM) | set(RIGHT_ARM)
 
 
 def test_rifle_fire_stronger_than_gun_fire():
@@ -105,6 +114,23 @@ def test_ammo_pouch_upper_front():
     event = GunmanContractsEvent(type="ammo_pouch")
     cells = {cell for cell, _speed in map_event_to_haptics(event)}
     assert cells == {Cell.FRONT_UPPER_LEFT, Cell.FRONT_UPPER_RIGHT}
+
+
+def test_wrist_pouch_uses_left_arm():
+    event = GunmanContractsEvent(type="wrist_pouch", params={"hand": "left"})
+    cells = [cell for cell, _speed in map_event_to_haptics(event)]
+    assert cells == list(LEFT_ARM)
+
+
+def test_explosion_uses_both_sides():
+    cells = {cell for cell, _speed in map_event_to_haptics(GunmanContractsEvent(type="explosion"))}
+    assert cells == set(LEFT_SIDE) | set(RIGHT_SIDE)
+
+
+def test_explosion_epic_includes_lower():
+    cells = {cell for cell, _speed in map_event_to_haptics(GunmanContractsEvent(type="explosion_epic"))}
+    assert set(LOWER_CELLS).issubset(cells)
+    assert set(LEFT_SIDE).issubset(cells)
 
 
 def test_heartbeat_both_front_lower():

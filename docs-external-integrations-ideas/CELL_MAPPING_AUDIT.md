@@ -110,7 +110,6 @@ All game integrations now import from the central `cell_layout.py` module:
 
 | File | Status | Notes |
 |------|--------|-------|
-| `simhub-plugin/TelemetryMapper.cs` | 🟡 CHECK | C# plugin - may need separate update |
 | Game mod documentation | 🟡 CHECK | Update haptic mapping tables |
 
 ---
@@ -182,7 +181,6 @@ Just update the hardcoded values in each file using the correct mapping.
 - [x] Update `superhot_manager.py` to use correct cells ✅
 - [x] Update `alyx_manager.py` to use correct cells ✅
 - [x] Update `cs2_manager.py` to use correct cells ✅
-- [ ] Update `simhub-plugin/TelemetryMapper.cs` if needed
 - [ ] Update integration documentation with correct cell references
 - [ ] Add unit tests to verify cell mapping
 

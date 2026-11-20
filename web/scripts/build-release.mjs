@@ -117,11 +117,11 @@ async function prepareBundledMods() {
   );
 
   const required = [
-    "mods/titanfall2/ThirdSpace_Titanfall2.dll",
-    "mods/titanfall2/ThirdSpace_Titanfall2/mod.json",
-    "mods/pistolwhip/ThirdSpace_PistolWhip.dll",
-    "mods/battlesister/ThirdSpace_BattleSister.dll",
-    "mods/gunmancontracts/ThirdSpace_GunmanContracts.dll",
+    "mods/titanfall2/TSCHaptics_Titanfall2.dll",
+    "mods/titanfall2/TSCHaptics_Titanfall2/mod.json",
+    "mods/pistolwhip/TSCHaptics_PistolWhip.dll",
+    "mods/battlesister/TSCHaptics_BattleSister.dll",
+    "mods/gunmancontracts/TSCHaptics_GunmanContracts.dll",
   ];
   for (const rel of required) {
     const full = resolve(PROJECT_ROOT, rel);
@@ -237,11 +237,11 @@ async function main() {
     } else {
       logWarning("Skipping mod rebuilds (--skip-mods); verifying existing artifacts…");
       const required = [
-        "mods/titanfall2/ThirdSpace_Titanfall2.dll",
-        "mods/titanfall2/ThirdSpace_Titanfall2/mod.json",
-        "mods/pistolwhip/ThirdSpace_PistolWhip.dll",
-        "mods/battlesister/ThirdSpace_BattleSister.dll",
-        "mods/gunmancontracts/ThirdSpace_GunmanContracts.dll",
+        "mods/titanfall2/TSCHaptics_Titanfall2.dll",
+        "mods/titanfall2/TSCHaptics_Titanfall2/mod.json",
+        "mods/pistolwhip/TSCHaptics_PistolWhip.dll",
+        "mods/battlesister/TSCHaptics_BattleSister.dll",
+        "mods/gunmancontracts/TSCHaptics_GunmanContracts.dll",
       ];
       for (const rel of required) {
         if (!existsSync(resolve(PROJECT_ROOT, rel))) {

@@ -239,6 +239,7 @@ class Command:
     angle: Optional[float] = None  # Damage angle in degrees
     weapon: Optional[str] = None  # Optional weapon class (pistol/shotgun/rifle/…)
     holster: Optional[str] = None  # Optional holster slot ("hip" | "shoulder")
+    two_handed: Optional[bool] = None  # Gunman Contracts two-handed recoil
     intensity: Optional[float] = None  # 0..1 strength multiplier (Titanfall 2 explosions, charge)
     group: Optional[str] = None  # ProTube kick group: full | heavy | pistol | rifle
     damage: Optional[float] = None  # Damage amount
@@ -295,6 +296,7 @@ class Command:
             angle=data.get("angle"),
             weapon=data.get("weapon"),
             holster=data.get("holster"),
+            two_handed=data.get("two_handed"),
             intensity=data.get("intensity"),
             group=data.get("group"),
             damage=data.get("damage"),

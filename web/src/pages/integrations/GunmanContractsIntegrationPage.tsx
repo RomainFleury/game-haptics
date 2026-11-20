@@ -28,6 +28,11 @@ const EVENT_DISPLAY_MAP: Record<string, EventDisplayInfo> = {
   slide_lock: { label: "Slide Lock (Empty)", icon: "🔒", color: "text-rose-300" },
   slide_release: { label: "Slide Release", icon: "🔓", color: "text-rose-400" },
   ammo_pouch: { label: "Chest Ammo Pouch", icon: "🎒", color: "text-teal-300" },
+  wrist_pouch: { label: "Wrist Pouch", icon: "📱", color: "text-teal-200" },
+  slowmotion: { label: "Slow Motion", icon: "⏱️", color: "text-violet-300" },
+  explosion: { label: "Explosion", icon: "💣", color: "text-orange-500" },
+  slomo_explosion: { label: "Slomo Explosion", icon: "💥", color: "text-orange-300" },
+  explosion_epic: { label: "Epic Explosion", icon: "☢️", color: "text-red-500" },
   heartbeat: { label: "Low Health Heartbeat", icon: "❤️", color: "text-pink-400" },
   heartbeat_start: { label: "Heartbeat Start", icon: "❤️", color: "text-pink-300" },
   heartbeat_stop: { label: "Heartbeat Stop", icon: "💔", color: "text-pink-500" },
@@ -51,6 +56,11 @@ const EFFECT_TOGGLE_ORDER: string[] = [
   "slide_lock",
   "slide_release",
   "ammo_pouch",
+  "wrist_pouch",
+  "slowmotion",
+  "explosion",
+  "slomo_explosion",
+  "explosion_epic",
   "heartbeat",
   "healing",
 ];
@@ -63,14 +73,25 @@ const EVENT_TOGGLE_HINTS: Record<string, string> = {
   slide_lock: "Last round — slide stays open",
   slide_release: "Slide pushed forward on empty reload",
   ammo_pouch: "Chest pouch + pickups",
+  wrist_pouch: "Smartphone grab / retract",
+  slowmotion: "Bullet-time start",
+  explosion: "Breakable explosions",
+  slomo_explosion: "Explosion during slow-mo",
+  explosion_epic: "Rook death / bomb timer",
   heartbeat: "Loops on last health bar",
 };
 
 function formatEventDetails(event: GameEvent): string {
-  const params = event.params as { hand?: string; angle?: number; holster?: string };
+  const params = event.params as {
+    hand?: string;
+    angle?: number;
+    holster?: string;
+    two_handed?: boolean;
+  };
   const parts: string[] = [];
   if (params?.hand) parts.push(params.hand);
   if (params?.holster) parts.push(params.holster);
+  if (params?.two_handed) parts.push("2H");
   if (typeof params?.angle === "number") parts.push(`${Math.round(params.angle)}°`);
   return parts.join(" ");
 }
@@ -112,12 +133,12 @@ export function GunmanContractsIntegrationPage() {
   }));
 
   const modInfo: ModInfo = {
-    name: "ThirdSpace_GunmanContracts (MelonLoader)",
+    name: "TSCHaptics_GunmanContracts (MelonLoader)",
     downloadUrl: "https://github.com/LavaGang/MelonLoader/releases",
     githubUrl: "https://github.com/floh-bhaptics/GunmanContracts_bhaptics",
     installInstructions: [
       "Install MelonLoader 0.6.x+ into Gunman Contracts Standalone and launch once to create Mods/",
-      "Select the game folder below and click Install Mod (builds ThirdSpace_GunmanContracts.dll if needed)",
+      "Select the game folder below and click Install Mod (builds TSCHaptics_GunmanContracts.dll if needed)",
       "Start the vest daemon, click Start on this page, then launch the game",
       "Optional solenoid recoil is inspired by GunmanContracts_Provolver (fire + dual wield); vest fire events come from bHaptics OnFire hooks",
     ],
@@ -162,7 +183,7 @@ export function GunmanContractsIntegrationPage() {
         </div>
         <MelonModInstallStatus
           gameDir={gameDir}
-          modDllName="ThirdSpace_GunmanContracts.dll"
+          modDllName="TSCHaptics_GunmanContracts.dll"
           modStatus={modStatus}
           loading={loading}
           installMessage={installMessage}
@@ -280,7 +301,7 @@ export function GunmanContractsIntegrationPage() {
         </li>
         <li>
           <strong className="text-slate-300">Install the vest mod</strong> with the button above. That
-          builds <code className="bg-slate-800 px-1 rounded">ThirdSpace_GunmanContracts.dll</code> if
+          builds <code className="bg-slate-800 px-1 rounded">TSCHaptics_GunmanContracts.dll</code> if
           needed and copies it into <code className="bg-slate-800 px-1 rounded">Mods/</code>.
         </li>
         <li>

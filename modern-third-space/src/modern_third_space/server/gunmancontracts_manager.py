@@ -69,6 +69,11 @@ DEFAULT_ENABLED_EVENTS: Dict[str, bool] = {
     "slide_lock": True,
     "slide_release": True,
     "ammo_pouch": True,
+    "wrist_pouch": True,
+    "slowmotion": True,
+    "explosion": True,
+    "slomo_explosion": True,
+    "explosion_epic": True,
     "heartbeat": True,
     "healing": True,
 }
@@ -143,22 +148,38 @@ def cells_for_hit_angle(angle: Optional[float]) -> List[int]:
     return list(RIGHT_SIDE)
 
 
+def _truthy(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value != 0
+    if isinstance(value, str):
+        return value.strip().lower() in ("1", "true", "yes", "on")
+    return False
+
+
 def map_event_to_haptics(event: GunmanContractsEvent) -> List[Tuple[int, int]]:
     """Map a Gunman Contracts event to vest (cell, speed) commands."""
     event_type = str(event.type or "")
     hand_left = _hand_is_left(event.params.get("hand"))
     angle = event.params.get("angle")
     holster = str(event.params.get("holster") or "hip").strip().lower()
+    two_handed = _truthy(event.params.get("two_handed"))
     commands: List[Tuple[int, int]] = []
 
     if event_type == "gun_fire":
         speed = 5
-        cells = LEFT_ARM if hand_left else RIGHT_ARM if hand_left is False else LEFT_ARM + RIGHT_ARM
+        if two_handed:
+            cells = list(LEFT_ARM) + list(RIGHT_ARM)
+        else:
+            cells = LEFT_ARM if hand_left else RIGHT_ARM if hand_left is False else LEFT_ARM + RIGHT_ARM
         commands.extend((cell, speed) for cell in cells)
 
     elif event_type == "shotgun_fire":
         speed = 8
-        if hand_left is True:
+        if two_handed:
+            cells = list(LEFT_SIDE) + list(RIGHT_SIDE)
+        elif hand_left is True:
             cells = list(LEFT_SIDE)
         elif hand_left is False:
             cells = list(RIGHT_SIDE)
@@ -168,7 +189,10 @@ def map_event_to_haptics(event: GunmanContractsEvent) -> List[Tuple[int, int]]:
 
     elif event_type == "rifle_fire":
         speed = 6
-        cells = LEFT_ARM if hand_left else RIGHT_ARM if hand_left is False else LEFT_ARM + RIGHT_ARM
+        if two_handed:
+            cells = list(LEFT_ARM) + list(RIGHT_ARM)
+        else:
+            cells = LEFT_ARM if hand_left else RIGHT_ARM if hand_left is False else LEFT_ARM + RIGHT_ARM
         commands.extend((cell, speed) for cell in cells)
 
     elif event_type == "bow_fire":
@@ -223,6 +247,25 @@ def map_event_to_haptics(event: GunmanContractsEvent) -> List[Tuple[int, int]]:
     elif event_type == "ammo_pouch":
         commands.append((Cell.FRONT_UPPER_LEFT, 3))
         commands.append((Cell.FRONT_UPPER_RIGHT, 3))
+
+    elif event_type == "wrist_pouch":
+        # Left wrist smartphone pouch (bhaptics wristpouch_l).
+        commands.extend((cell, 3) for cell in LEFT_ARM)
+
+    elif event_type == "slowmotion":
+        commands.append((Cell.FRONT_UPPER_LEFT, 4))
+        commands.append((Cell.FRONT_UPPER_RIGHT, 4))
+        commands.append((Cell.BACK_UPPER_LEFT, 4))
+        commands.append((Cell.BACK_UPPER_RIGHT, 4))
+
+    elif event_type == "explosion":
+        commands.extend((cell, 8) for cell in list(LEFT_SIDE) + list(RIGHT_SIDE))
+
+    elif event_type == "slomo_explosion":
+        commands.extend((cell, 7) for cell in list(LEFT_SIDE) + list(RIGHT_SIDE))
+
+    elif event_type == "explosion_epic":
+        commands.extend((cell, 9) for cell in list(LEFT_SIDE) + list(RIGHT_SIDE) + list(LOWER_CELLS))
 
     elif event_type == "heartbeat":
         commands.append((Cell.FRONT_LOWER_LEFT, 2))
@@ -330,6 +373,7 @@ class GunmanContractsManager:
         angle: Optional[float] = None,
         weapon: Optional[str] = None,
         holster: Optional[str] = None,
+        two_handed: Optional[bool] = None,
     ) -> bool:
         """Handle one gunmancontracts_event from the game mod. Returns False if ignored."""
         if not self._enabled:
@@ -350,6 +394,8 @@ class GunmanContractsManager:
             params["weapon"] = str(weapon)
         if holster:
             params["holster"] = str(holster)
+        if two_handed is not None:
+            params["two_handed"] = bool(two_handed)
 
         event = GunmanContractsEvent(type=name, raw=name, params=params)
         self.events_received += 1
