@@ -250,7 +250,7 @@ export function StarCitizenIntegrationPage() {
   const setupGuide = (
     <div className="space-y-3 text-sm text-slate-400">
       <p className="text-slate-300">
-        Star Citizen streams local gRPC telemetry. <strong className="text-slate-200">TSC Haptics</strong>{" "}
+        Star Citizen streams local telemetry. <strong className="text-slate-200">TSC Haptics</strong>{" "}
         Star Citizen reads that stream — no Game.log watcher and no external mod.
       </p>
       <ol className="list-decimal list-outside ml-4 space-y-2">
@@ -261,9 +261,6 @@ export function StarCitizenIntegrationPage() {
         <li>
           Confirm the game opens a listener (default{" "}
           <code className="bg-slate-800 px-1 rounded">127.0.0.1:2942</code>).
-        </li>
-        <li>
-          Use a TSC Haptics install that includes Star Citizen support (gRPC telemetry client).
         </li>
         <li>Start the TSC Haptics daemon, click Start here, then play.</li>
       </ol>
