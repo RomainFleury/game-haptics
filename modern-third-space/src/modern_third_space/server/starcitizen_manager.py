@@ -16,6 +16,7 @@ This manager:
 2. Accepts normalized JSON frames via process_frame / daemon ingest
 3. Diffs consecutive frames into haptic events
 4. Maps those events onto vest cells
+5. Pulses Recoil Link / USB solenoid on FPS and ship gunfire
 
 Schema notes are community-reconstructed and may change between LIVE/PTU
 builds. CIG has not published an official telemetry API document.
@@ -30,6 +31,12 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from ..relay.recoil import (
+    DEFAULT_RECOIL_MS,
+    clamp_duration_ms,
+    duration_ms_for_weapon,
+    parse_solenoid_settings,
+)
 from ..vest.cell_layout import (
     ALL_CELLS,
     BACK_CELLS,
@@ -45,10 +52,17 @@ logger = logging.getLogger(__name__)
 
 GameEventCallback = Callable[[str, dict], None]
 TriggerCallback = Callable[[int, int], None]
+RecoilCallback = Callable[[int], None]
 
 DEFAULT_TELEMETRY_HOST = "127.0.0.1"
 DEFAULT_TELEMETRY_PORT = 2942
 RECONNECT_SECONDS = 2.0
+# Telemetry is ~20 Hz; throttle mechanical recoil while the gunfire channel stays hot.
+FPS_RECOIL_REPEAT_MS = 90
+SHIP_RECOIL_REPEAT_MS = 110
+GUNFIRE_ACTIVE_THRESHOLD = 0.05
+
+_RECOIL_EVENTS = frozenset({"gunfire", "ship_gunfire"})
 
 # Discrete GameEventType names from sc.game.telemetry.v1
 GAME_EVENT_NAMES = {
@@ -79,6 +93,7 @@ DEFAULT_ENABLED_EVENTS: Dict[str, bool] = {
     "boost": True,
     "g_force": True,
     "gunfire": True,
+    "ship_gunfire": True,
     "stick_shaker": True,
     "quantum_travel": True,
     "annunciator_warning": True,
@@ -171,6 +186,47 @@ def cells_for_shield_face(face_index: int) -> List[int]:
     return mapping.get(int(face_index), list(ALL_CELLS))
 
 
+def classify_fire_context(snapshot: Dict[str, Any]) -> str:
+    """
+    Guess whether force_feedback.gunfire is FPS or ship/turret fire.
+
+    Telemetry does not label the weapon. Seated / pilot / gunner (or a
+    non-empty seat name) means ship context; on-foot / EVA means FPS.
+    """
+    loco = str(snapshot.get("locomotion") or "").lower()
+    role = str(snapshot.get("crew_role") or "").lower()
+    seat = str(snapshot.get("seat_name") or "").strip()
+
+    if "seated" in loco or seat:
+        return "ship"
+    if "pilot" in role or "gunner" in role:
+        return "ship"
+    if "on_foot" in loco or "eva" in loco:
+        return "fps"
+    # Occupying a named vehicle without clear locomotion still leans ship.
+    if snapshot.get("vehicle_name"):
+        return "ship"
+    return "fps"
+
+
+def recoil_duration_ms(event_type: str, intensity: Optional[float], default_ms: int) -> int:
+    """Solenoid pulse length for FPS vs ship guns."""
+    if event_type == "ship_gunfire":
+        base = duration_ms_for_weapon("rifle", default_ms)
+        try:
+            factor = float(intensity) if intensity is not None else 0.7
+        except (TypeError, ValueError):
+            factor = 0.7
+        return clamp_duration_ms(int(round(base * (0.85 + 0.35 * max(0.0, min(1.0, factor))))))
+
+    base = duration_ms_for_weapon("pistol", default_ms)
+    try:
+        factor = float(intensity) if intensity is not None else 0.6
+    except (TypeError, ValueError):
+        factor = 0.6
+    return clamp_duration_ms(int(round(base * (0.8 + 0.4 * max(0.0, min(1.0, factor))))))
+
+
 def map_event_to_haptics(event: StarCitizenEvent) -> List[Tuple[int, int]]:
     """Map a Star Citizen event to vest (cell, speed) commands."""
     event_type = str(event.type or "")
@@ -261,6 +317,11 @@ def map_event_to_haptics(event: StarCitizenEvent) -> List[Tuple[int, int]]:
     elif event_type == "gunfire":
         speed = _clamp_speed(4 + (intensity_f or 0.5) * 6)
         add([Cell.FRONT_UPPER_LEFT, Cell.FRONT_UPPER_RIGHT], speed)
+    elif event_type == "ship_gunfire":
+        # Heavier cockpit kick for ship/turret guns.
+        speed = _clamp_speed(5 + (intensity_f or 0.5) * 5)
+        add(list(FRONT_CELLS), speed)
+        add([Cell.BACK_UPPER_LEFT, Cell.BACK_UPPER_RIGHT], max(1, speed - 2))
     elif event_type == "stick_shaker":
         speed = _clamp_speed(3 + (intensity_f or 0.5) * 7)
         add(list(UPPER_CELLS), speed)
@@ -582,18 +643,28 @@ def detect_events(
 
     gunfire = float(current.get("gunfire") or 0.0)
     prev_gunfire = float(previous.get("gunfire") or 0.0)
-    if gunfire > 0.05 and gunfire >= prev_gunfire:
+    # Rising edge or clear intensity bump (not every equal sample at 20 Hz).
+    if gunfire > GUNFIRE_ACTIVE_THRESHOLD and (
+        prev_gunfire <= GUNFIRE_ACTIVE_THRESHOLD or gunfire > prev_gunfire + 0.08
+    ):
+        context = classify_fire_context(current)
+        event_name = "ship_gunfire" if context == "ship" else "gunfire"
         events.append(
             StarCitizenEvent(
-                type="gunfire",
-                raw="gunfire",
-                params={"intensity": min(1.0, gunfire)},
+                type=event_name,
+                raw=event_name,
+                params={
+                    "intensity": min(1.0, gunfire),
+                    "source": context,
+                },
             )
         )
 
     shaker = float(current.get("stick_shaker") or 0.0)
     prev_shaker = float(previous.get("stick_shaker") or 0.0)
-    if shaker > 0.05 and shaker >= prev_shaker:
+    if shaker > GUNFIRE_ACTIVE_THRESHOLD and (
+        prev_shaker <= GUNFIRE_ACTIVE_THRESHOLD or shaker > prev_shaker + 0.08
+    ):
         events.append(
             StarCitizenEvent(
                 type="stick_shaker",
@@ -652,9 +723,11 @@ class StarCitizenManager:
         self,
         on_game_event: Optional[GameEventCallback] = None,
         on_trigger: Optional[TriggerCallback] = None,
+        on_recoil: Optional[RecoilCallback] = None,
     ) -> None:
         self.on_game_event = on_game_event
         self.on_trigger = on_trigger
+        self.on_recoil = on_recoil
 
         self._running = False
         self._host = self.DEFAULT_HOST
@@ -666,6 +739,9 @@ class StarCitizenManager:
         self._connected = False
         self._grpc_available = False
         self._last_error: Optional[str] = None
+        self._solenoid_enabled = True
+        self._solenoid_recoil_ms = DEFAULT_RECOIL_MS
+        self._last_gunfire_recoil_ts = 0.0
 
         self._events_received = 0
         self._frames_received = 0
@@ -718,6 +794,7 @@ class StarCitizenManager:
         host: Optional[str] = None,
         port: Optional[int] = None,
         enabled_events: Optional[Dict[str, Any]] = None,
+        solenoid_recoil: Optional[Dict[str, Any]] = None,
     ) -> tuple[bool, Optional[str]]:
         """Start telemetry reader (and optional gRPC reconnect loop)."""
         if self._running:
@@ -729,12 +806,16 @@ class StarCitizenManager:
         except (TypeError, ValueError):
             return False, "Invalid telemetry port"
 
+        settings = parse_solenoid_settings(solenoid_recoil)
+        self._solenoid_enabled = bool(settings["enabled"])
+        self._solenoid_recoil_ms = int(settings["duration_ms"])
         self._enabled_events = normalize_enabled_events(enabled_events)
         self._previous_snapshot = None
         self._events_received = 0
         self._frames_received = 0
         self._last_event_ts = None
         self._last_event_type = None
+        self._last_gunfire_recoil_ts = 0.0
         self._connected = False
         self._last_error = None
         self._grpc_available = self._probe_grpc()
@@ -748,10 +829,11 @@ class StarCitizenManager:
         )
         self._thread.start()
         logger.info(
-            "Star Citizen telemetry started (host=%s port=%s grpc=%s)",
+            "Star Citizen telemetry started (host=%s port=%s grpc=%s solenoid=%s)",
             self._host,
             self._port,
             self._grpc_available,
+            self._solenoid_enabled,
         )
         return True, None
 
@@ -787,6 +869,11 @@ class StarCitizenManager:
                 continue
             self._apply_event(event)
             emitted.append(event)
+
+        # Sustained fire: FFB channel stays high without rising edges.
+        repeat = self._maybe_repeat_gunfire(snapshot)
+        if repeat is not None:
+            emitted.append(repeat)
         return emitted
 
     def process_event(
@@ -804,6 +891,36 @@ class StarCitizenManager:
         self._apply_event(event)
         return True
 
+    def _maybe_repeat_gunfire(
+        self, snapshot: Dict[str, Any]
+    ) -> Optional[StarCitizenEvent]:
+        """Pulse again while force_feedback.gunfire stays active (auto-fire)."""
+        gunfire = float(snapshot.get("gunfire") or 0.0)
+        if gunfire <= GUNFIRE_ACTIVE_THRESHOLD:
+            return None
+
+        context = classify_fire_context(snapshot)
+        event_name = "ship_gunfire" if context == "ship" else "gunfire"
+        if not self._enabled_events.get(event_name, True):
+            return None
+
+        interval_ms = SHIP_RECOIL_REPEAT_MS if context == "ship" else FPS_RECOIL_REPEAT_MS
+        now = time.time()
+        if (now - self._last_gunfire_recoil_ts) * 1000.0 < interval_ms:
+            return None
+
+        event = StarCitizenEvent(
+            type=event_name,
+            raw=event_name,
+            params={
+                "intensity": min(1.0, gunfire),
+                "source": context,
+                "repeat": True,
+            },
+        )
+        self._apply_event(event)
+        return event
+
     def _apply_event(self, event: StarCitizenEvent) -> None:
         self._events_received += 1
         self._last_event_ts = time.time()
@@ -815,6 +932,24 @@ class StarCitizenManager:
         for cell, speed in map_event_to_haptics(event):
             if self.on_trigger:
                 self.on_trigger(cell, speed)
+
+        if event.type in _RECOIL_EVENTS:
+            # Always stamp the throttle clock so rising-edge + same-frame
+            # sustained repeat cannot double-fire vest/recoil.
+            self._last_gunfire_recoil_ts = time.time()
+            if self._solenoid_enabled:
+                intensity = event.params.get("intensity")
+                duration_ms = recoil_duration_ms(
+                    event.type,
+                    intensity if isinstance(intensity, (int, float)) else None,
+                    self._solenoid_recoil_ms,
+                )
+                self._pulse_recoil(duration_ms)
+
+    def _pulse_recoil(self, duration_ms: int) -> None:
+        if not self.on_recoil:
+            return
+        self.on_recoil(int(duration_ms))
 
     def _probe_grpc(self) -> bool:
         try:

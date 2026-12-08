@@ -92,6 +92,20 @@ documented for future sim-pit / panel work but not wired yet.
 | `vehicle.state.quantum_travel` | aligning / traveling | Quantum spool feel |
 | `force_feedback` | gunfire, stick_shaker | Weapon / stall-style shake |
 
+### Gunfire → vest + Recoil Link
+
+`force_feedback.gunfire` drives both vest cells and mechanical recoil
+(Recoil Link when connected, else USB LC relay):
+
+| Context | Event | How we classify | Recoil |
+|---------|-------|-----------------|--------|
+| On foot / EVA | `gunfire` | locomotion on_foot/eva | pistol-scale pulse |
+| Seated / pilot / gunner | `ship_gunfire` | seated, seat name, or pilot/gunner role | heavier rifle-scale pulse |
+
+Sustained fire is throttled (~90 ms FPS / ~110 ms ship) so the ~20 Hz stream
+does not spam the solenoid. Pass `solenoid_recoil: {enabled, duration_ms}` on
+`starcitizen_start` (same schema as other games).
+
 Player world position is **not** exposed.
 
 ## Daemon commands

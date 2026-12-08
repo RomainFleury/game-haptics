@@ -292,6 +292,7 @@ class VestDaemon:
         self._starcitizen_manager = StarCitizenManager(
             on_game_event=self._on_starcitizen_game_event,
             on_trigger=self._on_starcitizen_trigger,
+            on_recoil=self._on_solenoid_recoil,
         )
 
         # Generic Screen Health Watcher manager
@@ -2137,6 +2138,7 @@ class VestDaemon:
             host=command.telemetry_host,
             port=command.telemetry_port,
             enabled_events=command.enabled_events,
+            solenoid_recoil=command.solenoid_recoil,
         )
         if success:
             await self._clients.broadcast(

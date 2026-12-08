@@ -362,6 +362,7 @@ register_integration(GameIntegrationSpec(
         "boost",
         "g_force",
         "gunfire",
+        "ship_gunfire",
         "stick_shaker",
         "quantum_travel",
         "annunciator_warning",

@@ -5,6 +5,7 @@ from __future__ import annotations
 from modern_third_space.server.starcitizen_manager import (
     StarCitizenEvent,
     StarCitizenManager,
+    classify_fire_context,
     detect_events,
     map_event_to_haptics,
     normalize_frame,
@@ -135,4 +136,119 @@ def test_manager_process_event_direct():
     mgr.start()
     assert mgr.process_event("boost", {"intensity": 0.9}) is True
     assert triggers
+    mgr.stop()
+
+
+def test_classify_fire_context_fps_vs_ship():
+    fps = normalize_frame(
+        {"actor": {"state": {"locomotion": "ACTOR_LOCOMOTION_STATE_ON_FOOT"}}}
+    )
+    ship = normalize_frame(
+        {
+            "actor": {
+                "state": {
+                    "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+                    "crewRole": "ACTOR_CREW_ROLE_PILOT",
+                    "seatName": "Pilot",
+                }
+            },
+            "vehicle": {"state": {"name": "Gladius"}},
+        }
+    )
+    assert classify_fire_context(fps) == "fps"
+    assert classify_fire_context(ship) == "ship"
+
+
+def test_detect_fps_and_ship_gunfire():
+    idle = normalize_frame(
+        {
+            "actor": {"state": {"locomotion": "ACTOR_LOCOMOTION_STATE_ON_FOOT"}},
+            "forceFeedback": {"gunfire": 0.0},
+        }
+    )
+    fps_fire = normalize_frame(
+        {
+            "actor": {"state": {"locomotion": "ACTOR_LOCOMOTION_STATE_ON_FOOT"}},
+            "forceFeedback": {"gunfire": 0.6},
+        }
+    )
+    fps_events = detect_events(fps_fire, idle)
+    assert any(e.type == "gunfire" for e in fps_events)
+
+    ship_idle = normalize_frame(
+        {
+            "actor": {
+                "state": {
+                    "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+                    "seatName": "Pilot",
+                }
+            },
+            "forceFeedback": {"gunfire": 0.0},
+        }
+    )
+    ship_fire = normalize_frame(
+        {
+            "actor": {
+                "state": {
+                    "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+                    "seatName": "Pilot",
+                }
+            },
+            "forceFeedback": {"gunfire": 0.7},
+        }
+    )
+    ship_events = detect_events(ship_fire, ship_idle)
+    assert any(e.type == "ship_gunfire" for e in ship_events)
+
+
+def test_manager_gunfire_pulses_recoil():
+    recoils: list[int] = []
+    triggers: list[tuple[int, int]] = []
+    mgr = StarCitizenManager(
+        on_trigger=lambda c, s: triggers.append((c, s)),
+        on_recoil=lambda ms: recoils.append(ms),
+    )
+    mgr.start(solenoid_recoil={"enabled": True, "duration_ms": 40})
+
+    mgr.process_frame(
+        {
+            "actor": {"state": {"locomotion": "ACTOR_LOCOMOTION_STATE_ON_FOOT"}},
+            "forceFeedback": {"gunfire": 0.0},
+        }
+    )
+    mgr.process_frame(
+        {
+            "actor": {"state": {"locomotion": "ACTOR_LOCOMOTION_STATE_ON_FOOT"}},
+            "forceFeedback": {"gunfire": 0.55},
+        }
+    )
+    assert recoils, "FPS gunfire should pulse Recoil Link / solenoid"
+    assert triggers
+
+    recoils.clear()
+    mgr.process_frame(
+        {
+            "actor": {
+                "state": {
+                    "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+                    "seatName": "Pilot",
+                }
+            },
+            "forceFeedback": {"gunfire": 0.0},
+        }
+    )
+    # Reset throttle so ship rising-edge is allowed immediately.
+    mgr._last_gunfire_recoil_ts = 0.0
+    mgr.process_frame(
+        {
+            "actor": {
+                "state": {
+                    "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+                    "seatName": "Pilot",
+                }
+            },
+            "forceFeedback": {"gunfire": 0.8},
+        }
+    )
+    assert recoils, "Ship gunfire should also pulse recoil"
     mgr.stop()
