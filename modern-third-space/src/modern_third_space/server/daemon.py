@@ -82,6 +82,7 @@ from .battlesister_manager import BattleSisterManager
 from .gunmancontracts_manager import GunmanContractsManager
 from .cyberpunk_manager import CyberpunkManager
 from .titanfall2_manager import Titanfall2Manager
+from .starcitizen_manager import StarCitizenManager
 from .ocr_settings import load_ocr_settings, save_ocr_settings
 from .screen_health_manager import ScreenHealthManager
 from .screen_ocr import list_ocr_engines, normalize_text_ocr_engine
@@ -140,6 +141,14 @@ from .protocol import (
     response_titanfall2_stop,
     response_titanfall2_status,
     response_titanfall2_event,
+    event_starcitizen_started,
+    event_starcitizen_stopped,
+    event_starcitizen_game_event,
+    response_starcitizen_start,
+    response_starcitizen_stop,
+    response_starcitizen_status,
+    response_starcitizen_ingest,
+    response_starcitizen_event,
     event_screen_health_started,
     event_screen_health_stopped,
     event_screen_health_hit,
@@ -280,6 +289,11 @@ class VestDaemon:
             on_recoil=self._on_solenoid_recoil,
         )
 
+        self._starcitizen_manager = StarCitizenManager(
+            on_game_event=self._on_starcitizen_game_event,
+            on_trigger=self._on_starcitizen_trigger,
+        )
+
         # Generic Screen Health Watcher manager
         self._ocr_settings = load_ocr_settings()
         self._screen_health_manager = ScreenHealthManager(
@@ -351,6 +365,8 @@ class VestDaemon:
             self._cyberpunk_manager.disable()
         if self._titanfall2_manager.enabled:
             self._titanfall2_manager.disable()
+        if self._starcitizen_manager.is_running:
+            self._starcitizen_manager.stop()
 
         # Disconnect USB relay if connected
         try:
@@ -650,6 +666,21 @@ class VestDaemon:
 
         if cmd_type == CommandType.TITANFALL2_EVENT:
             return await self._cmd_titanfall2_event(command)
+
+        if cmd_type == CommandType.STARCITIZEN_START:
+            return await self._cmd_starcitizen_start(command)
+
+        if cmd_type == CommandType.STARCITIZEN_STOP:
+            return await self._cmd_starcitizen_stop(command)
+
+        if cmd_type == CommandType.STARCITIZEN_STATUS:
+            return await self._cmd_starcitizen_status(command)
+
+        if cmd_type == CommandType.STARCITIZEN_INGEST:
+            return await self._cmd_starcitizen_ingest(command)
+
+        if cmd_type == CommandType.STARCITIZEN_EVENT:
+            return await self._cmd_starcitizen_event(command)
 
         # Generic Screen Health Watcher commands
         if cmd_type == CommandType.SCREEN_HEALTH_START:
@@ -2086,6 +2117,116 @@ class VestDaemon:
         )
 
     def _on_titanfall2_trigger(self, cell: int, speed: int) -> None:
+        main_device_id = self._registry.get_main_device_id()
+        if main_device_id is None:
+            return
+        controller = self._registry.get_controller(main_device_id)
+        if controller is None or not controller.status().connected:
+            return
+        controller.trigger_effect(cell, speed)
+        if self._loop is not None:
+            event = event_effect_triggered(cell, speed, device_id=main_device_id)
+            asyncio.run_coroutine_threadsafe(self._clients.broadcast(event), self._loop)
+
+    # -------------------------------------------------------------------------
+    # Star Citizen telemetry commands
+    # -------------------------------------------------------------------------
+
+    async def _cmd_starcitizen_start(self, command: Command) -> Response:
+        success, error = self._starcitizen_manager.start(
+            host=command.telemetry_host,
+            port=command.telemetry_port,
+            enabled_events=command.enabled_events,
+        )
+        if success:
+            await self._clients.broadcast(
+                event_starcitizen_started(
+                    self._starcitizen_manager.host,
+                    self._starcitizen_manager.port,
+                )
+            )
+            return response_starcitizen_start(
+                success=True,
+                host=self._starcitizen_manager.host,
+                port=self._starcitizen_manager.port,
+                req_id=command.req_id,
+            )
+        return response_starcitizen_start(
+            success=False,
+            error=error,
+            req_id=command.req_id,
+        )
+
+    async def _cmd_starcitizen_stop(self, command: Command) -> Response:
+        success = self._starcitizen_manager.stop()
+        if success:
+            await self._clients.broadcast(event_starcitizen_stopped())
+        return response_starcitizen_stop(success=success, req_id=command.req_id)
+
+    async def _cmd_starcitizen_status(self, command: Command) -> Response:
+        return response_starcitizen_status(
+            running=self._starcitizen_manager.is_running,
+            connected=self._starcitizen_manager.connected,
+            host=self._starcitizen_manager.host,
+            port=self._starcitizen_manager.port,
+            events_received=self._starcitizen_manager.events_received,
+            last_event_ts=self._starcitizen_manager.last_event_ts,
+            last_event_type=self._starcitizen_manager.last_event_type,
+            error=self._starcitizen_manager.last_error,
+            req_id=command.req_id,
+        )
+
+    async def _cmd_starcitizen_ingest(self, command: Command) -> Response:
+        if not self._starcitizen_manager.is_running:
+            return response_starcitizen_ingest(
+                success=False,
+                error="Star Citizen integration is not started",
+                req_id=command.req_id,
+            )
+        if not isinstance(command.frame, dict):
+            return response_starcitizen_ingest(
+                success=False,
+                error="frame object is required",
+                req_id=command.req_id,
+            )
+        self._starcitizen_manager.process_frame(command.frame)
+        return response_starcitizen_ingest(success=True, req_id=command.req_id)
+
+    async def _cmd_starcitizen_event(self, command: Command) -> Response:
+        if not self._starcitizen_manager.is_running:
+            return response_starcitizen_event(
+                success=False,
+                error="Star Citizen integration is not started",
+                req_id=command.req_id,
+            )
+        params = dict(command.params or {})
+        if command.intensity is not None:
+            params.setdefault("intensity", command.intensity)
+        if command.damage is not None:
+            params.setdefault("amount", command.damage)
+        if command.angle is not None:
+            params.setdefault("face", command.angle)
+        handled = self._starcitizen_manager.process_event(
+            str(command.event or ""),
+            params=params,
+        )
+        if not handled:
+            return response_starcitizen_event(
+                success=False,
+                error="Missing or disabled event",
+                req_id=command.req_id,
+            )
+        return response_starcitizen_event(success=True, req_id=command.req_id)
+
+    def _on_starcitizen_game_event(self, event_type: str, params: dict) -> None:
+        if self._loop is None:
+            return
+        asyncio.run_coroutine_threadsafe(
+            self._clients.broadcast(event_starcitizen_game_event(event_type, params)),
+            self._loop,
+        )
+
+    def _on_starcitizen_trigger(self, cell: int, speed: int) -> None:
         main_device_id = self._registry.get_main_device_id()
         if main_device_id is None:
             return

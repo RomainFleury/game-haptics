@@ -30,6 +30,10 @@ dev = [
   "pytest-asyncio>=0.21.0",
   "pillow>=10.0.0",
 ]
+starcitizen = [
+  "grpcio>=1.60",
+  "protobuf>=5",
+]
 ocr-rapid = [
   "rapidocr>=3.0",
   "onnxruntime>=1.17",

@@ -1,0 +1,200 @@
+syntax = "proto3";
+package sc.game.telemetry.v1;
+
+// Community-reconstructed schema for Star Citizen's local GameTelemetryService.
+// Not an official CIG API. Field layout may change between LIVE/PTU builds.
+// Sources: public community notes / GameGlass data reference / PTU research posts.
+
+message Gauge {
+  float current = 1;
+  float max = 2;
+}
+
+message VehicleShields {
+  float level = 1;
+  repeated float faces = 2;
+}
+
+message VehicleThrusterBoost {
+  bool engaged = 1;
+  float output = 2;
+  float reserves = 3;
+  bool critical = 4;
+}
+
+message VehicleFlightInstruments {
+  float speed = 1;
+  float hydrogen_fuel = 2;
+  optional float quantum_fuel = 3;
+  optional Gauge g_meter = 4;
+  VehicleThrusterBoost boost = 5;
+  optional float altitude = 6;
+  float radar_altitude = 7;
+  float vertical_speed_indicator = 8;
+  float atmospheric_density = 9;
+  float heading = 10;
+}
+
+message VehicleFlight {
+  VehicleFlightInstruments instruments = 3;
+}
+
+message VehicleAnnunciator {
+  enum AnnunciatorState {
+    ANNUNCIATOR_STATE_UNSPECIFIED = 0;
+    ANNUNCIATOR_STATE_NOMINAL = 1;
+    ANNUNCIATOR_STATE_OFF = 2;
+    ANNUNCIATOR_STATE_MINOR_FLASHING = 3;
+    ANNUNCIATOR_STATE_MINOR_ON = 4;
+    ANNUNCIATOR_STATE_MAJOR_FLASHING = 5;
+    ANNUNCIATOR_STATE_MAJOR_ON = 6;
+  }
+  AnnunciatorState pwr = 1;
+  AnnunciatorState wpn = 2;
+  AnnunciatorState thr = 3;
+  AnnunciatorState shld = 4;
+  AnnunciatorState cool = 5;
+  AnnunciatorState qdrv = 6;
+  AnnunciatorState radr = 7;
+  AnnunciatorState prox = 8;
+  AnnunciatorState hit = 9;
+  AnnunciatorState misl = 10;
+}
+
+message VehicleQuantumTravel {
+  enum QuantumTravelState {
+    QUANTUM_TRAVEL_STATE_UNSPECIFIED = 0;
+    QUANTUM_TRAVEL_STATE_OFF = 1;
+    QUANTUM_TRAVEL_STATE_IDLE = 2;
+    QUANTUM_TRAVEL_STATE_ALIGNING = 3;
+    QUANTUM_TRAVEL_STATE_TRAVELING = 4;
+    QUANTUM_TRAVEL_STATE_COOLDOWN = 5;
+  }
+  QuantumTravelState state = 1;
+  float spool_ratio = 2;
+  float calibration_ratio = 3;
+}
+
+message VehicleState {
+  string name = 1;
+  string class_name = 2;
+  string manufacturer = 3;
+  optional VehicleAnnunciator annunciators = 7;
+  optional VehicleFlight flight = 8;
+  optional VehicleShields shields = 10;
+  optional float health = 11;
+  optional VehicleQuantumTravel quantum_travel = 13;
+}
+
+message VehicleFrame {
+  VehicleState state = 2;
+  reserved 1;
+}
+
+message GameEvent {
+  enum GameEventType {
+    GAME_EVENT_TYPE_UNSPECIFIED = 0;
+    GAME_EVENT_TYPE_ACTOR_SPAWN = 1;
+    GAME_EVENT_TYPE_ACTOR_DEAD = 2;
+    GAME_EVENT_TYPE_ACTOR_ENTER_SEAT = 3;
+    GAME_EVENT_TYPE_ACTOR_LEAVE_SEAT = 4;
+    GAME_EVENT_TYPE_ACTOR_RESPAWN = 5;
+    GAME_EVENT_TYPE_ACTOR_DOWNED = 6;
+  }
+  GameEventType type = 1;
+}
+
+message EventsFrame {
+  repeated GameEvent events = 1;
+}
+
+message AxisFeedback {
+  float resistance = 1;
+  float damping = 2;
+}
+
+message FeedbackAxes {
+  AxisFeedback x = 1;
+  AxisFeedback y = 2;
+  AxisFeedback z = 3;
+}
+
+message ForceFeedbackFrame {
+  FeedbackAxes angular = 2;
+  FeedbackAxes linear = 3;
+  float gunfire = 4;
+  float stick_shaker = 5;
+  reserved 1;
+}
+
+message ActorVitals {
+  Gauge health = 1;
+  Gauge oxygen = 2;
+  Gauge hunger = 3;
+  Gauge thirst = 4;
+  Gauge body_temperature = 5;
+  float heart_rate = 7;
+  float gravity = 8;
+  float pressure = 9;
+  int32 intoxication_level = 10;
+  reserved 6;
+}
+
+message ActorEnvironment {
+  float external_temperature = 1;
+  float ambient_radiation_rate = 2;
+  bool breathable_atmosphere = 3;
+}
+
+message ActorState {
+  enum ActorLocomotionState {
+    ACTOR_LOCOMOTION_STATE_UNSPECIFIED = 0;
+    ACTOR_LOCOMOTION_STATE_ON_FOOT = 1;
+    ACTOR_LOCOMOTION_STATE_EVA = 2;
+    ACTOR_LOCOMOTION_STATE_SEATED = 3;
+  }
+  enum ActorCrewRole {
+    ACTOR_CREW_ROLE_UNSPECIFIED = 0;
+    ACTOR_CREW_ROLE_PILOT = 1;
+    ACTOR_CREW_ROLE_GUNNER = 2;
+    ACTOR_CREW_ROLE_CREW = 3;
+  }
+  ActorLocomotionState locomotion = 1;
+  ActorCrewRole crew_role = 2;
+  string seat_name = 3;
+  int64 uec_balance = 4;
+  string player_name = 9;
+}
+
+message ActorFrame {
+  ActorVitals vitals = 1;
+  ActorState state = 2;
+  ActorEnvironment environment = 3;
+}
+
+message GameFrame {
+  enum GameState {
+    GAME_STATE_UNSPECIFIED = 0;
+    GAME_STATE_FRONT_END = 1;
+    GAME_STATE_LOADING = 2;
+    GAME_STATE_IN_GAME = 3;
+  }
+  GameState state = 1;
+  bool menu_open = 2;
+  string game_mode = 3;
+}
+
+message TelemetryStreamRequest {}
+
+message TelemetryStreamResponse {
+  VehicleFrame vehicle = 3;
+  EventsFrame events = 5;
+  ActorFrame actor = 6;
+  ForceFeedbackFrame force_feedback = 7;
+  GameFrame game = 9;
+  reserved 1, 2;
+}
+
+service GameTelemetryService {
+  rpc TelemetryStream(TelemetryStreamRequest) returns (stream TelemetryStreamResponse);
+}

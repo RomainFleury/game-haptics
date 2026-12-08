@@ -109,7 +109,7 @@ pip install -e .  # If not already installed
 python3 -m pytest tests/test_game_integrations.py -v
 ```
 
-All 27 tests must pass before proceeding. If any fail, fix them first.
+All 28 tests must pass before proceeding. If any fail, fix them first.
 
 ---
 

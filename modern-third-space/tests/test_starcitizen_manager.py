@@ -1,0 +1,138 @@
+"""Unit tests for Star Citizen telemetry frame diffs and haptic mapping."""
+
+from __future__ import annotations
+
+from modern_third_space.server.starcitizen_manager import (
+    StarCitizenEvent,
+    StarCitizenManager,
+    detect_events,
+    map_event_to_haptics,
+    normalize_frame,
+)
+from modern_third_space.vest.cell_layout import ALL_CELLS, FRONT_CELLS
+
+
+def test_normalize_frame_health_and_shield_faces():
+    raw = {
+        "actor": {
+            "vitals": {
+                "health": {"current": 80.0, "max": 100.0},
+                "oxygen": {"current": 40.0, "max": 100.0},
+                "heartRate": 130.0,
+            },
+            "environment": {"ambientRadiationRate": 0.2},
+        },
+        "vehicle": {
+            "state": {
+                "name": "Gladius",
+                "health": 0.9,
+                "shields": {"level": 0.7, "faces": [0.8, 0.6, 0.5, 0.4]},
+                "flight": {
+                    "instruments": {
+                        "boost": {"engaged": True, "output": 0.8},
+                        "gMeter": {"current": 2.5, "max": 10.0},
+                    }
+                },
+                "quantumTravel": {"state": 4},
+                "annunciators": {"hit": 5},
+            }
+        },
+        "events": {"events": [{"type": 2}]},
+        "forceFeedback": {"gunfire": 0.4, "stickShaker": 0.0},
+    }
+    snap = normalize_frame(raw)
+    assert snap["health_ratio"] == 0.8
+    assert snap["oxygen_ratio"] == 0.4
+    assert snap["heart_rate"] == 130.0
+    assert snap["radiation"] == 0.2
+    assert snap["vehicle_name"] == "Gladius"
+    assert snap["shield_faces"] == [0.8, 0.6, 0.5, 0.4]
+    assert snap["boost_engaged"] is True
+    assert snap["g_meter"] == 2.5
+    assert snap["quantum_state"] == "traveling"
+    assert "hit" in snap["annunciator_warnings"]
+    assert "actor_dead" in snap["discrete_events"]
+    assert snap["gunfire"] == 0.4
+
+
+def test_detect_player_and_shield_damage():
+    prev = normalize_frame(
+        {
+            "actor": {"vitals": {"health": {"current": 100, "max": 100}}},
+            "vehicle": {
+                "state": {
+                    "health": 1.0,
+                    "shields": {"level": 1.0, "faces": [1.0, 1.0, 1.0, 1.0]},
+                }
+            },
+        }
+    )
+    cur = normalize_frame(
+        {
+            "actor": {"vitals": {"health": {"current": 70, "max": 100}}},
+            "vehicle": {
+                "state": {
+                    "health": 0.8,
+                    "shields": {"level": 0.6, "faces": [0.5, 1.0, 1.0, 1.0]},
+                }
+            },
+        }
+    )
+    events = detect_events(cur, prev)
+    types = {e.type for e in events}
+    assert "player_damage" in types
+    assert "ship_damage" in types
+    assert "shield_damage" in types
+    assert "shield_face_hit" in types
+    face = next(e for e in events if e.type == "shield_face_hit")
+    assert face.params["face"] == 0
+
+
+def test_map_event_to_haptics_death_and_face():
+    death = map_event_to_haptics(StarCitizenEvent(type="actor_dead"))
+    assert {(c, s) for c, s in death} == {(c, 10) for c in ALL_CELLS}
+
+    face = map_event_to_haptics(
+        StarCitizenEvent(type="shield_face_hit", params={"face": 0, "amount": 0.3})
+    )
+    cells = {c for c, _ in face}
+    assert set(FRONT_CELLS).issubset(cells)
+
+
+def test_manager_process_frame_emits_triggers():
+    triggers = []
+    events = []
+
+    mgr = StarCitizenManager(
+        on_game_event=lambda t, p: events.append((t, p)),
+        on_trigger=lambda c, s: triggers.append((c, s)),
+    )
+    ok, err = mgr.start(host="127.0.0.1", port=2942)
+    assert ok and err is None
+    assert mgr.is_running
+
+    mgr.process_frame(
+        {"actor": {"vitals": {"health": {"current": 100, "max": 100}}}}
+    )
+    mgr.process_frame(
+        {
+            "actor": {"vitals": {"health": {"current": 50, "max": 100}}},
+            "events": {"events": [{"type": "GAME_EVENT_TYPE_ACTOR_DOWNED"}]},
+        }
+    )
+
+    assert any(t == "player_damage" for t, _ in events)
+    assert any(t == "actor_downed" for t, _ in events)
+    assert triggers
+    assert mgr.events_received >= 2
+    assert mgr.stop() is True
+    assert not mgr.is_running
+
+
+def test_manager_process_event_direct():
+    triggers = []
+    mgr = StarCitizenManager(on_trigger=lambda c, s: triggers.append((c, s)))
+    mgr.start()
+    assert mgr.process_event("boost", {"intensity": 0.9}) is True
+    assert triggers
+    mgr.stop()
