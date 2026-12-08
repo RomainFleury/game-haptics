@@ -1,19 +1,25 @@
 # Star Citizen Integration
 
-## Status: BETA (local telemetry draft)
+## Status: BETA (local telemetry)
 
 ## Overview
 
-Star Citizen now exposes a **local gRPC telemetry service** that tools on the
-same PC can read. This is the preferred integration path for Third Space Vest
-haptics. The older Game.log watcher approach remains useful as a fallback for
-death direction vectors, but telemetry covers ship systems, vitals, force
-feedback, and discrete seat/death events at ~20 Hz.
+Star Citizen exposes a **local gRPC telemetry service** that tools on the same
+PC can read. **TSC Haptics uses this telemetry path only** for Star Citizen
+haptics (vest cells now; bass shakers / FFB routing planned in the UI).
+
+Telemetry covers ship systems, vitals, force feedback, and discrete
+seat/death events at ~20 Hz. No Game.log watcher is planned for the product
+path.
 
 CIG has not published an official public API document. Community research
 (Pipeline Discord / Oshida notes, GameGlass data reference, voidput /
 greenygh0st / Sokren tooling) reconstructed the service from embedded protobuf
 descriptors.
+
+Older Game.log research (directional death lines, hostility hits) is kept only
+as archive notes:
+[`archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md`](archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md).
 
 ## Enable telemetry in the game
 
@@ -34,7 +40,8 @@ Optional related cvars (community-documented):
 | `grpc.client.server.port` | Override listen port |
 | `grpc.client.server.external` | Bind `0.0.0.0` (LAN) instead of localhost |
 
-On startup, Game.log should show something like:
+On startup the game log may print (diagnostics only — we do not parse events
+from it):
 
 ```
 Service 'sc.game.telemetry.v1.GameTelemetryService' registered
@@ -57,6 +64,7 @@ StarCitizenManager (daemon)
         │ diffs frames → haptic events
         ▼
 Vest cells via daemon trigger callbacks
+(+ future: bass shakers / FFB routing)
 ```
 
 Service: `sc.game.telemetry.v1.GameTelemetryService`
@@ -67,8 +75,8 @@ Service: `sc.game.telemetry.v1.GameTelemetryService`
 | `ListTriggerableActions` | Allowlisted action names (write path) |
 | `TriggerGameAction` | Fire an allowlisted action |
 
-This draft consumes **TelemetryStream** only (read path). Write actions are
-documented for future sim-pit / panel work but not wired to the vest.
+This integration consumes **TelemetryStream** (read path). Write actions are
+documented for future sim-pit / panel work but not wired yet.
 
 ## Stream sections used for haptics
 
@@ -138,23 +146,13 @@ Community-reconstructed schema lives at:
 | `integrations/starcitizen/telemetry.proto` | Reconstructed schema |
 | `integrations/registry.py` | `starcitizen` registration |
 
-## Fallback: Game.log watcher
-
-Still documented in `STAR_CITIZEN_EVENTS_ANALYSIS.md`. Useful extras the
-telemetry stream currently lacks:
-
-- Death **direction vectors** from `<Actor Death>` lines
-- Some hostility / attachment log patterns
-
-A future hybrid can merge log direction into telemetry death events.
-
 ## UI plan (Electron)
 
 Do **not** build Star Citizen as "event log only." Telemetry is mostly
 continuous state (~20 Hz) plus a few discrete events. The page should follow
 the existing `GameIntegrationPage` shell, then add SC-specific panels.
 
-### Recommended first viewport / page sections
+### Recommended page sections
 
 1. **Connection & setup**
    - Start/Stop telemetry reader
@@ -162,7 +160,8 @@ the existing `GameIntegrationPage` shell, then add SC-specific panels.
    - Connected / reconnecting / last error
    - One-click or copy helper for `user.cfg`
      (`server.game.telemetry.enabled = 1`)
-   - Optional: browse LIVE/PTU folder and detect Game.log listener line
+   - Optional: browse LIVE/PTU folder only to help place `user.cfg` / confirm
+     the listen port from the startup banner (not for event parsing)
 
 2. **Live cockpit snapshot** (throttled UI updates, not 20 Hz spam)
    - Health / oxygen / heart rate
@@ -177,7 +176,7 @@ the existing `GameIntegrationPage` shell, then add SC-specific panels.
    - Filter noise (do not log every G-meter tick)
    - Test inject buttons (`starcitizen_event`) for calibration without undocking
 
-4. **Outputs / routing** (this is the TSC Haptics differentiator)
+4. **Outputs / routing** (TSC Haptics differentiator)
    - **Vest**: toggles + intensity for impact-style events
      (damage, shield face hits, death, warnings)
    - **Force feedback channels** from telemetry:
@@ -236,6 +235,7 @@ Brand note: user-facing copy should say **TSC Haptics** / Game Haptics, not
 - No official units for many floats
 - Shield face index → vest direction mapping is assumed (front/back/left/right)
 - Force-feedback gunfire/shaker thresholds need in-game calibration
+- No death world-direction vector in telemetry (old Game.log had it; archived)
 - TriggerGameAction write path not implemented yet
 - Electron UI panel not included in this draft (plan above)
 - Bass shaker / multi-output backends not wired yet
@@ -246,3 +246,5 @@ Brand note: user-facing copy should say **TSC Haptics** / Game Haptics, not
   https://www.reddit.com/r/starcitizen/comments/1y0t13f/am_i_way_off_here_or_is_the_addition_of_local/
 - GameGlass Star Citizen data reference: https://gameglass.gg/games/star-citizen/data
 - Community clients: voidput/sc-telemetry, Sokren/sc-telemetry-deck, greenygh0st notes
+- Archived Game.log notes:
+  [`archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md`](archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md)

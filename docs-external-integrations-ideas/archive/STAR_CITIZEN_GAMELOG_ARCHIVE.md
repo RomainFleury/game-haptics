@@ -1,4 +1,10 @@
-# Star Citizen Game.log Events Analysis
+# Star Citizen Game.log notes (ARCHIVED)
+
+> **Status: archived — do not implement.**  
+> Active Star Citizen support uses **local gRPC telemetry** only. See
+> [`../STAR_CITIZEN_INTEGRATION.md`](../STAR_CITIZEN_INTEGRATION.md).  
+> This file keeps older Game.log research (death direction vectors, ship-hit
+> patterns, medpen attachments) in case we ever need a hybrid later.
 
 ## Summary
 

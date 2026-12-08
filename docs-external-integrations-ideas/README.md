@@ -54,8 +54,12 @@ These documents outline approaches, patterns, and implementation strategies for 
 - **`STAR_CITIZEN_INTEGRATION.md`** - Star Citizen local gRPC telemetry
   - Enable via `user.cfg`; stream actor/vehicle/FFB/events ~20 Hz
   - Daemon manager draft + UI plan (cockpit snapshot, routing, shakers/FFB)
-  - Game.log kept as directional-death fallback
+  - Telemetry-only product path (Game.log research archived)
   - 🧪 **BETA DRAFT** - daemon wired; Electron page follow-up
+
+- **`archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md`** - Archived Game.log patterns
+  - Death direction vectors, ship-hit / medpen notes
+  - Not for implementation; keep for possible future hybrid only
 
 - **`ALYX_INTEGRATION.md`** - Half-Life: Alyx integration via console log parsing
   - No official API - requires Lua script mods (download links provided)
