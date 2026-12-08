@@ -852,6 +852,41 @@ declare global {
         warning?: string;
         error?: string;
       }>;
+      starcitizenStart: () => Promise<{ success: boolean; error?: string }>;
+      starcitizenStop: () => Promise<{ success: boolean; error?: string }>;
+      starcitizenStatus: () => Promise<{
+        success: boolean;
+        running: boolean;
+        connected?: boolean;
+        events_received?: number;
+        last_event_ts?: number | null;
+        last_event_type?: string | null;
+        telemetry_port?: number | null;
+        error?: string;
+      }>;
+      starcitizenGetSettings: () => Promise<{
+        success: boolean;
+        telemetryHost?: string;
+        telemetryPort?: number;
+        solenoidRecoil?: SolenoidRecoilSettings;
+        enabledEvents?: Record<string, boolean>;
+        error?: string;
+      }>;
+      starcitizenSetSolenoidRecoil: (
+        solenoidRecoil: Partial<SolenoidRecoilSettings>
+      ) => Promise<{ success: boolean; solenoidRecoil?: SolenoidRecoilSettings; error?: string }>;
+      starcitizenSetEnabledEvents: (
+        enabledEvents: Record<string, boolean>
+      ) => Promise<{ success: boolean; enabledEvents?: Record<string, boolean>; error?: string }>;
+      starcitizenSetTelemetryEndpoint: (payload: {
+        host?: string;
+        port?: number;
+      }) => Promise<{
+        success: boolean;
+        telemetryHost?: string;
+        telemetryPort?: number;
+        error?: string;
+      }>;
       // Generic Screen Health Watcher API
       screenHealthExportProfile: (profile: Record<string, any>) => Promise<{
         success: boolean;
@@ -1731,6 +1766,64 @@ export async function titanfall2InstallMod(): Promise<{
   error?: string;
 }> {
   return await ensureBridge().titanfall2InstallMod();
+}
+
+export type StarCitizenStatus = {
+  success?: boolean;
+  running: boolean;
+  connected?: boolean;
+  events_received?: number;
+  last_event_ts?: number | null;
+  last_event_type?: string | null;
+  telemetry_port?: number | null;
+  error?: string;
+};
+
+export async function starcitizenStart(): Promise<{ success: boolean; error?: string }> {
+  return await ensureBridge().starcitizenStart();
+}
+
+export async function starcitizenStop(): Promise<{ success: boolean; error?: string }> {
+  return await ensureBridge().starcitizenStop();
+}
+
+export async function starcitizenStatus(): Promise<StarCitizenStatus> {
+  return await ensureBridge().starcitizenStatus();
+}
+
+export async function starcitizenGetSettings(): Promise<{
+  success: boolean;
+  telemetryHost?: string;
+  telemetryPort?: number;
+  solenoidRecoil?: SolenoidRecoilSettings;
+  enabledEvents?: Record<string, boolean>;
+  error?: string;
+}> {
+  return await ensureBridge().starcitizenGetSettings();
+}
+
+export async function starcitizenSetSolenoidRecoil(
+  solenoidRecoil: Partial<SolenoidRecoilSettings>
+): Promise<{ success: boolean; solenoidRecoil?: SolenoidRecoilSettings; error?: string }> {
+  return await ensureBridge().starcitizenSetSolenoidRecoil(solenoidRecoil);
+}
+
+export async function starcitizenSetEnabledEvents(
+  enabledEvents: Record<string, boolean>
+): Promise<{ success: boolean; enabledEvents?: Record<string, boolean>; error?: string }> {
+  return await ensureBridge().starcitizenSetEnabledEvents(enabledEvents);
+}
+
+export async function starcitizenSetTelemetryEndpoint(payload: {
+  host?: string;
+  port?: number;
+}): Promise<{
+  success: boolean;
+  telemetryHost?: string;
+  telemetryPort?: number;
+  error?: string;
+}> {
+  return await ensureBridge().starcitizenSetTelemetryEndpoint(payload);
 }
 
 // -------------------------------------------------------------------------

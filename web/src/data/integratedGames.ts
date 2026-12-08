@@ -112,6 +112,15 @@ export const integratedGames: IntegratedGameConfig[] = [
     requiresMod: true,
     tags: ["vr", "fps", "titanfall", "beta"],
   },
+  {
+    id: "starcitizen",
+    name: "Star Citizen",
+    description: "Local telemetry haptics + Recoil Link for FPS and ship guns",
+    icon: "🚀",
+    hasConfiguration: true,
+    hasSetupGuide: true,
+    tags: ["space", "sim", "fps", "telemetry", "beta"],
+  },
 ];
 
 /**

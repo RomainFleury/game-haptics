@@ -158,6 +158,17 @@ contextBridge.exposeInMainWorld("vestBridge", {
   titanfall2CheckModInstalled: () => ipcRenderer.invoke("titanfall2:checkModInstalled"),
   titanfall2InstallMod: () => ipcRenderer.invoke("titanfall2:installMod"),
 
+  starcitizenStart: () => ipcRenderer.invoke("starcitizen:start"),
+  starcitizenStop: () => ipcRenderer.invoke("starcitizen:stop"),
+  starcitizenStatus: () => ipcRenderer.invoke("starcitizen:status"),
+  starcitizenGetSettings: () => ipcRenderer.invoke("starcitizen:getSettings"),
+  starcitizenSetSolenoidRecoil: (solenoidRecoil) =>
+    ipcRenderer.invoke("starcitizen:setSolenoidRecoil", solenoidRecoil),
+  starcitizenSetEnabledEvents: (enabledEvents) =>
+    ipcRenderer.invoke("starcitizen:setEnabledEvents", enabledEvents),
+  starcitizenSetTelemetryEndpoint: (payload) =>
+    ipcRenderer.invoke("starcitizen:setTelemetryEndpoint", payload),
+
   // Predefined Effects Library API
   playEffect: (effectName) => ipcRenderer.invoke("effects:play", effectName),
   listEffectsLibrary: () => ipcRenderer.invoke("effects:list"),

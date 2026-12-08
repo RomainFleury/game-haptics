@@ -237,8 +237,9 @@ have to redesign the page when outputs arrive.
 | Page | `web/src/pages/integrations/StarCitizenIntegrationPage.tsx` |
 | Hook | `web/src/hooks/useStarCitizenIntegration.ts` |
 | Game card | `web/src/data/integratedGames.ts` |
-| IPC | Electron handlers mirroring `starcitizen_*` daemon commands |
-| Snapshot events | Optional daemon broadcast of throttled `starcitizen_snapshot` |
+| IPC | `web/electron/ipc/starcitizenHandlers.cjs` + storage |
+| Settings UI | Per-event checkboxes + Recoil Link checkbox + host/port |
+| Snapshot events | Optional later: throttled `starcitizen_snapshot` |
 
 Brand note: user-facing copy should say **TSC Haptics** / Game Haptics, not
 "modern-third-space". See `TSCHAPTICS_BRANDING.md`.

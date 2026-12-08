@@ -17,6 +17,7 @@ const { registerBattleSisterHandlers } = require("./battlesisterHandlers.cjs");
 const { registerGunmanContractsHandlers } = require("./gunmancontractsHandlers.cjs");
 const { registerCyberpunkHandlers } = require("./cyberpunkHandlers.cjs");
 const { registerTitanfall2Handlers } = require("./titanfall2Handlers.cjs");
+const { registerStarCitizenHandlers } = require("./starcitizenHandlers.cjs");
 const { registerEffectsHandlers } = require("./effectsHandlers.cjs");
 const { registerScreenHealthHandlers } = require("./screenHealthHandlers.cjs");
 const { registerMultiVestHandlers } = require("./multiVestHandlers.cjs");
@@ -65,6 +66,9 @@ function registerAllHandlers(getDaemonBridge, getMainWindow, reconnectToDaemon) 
   // Titanfall 2 VR integration handlers
   registerTitanfall2Handlers(getMainWindow);
 
+  // Star Citizen local telemetry handlers
+  registerStarCitizenHandlers();
+
   // Predefined effects library handlers
   registerEffectsHandlers();
 
@@ -95,6 +99,7 @@ module.exports = {
   registerBattleSisterHandlers,
   registerGunmanContractsHandlers,
   registerCyberpunkHandlers,
+  registerStarCitizenHandlers,
   registerEffectsHandlers,
   registerScreenHealthHandlers,
   registerRelayHandlers,

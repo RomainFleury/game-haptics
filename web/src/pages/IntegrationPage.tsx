@@ -9,6 +9,7 @@ import {
   GunmanContractsIntegrationPage,
   CyberpunkIntegrationPage,
   Titanfall2IntegrationPage,
+  StarCitizenIntegrationPage,
   ScreenHealthIntegrationPage,
   ScreenHealthBuilderPage,
   ScreenHealthSettingsPage,
@@ -28,6 +29,7 @@ const INTEGRATION_PAGES: Record<string, React.ComponentType> = {
   gunmancontracts: GunmanContractsIntegrationPage,
   cyberpunk: CyberpunkIntegrationPage,
   titanfall2: Titanfall2IntegrationPage,
+  starcitizen: StarCitizenIntegrationPage,
   screen_health: ScreenHealthIntegrationPage,
 };
 
