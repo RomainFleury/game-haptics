@@ -12,7 +12,7 @@ boost, G-meter, annunciators), discrete game events, and force-feedback
 channels (gunfire / stick shaker).
 
 This manager:
-1. Optionally connects to that local stream when grpcio is installed
+1. Connects to that local stream (grpcio/protobuf bundled in app + daemon)
 2. Accepts normalized JSON frames via process_frame / daemon ingest
 3. Diffs consecutive frames into haptic events
 4. Maps those events onto vest cells
@@ -711,9 +711,9 @@ class StarCitizenManager:
     """
     Manages Star Citizen telemetry integration inside the daemon.
 
-    start()/stop() control a reconnecting background reader. When grpcio is
-    not installed, the manager still runs and accepts normalized frames via
-    process_frame() / the starcitizen_ingest daemon command.
+    start()/stop() control a reconnecting background reader. Live streaming
+    uses bundled grpcio/protobuf; ingest/event injection still works offline
+    via process_frame() / the starcitizen_ingest daemon command.
     """
 
     DEFAULT_HOST = DEFAULT_TELEMETRY_HOST
@@ -975,9 +975,10 @@ class StarCitizenManager:
             if not self._grpc_available:
                 self._connected = False
                 self._last_error = (
-                    "Telemetry port is open, but grpcio/protobuf are not installed. "
-                    "Install optional extras [starcitizen] or push frames via "
-                    "starcitizen_ingest / starcitizen_event."
+                    "Telemetry port is open, but Star Citizen streaming support "
+                    "is missing from this daemon build. Use a TSC Haptics app + "
+                    "daemon build, or push frames via starcitizen_ingest / "
+                    "starcitizen_event."
                 )
                 self._stop_event.wait(RECONNECT_SECONDS)
                 continue

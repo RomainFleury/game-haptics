@@ -135,18 +135,20 @@ echo '{"cmd":"starcitizen_ingest","req_id":"4","frame":{"actor":{"vitals":{"heal
 echo '{"cmd":"starcitizen_ingest","req_id":"5","frame":{"actor":{"vitals":{"health":{"current":70,"max":100}}}}}' | nc 127.0.0.1 5050
 ```
 
-## Optional Python deps (developers)
+## App + daemon packaging
 
-User-facing copy should say **TSC Haptics Star Citizen**, not the legacy
-Python package path. Live gRPC streaming still needs the backend extra:
+**TSC Haptics Star Citizen is ready in the normal app + daemon build.**
+`grpcio` and `protobuf` are core Python dependencies and are collected into
+`vest-daemon.exe` via the Windows release PyInstaller step. End users do not
+install extras or run pip.
+
+Developers working from a source checkout get the same deps from:
 
 ```bash
-# Developer / packaging only — not for the Electron setup guide
-pip install "modern-third-space[starcitizen]"
-# or: pip install grpcio protobuf
+pip install -e .
 ```
 
-Without those packages the manager still starts and accepts
+Without a live game connection the manager still accepts
 `starcitizen_ingest` / `starcitizen_event` for development.
 
 Community-reconstructed schema lives at:

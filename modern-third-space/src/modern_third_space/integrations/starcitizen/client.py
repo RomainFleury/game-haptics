@@ -1,8 +1,8 @@
 """
 gRPC client for Star Citizen's local GameTelemetryService.
 
-Requires optional deps: grpcio, protobuf. Converts stream responses into
-plain dicts that starcitizen_manager.normalize_frame understands.
+grpcio/protobuf ship with the TSC Haptics app + daemon build. Converts stream
+responses into plain dicts that starcitizen_manager.normalize_frame understands.
 """
 
 from __future__ import annotations
