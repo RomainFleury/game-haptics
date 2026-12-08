@@ -16,6 +16,8 @@ These documents outline approaches, patterns, and implementation strategies for 
 ### Core Architecture
 
 - **`INTEGRATION_SETUP_STANDARD.md`** - Gold-standard setup checklist (Cyberpunk for DLL/mod games; Alyx for log/script). Required before leaving beta.
+- **`TSCHAPTICS_BRANDING.md`** - Product naming (**TSC Haptics**) vs legacy
+  `modern-third-space` package path, and multi-output product framing
 - **`DAEMON_ARCHITECTURE.md`** - Centralized Python daemon for vest control
   - TCP server accepting multiple clients (UI, game mods, scripts)
   - JSON-based protocol for commands and events
@@ -48,6 +50,12 @@ These documents outline approaches, patterns, and implementation strategies for 
   - Config file generation and path management
   - Live event display
   - ✅ **IMPLEMENTED**
+
+- **`STAR_CITIZEN_INTEGRATION.md`** - Star Citizen local gRPC telemetry
+  - Enable via `user.cfg`; stream actor/vehicle/FFB/events ~20 Hz
+  - Daemon manager draft + UI plan (cockpit snapshot, routing, shakers/FFB)
+  - Game.log kept as directional-death fallback
+  - 🧪 **BETA DRAFT** - daemon wired; Electron page follow-up
 
 - **`ALYX_INTEGRATION.md`** - Half-Life: Alyx integration via console log parsing
   - No official API - requires Lua script mods (download links provided)

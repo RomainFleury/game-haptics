@@ -1,11 +1,18 @@
-# modern-third-space
+# modern-third-space (TSC Haptics Python backend)
 
-`modern-third-space` is a lightweight Python package that wraps the original `thirdspace.py` driver while keeping the legacy sources untouched inside `legacy-do-not-change/`.
+`modern-third-space` is the current Python package path for **TSC Haptics**:
+the daemon, vest/recoil hardware APIs, and game integration managers used by
+the Game Haptics app. It wraps the original `thirdspace.py` driver while
+keeping legacy sources untouched in `legacy-do-not-change/`.
+
+The folder/import name is historical. Product branding and rename notes:
+[`../docs-external-integrations-ideas/TSCHAPTICS_BRANDING.md`](../docs-external-integrations-ideas/TSCHAPTICS_BRANDING.md).
 
 ## Goals
 
 - Provide a clean, typed API the Electron debugger app (and other tools) can call.
 - Surface useful status information (USB availability, cache key state, last command).
+- Host game integrations (CS2, Alyx, Star Citizen telemetry, …) behind one daemon.
 - Offer a tiny CLI (`modern-third-space status`, `... trigger --cell 2 --speed 5`) for quick manual testing or scripting.
 
 ## Installation
