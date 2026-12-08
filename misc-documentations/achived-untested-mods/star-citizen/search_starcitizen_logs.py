@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """
-Search Star Citizen Game.log for events related to a specific player.
+ARCHIVED research helper — not part of the active Star Citizen integration.
+
+Active path is local gRPC telemetry (see STAR_CITIZEN_INTEGRATION.md).
+This script only searches Game.log for historical pattern notes.
 
 Searches for:
 - Death events
