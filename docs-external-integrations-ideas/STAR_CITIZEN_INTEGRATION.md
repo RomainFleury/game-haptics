@@ -135,11 +135,13 @@ echo '{"cmd":"starcitizen_ingest","req_id":"4","frame":{"actor":{"vitals":{"heal
 echo '{"cmd":"starcitizen_ingest","req_id":"5","frame":{"actor":{"vitals":{"health":{"current":70,"max":100}}}}}' | nc 127.0.0.1 5050
 ```
 
-## Optional Python deps
+## Optional Python deps (developers)
 
-Live gRPC streaming needs:
+User-facing copy should say **TSC Haptics Star Citizen**, not the legacy
+Python package path. Live gRPC streaming still needs the backend extra:
 
 ```bash
+# Developer / packaging only — not for the Electron setup guide
 pip install "modern-third-space[starcitizen]"
 # or: pip install grpcio protobuf
 ```
