@@ -47,8 +47,7 @@ python3 -m modern_third_space.cli daemon start
 python3 -m modern_third_space.cli cs2 generate-config
 ```
 
-This creates `gamestate_integration_tschaptics.cfg` in your CS2 config directory
-(legacy `gamestate_integration_thirdspace.cfg` is removed on save):
+This creates `gamestate_integration_tschaptics.cfg` in your CS2 config directory:
 - **Windows**: `C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg\`
 - **macOS**: `~/Library/Application Support/Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/cfg/`
 - **Linux**: `~/.steam/steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/cfg/`

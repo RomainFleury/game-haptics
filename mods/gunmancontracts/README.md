@@ -32,8 +32,7 @@ That writes `TSCHaptics_GunmanContracts.dll` into this folder.
 4. Start the vest daemon (TCP 5050)
 5. Open Gunman Contracts in this app, click **Start**, then launch the game
 
-Optional remote daemon: create `Mods/TSCHaptics_Config.txt` with `IP` or `IP:PORT`
-(also accepts `TSC_Config.txt` / `ThirdSpace_Config.txt`).
+Optional remote daemon: create `Mods/TSCHaptics_Config.txt` with `IP` or `IP:PORT`.
 
 ## Credits
 

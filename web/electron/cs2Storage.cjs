@@ -12,7 +12,6 @@ const { app } = require("electron");
 
 const CS2_SETTINGS_FILE = "cs2-settings.json";
 const CS2_GSI_CONFIG_FILENAME = "gamestate_integration_tschaptics.cfg";
-const CS2_GSI_CONFIG_FILENAME_LEGACY = "gamestate_integration_thirdspace.cfg";
 
 /**
  * Get the path to the CS2 settings file
@@ -190,23 +189,10 @@ function saveConfigToCS2(configContent, configPath = null) {
     const filePath = path.join(targetPath, CS2_GSI_CONFIG_FILENAME);
     fs.writeFileSync(filePath, configContent, "utf8");
 
-    // Avoid double GSI posts from leftover legacy filename
-    const legacyPath = path.join(targetPath, CS2_GSI_CONFIG_FILENAME_LEGACY);
-    let removedLegacy = false;
-    if (fs.existsSync(legacyPath)) {
-      try {
-        fs.unlinkSync(legacyPath);
-        removedLegacy = true;
-      } catch (err) {
-        console.warn(`[cs2] Could not remove legacy GSI config: ${err.message}`);
-      }
-    }
-
     return {
       success: true,
       path: filePath,
       filename: CS2_GSI_CONFIG_FILENAME,
-      removedLegacy,
     };
   } catch (error) {
     return {
@@ -217,7 +203,7 @@ function saveConfigToCS2(configContent, configPath = null) {
 }
 
 /**
- * Check if a config file exists in the CS2 folder (canonical or legacy).
+ * Check if a config file exists in the CS2 folder.
  * @param {string} configPath - Path to check (optional, uses saved path)
  * @returns {boolean}
  */
@@ -225,9 +211,8 @@ function configExistsInCS2(configPath = null) {
   const targetPath = configPath || getCS2ConfigPath();
   if (!targetPath) return false;
 
-  const canonical = path.join(targetPath, CS2_GSI_CONFIG_FILENAME);
-  const legacy = path.join(targetPath, CS2_GSI_CONFIG_FILENAME_LEGACY);
-  return fs.existsSync(canonical) || fs.existsSync(legacy);
+  const filePath = path.join(targetPath, CS2_GSI_CONFIG_FILENAME);
+  return fs.existsSync(filePath);
 }
 
 /**
@@ -239,24 +224,14 @@ function getGsiConfigStatus(configPath = null) {
   if (!targetPath) {
     return {
       exists: false,
-      canonical: false,
-      legacy: false,
       filename: null,
     };
   }
-  const canonicalPath = path.join(targetPath, CS2_GSI_CONFIG_FILENAME);
-  const legacyPath = path.join(targetPath, CS2_GSI_CONFIG_FILENAME_LEGACY);
-  const canonical = fs.existsSync(canonicalPath);
-  const legacy = fs.existsSync(legacyPath);
+  const filePath = path.join(targetPath, CS2_GSI_CONFIG_FILENAME);
+  const exists = fs.existsSync(filePath);
   return {
-    exists: canonical || legacy,
-    canonical,
-    legacy,
-    filename: canonical
-      ? CS2_GSI_CONFIG_FILENAME
-      : legacy
-        ? CS2_GSI_CONFIG_FILENAME_LEGACY
-        : null,
+    exists,
+    filename: exists ? CS2_GSI_CONFIG_FILENAME : null,
   };
 }
 
@@ -270,6 +245,5 @@ module.exports = {
   configExistsInCS2,
   getGsiConfigStatus,
   CS2_GSI_CONFIG_FILENAME,
-  CS2_GSI_CONFIG_FILENAME_LEGACY,
 };
 

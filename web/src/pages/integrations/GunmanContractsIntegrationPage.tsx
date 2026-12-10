@@ -139,7 +139,7 @@ export function GunmanContractsIntegrationPage() {
     installInstructions: [
       "Install MelonLoader 0.6.x+ into Gunman Contracts Standalone and launch once to create Mods/",
       "Select the game folder below and click Install Mod (builds TSCHaptics_GunmanContracts.dll if needed)",
-      "Start the vest daemon, click Start on this page, then launch the game",
+      "Click Start on this page, then launch the game",
       "Optional solenoid recoil is inspired by GunmanContracts_Provolver (fire + dual wield); vest fire events come from bHaptics OnFire hooks",
     ],
     credits: {
@@ -305,7 +305,7 @@ export function GunmanContractsIntegrationPage() {
           needed and copies it into <code className="bg-slate-800 px-1 rounded">Mods/</code>.
         </li>
         <li>
-          <strong className="text-slate-300">Start this integration</strong> (and the daemon) before
+          <strong className="text-slate-300">Start this integration</strong> before
           launching the game. Events are ignored until Start is pressed.
         </li>
       </ol>

@@ -88,8 +88,6 @@ function registerCS2Handlers(getDaemonBridge, getMainWindow) {
       return {
         path: configPath,
         configExists: gsi.exists,
-        gsiCanonical: gsi.canonical,
-        gsiLegacy: gsi.legacy,
         gsiFilename: gsi.filename,
       };
     } catch (error) {

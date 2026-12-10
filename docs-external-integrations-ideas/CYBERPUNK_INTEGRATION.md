@@ -78,7 +78,7 @@ cd cyberpunk-mod
    **My Rewards** and **cross-platform saves** need REDlauncher (leave the option off).
 
 Optional remote daemon: `red4ext/plugins/TSC_Cyberpunk/TSCHaptics_Config.txt`
-with `IP` or `IP:PORT` (also accepts `TSC_Config.txt` / `ThirdSpace_Config.txt`).
+with `IP` or `IP:PORT`.
 
 Do **not** run the OWO Skin / bHaptics CP2077 haptic mods at the same time if they
 also wrap the same combat hooks.

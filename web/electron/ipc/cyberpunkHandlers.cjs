@@ -14,7 +14,6 @@ const PLUGIN_DLL = "TSC_Cyberpunk.dll";
 const PLUGIN_REL = path.join("red4ext", "plugins", "TSC_Cyberpunk", PLUGIN_DLL);
 /** Display name in redscript error UI = folder under r6/scripts/ */
 const SCRIPT_PACKAGE = "TSC Haptics";
-const LEGACY_SCRIPT_PACKAGE = "TSC";
 const SCRIPT_FILES = ["Natives.reds", "FireHooks.reds", "HitHooks.reds"];
 /** Applied when Skip REDlauncher is enabled (PCGamingWiki / Steam guides). */
 const SKIP_LAUNCHER_ARGS = ["-modded", "--launcher-skip", "-skipStartScreen"];
@@ -143,10 +142,7 @@ function getPackageRoot() {
     path.join(root, "cyberpunk-mod", "package"),
   ];
   for (const dir of candidates) {
-    if (
-      fs.existsSync(path.join(dir, "r6", "scripts", SCRIPT_PACKAGE)) ||
-      fs.existsSync(path.join(dir, "r6", "scripts", LEGACY_SCRIPT_PACKAGE))
-    ) {
+    if (fs.existsSync(path.join(dir, "r6", "scripts", SCRIPT_PACKAGE))) {
       return dir;
     }
   }
@@ -185,21 +181,9 @@ function scriptsDirFor(gameOrPkgRoot, packageName = SCRIPT_PACKAGE) {
   return path.join(gameOrPkgRoot, "r6", "scripts", packageName);
 }
 
-function resolveScriptsDir(root) {
-  const preferred = scriptsDirFor(root, SCRIPT_PACKAGE);
-  if (SCRIPT_FILES.every((name) => fs.existsSync(path.join(preferred, name)))) {
-    return preferred;
-  }
-  const legacy = scriptsDirFor(root, LEGACY_SCRIPT_PACKAGE);
-  if (SCRIPT_FILES.every((name) => fs.existsSync(path.join(legacy, name)))) {
-    return legacy;
-  }
-  return preferred;
-}
-
 function installStatus(gameDir) {
   const dllPath = path.join(gameDir, PLUGIN_REL);
-  const scriptsDir = resolveScriptsDir(gameDir);
+  const scriptsDir = scriptsDirFor(gameDir);
   const dllInstalled = fs.existsSync(dllPath);
   const missingScripts = SCRIPT_FILES.filter(
     (name) => !fs.existsSync(path.join(scriptsDir, name))
@@ -381,12 +365,8 @@ function registerCyberpunkHandlers(getMainWindow) {
       }
 
       const pkg = getPackageRoot();
-      const scriptsSrcCandidates = [
-        path.join(pkg, "r6", "scripts", SCRIPT_PACKAGE),
-        path.join(pkg, "r6", "scripts", LEGACY_SCRIPT_PACKAGE),
-      ];
-      const scriptsSrc = scriptsSrcCandidates.find((dir) => fs.existsSync(dir));
-      if (!scriptsSrc) {
+      const scriptsSrc = path.join(pkg, "r6", "scripts", SCRIPT_PACKAGE);
+      if (!fs.existsSync(scriptsSrc)) {
         return {
           success: false,
           error: `redscript package missing under mods/cyberpunk/r6/scripts/${SCRIPT_PACKAGE}`,
@@ -395,15 +375,9 @@ function registerCyberpunkHandlers(getMainWindow) {
 
       const pluginDestDir = path.join(gameDir, "red4ext", "plugins", "TSC_Cyberpunk");
       const scriptsDestDir = scriptsDirFor(gameDir);
-      const legacyScriptsDir = path.join(gameDir, "r6", "scripts", LEGACY_SCRIPT_PACKAGE);
       fs.mkdirSync(pluginDestDir, { recursive: true });
       fs.mkdirSync(scriptsDestDir, { recursive: true });
       fs.copyFileSync(dllSource, path.join(pluginDestDir, PLUGIN_DLL));
-
-      // Remove old package name so redscript errors say "TSC Haptics", not "TSC"
-      if (fs.existsSync(legacyScriptsDir)) {
-        fs.rmSync(legacyScriptsDir, { recursive: true, force: true });
-      }
 
       const copied = [PLUGIN_REL];
       for (const name of SCRIPT_FILES) {

@@ -71,7 +71,7 @@ export function PistolWhipIntegrationPage() {
     installInstructions: [
       "Install MelonLoader 0.6.x or 0.7.x into Pistol Whip and launch once to create Mods/",
           "Select the Pistol Whip folder below and click Install Mod (builds TSCHaptics_PistolWhip.dll if needed)",
-      "Start the vest daemon, click Start on this page, then launch Pistol Whip",
+      "Click Start on this page, then launch Pistol Whip",
     ],
     credits: {
       summary:
@@ -179,17 +179,9 @@ export function PistolWhipIntegrationPage() {
           <strong className="text-slate-300">Install the vest mod:</strong> select the Pistol Whip folder above and click Install Mod. That builds <code className="bg-slate-800 px-1 rounded">TSCHaptics_PistolWhip.dll</code> if needed and copies it into <code className="bg-slate-800 px-1 rounded">Mods/</code>.
         </li>
         <li>
-          <strong className="text-slate-300">Start this integration</strong> (and the daemon) before launching the game. Events are ignored until Start is pressed.
+          <strong className="text-slate-300">Start this integration</strong> before launching the game. Events are ignored until Start is pressed.
         </li>
       </ol>
-      <p className="text-slate-500 text-xs">
-        Optional: create{" "}
-        <code className="bg-slate-800 px-1 rounded">Pistol Whip/Mods/TSCHaptics_Config.txt</code> with{" "}
-        <code className="bg-slate-800 px-1 rounded">IP</code> or{" "}
-        <code className="bg-slate-800 px-1 rounded">IP:PORT</code> if the daemon is not on localhost:5050
-        (also accepts <code className="bg-slate-800 px-1 rounded">TSC_Config.txt</code> /{" "}
-        <code className="bg-slate-800 px-1 rounded">ThirdSpace_Config.txt</code>).
-      </p>
       <p className="text-slate-500 text-xs">
         Based on Florian&apos;s{" "}
         <a className="underline text-sky-400" href="https://github.com/floh-bhaptics/PistolWhip_bhaptics" target="_blank" rel="noreferrer">

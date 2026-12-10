@@ -21,27 +21,12 @@ namespace TSCHaptics_BattleSister
         public static bool rightHanded = true;
         public static bool lowHealth = false;
 
-        /// <summary>
-        /// Prefer TSCHaptics_Config.txt; still accept short/legacy names.
-        /// </summary>
-        static string ResolveConfigPath(string modsDir)
-        {
-            string[] names = { "TSCHaptics_Config.txt", "TSC_Config.txt", "ThirdSpace_Config.txt" };
-            foreach (var name in names)
-            {
-                var path = Path.Combine(modsDir, name);
-                if (File.Exists(path))
-                    return path;
-            }
-            return Path.Combine(modsDir, "TSCHaptics_Config.txt");
-        }
-
         public override void OnInitializeMelon()
         {
             MelonLogger.Msg("[TSCHaptics] Initializing TSCHaptics integration for Battle Sister...");
             daemon = new DaemonClient();
             string modsDir = Path.Combine(Directory.GetCurrentDirectory(), "Mods");
-            string configPath = ResolveConfigPath(modsDir);
+            string configPath = Path.Combine(modsDir, "TSCHaptics_Config.txt");
             daemon.Initialize(configPath);
             if (daemon.Connect())
                 MelonLogger.Msg("[TSCHaptics] Ready for haptic feedback!");

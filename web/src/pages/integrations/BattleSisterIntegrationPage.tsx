@@ -71,7 +71,7 @@ export function BattleSisterIntegrationPage() {
     installInstructions: [
       "Install MelonLoader 0.6.x+ into Battle Sister and launch once to create Mods/",
           "Select the Battle Sister folder below and click Install Mod (builds TSCHaptics_BattleSister.dll if needed)",
-      "Start the vest daemon, click Start on this page, then launch the game",
+      "Click Start on this page, then launch the game",
     ],
     credits: {
       summary:

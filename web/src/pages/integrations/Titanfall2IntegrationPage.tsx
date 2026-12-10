@@ -103,7 +103,7 @@ export function Titanfall2IntegrationPage() {
       "For flat: install Northstar — creates R2Northstar",
       "Select the Titanfall 2 folder and click Install Mod (builds the DLL if needed, then copies into every profile)",
       "If build fails: install VS 2022 Build Tools with C++, or run titanfall2-mod\\build.ps1",
-      "Start the vest daemon, click Start here, then launch VR or Northstar as usual",
+      "Click Start here, then launch VR or Northstar as usual",
     ],
     credits: {
       summary:

@@ -80,7 +80,7 @@ export function ScreenHealthIntegrationPage() {
         <li>Open “Calibration & settings”.</li>
         <li>Capture a screenshot. Under Draw, pick one hit type (vignette, health bar, or health number) and optionally Ammo, then drag the boxes. Settings appear for what you drew.</li>
         <li>Tune settings and export the JSON (developer workflow).</li>
-        <li>Click “Start” to enable the watcher in the daemon.</li>
+        <li>Click “Start” to enable the watcher.</li>
       </ol>
       <div className="rounded-lg bg-slate-800/60 p-3 ring-1 ring-white/10 text-xs text-slate-400 space-y-1">
         <div className="text-slate-200 font-medium">Readiness checklist</div>

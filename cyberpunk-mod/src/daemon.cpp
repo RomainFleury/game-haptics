@@ -113,20 +113,8 @@ namespace
         g_host = kDefaultHost;
         g_port = kDefaultPort;
 
-        const std::wstring pluginDir = PluginDirFromModule();
-        const std::wstring cfgCandidates[] = {
-            pluginDir + L"\\TSCHaptics_Config.txt",
-            pluginDir + L"\\TSC_Config.txt",
-            pluginDir + L"\\ThirdSpace_Config.txt",
-        };
-        std::ifstream in;
-        for (const auto& cfgPath : cfgCandidates)
-        {
-            in.open(cfgPath);
-            if (in)
-                break;
-            in.clear();
-        }
+        const std::wstring cfgPath = PluginDirFromModule() + L"\\TSCHaptics_Config.txt";
+        std::ifstream in(cfgPath);
         if (!in)
             return;
 

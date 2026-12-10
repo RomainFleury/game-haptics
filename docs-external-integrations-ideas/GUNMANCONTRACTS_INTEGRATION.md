@@ -82,5 +82,4 @@ USB-relay pulses fire on `gun_fire`, `shotgun_fire`, and `rifle_fire` when solen
 2. Build `gunmancontracts-mod/` and copy `TSCHaptics_GunmanContracts.dll` to `Mods/` (or use Install Mod in the app).
 3. Start the daemon, click **Start** on the Gunman Contracts page, then launch the game.
 
-Optional remote daemon: create `Mods/TSCHaptics_Config.txt` with `IP` or `IP:PORT`
-(also accepts `TSC_Config.txt` / `ThirdSpace_Config.txt`).
+Optional remote daemon: create `Mods/TSCHaptics_Config.txt` with `IP` or `IP:PORT`.

@@ -122,10 +122,7 @@ export function CS2IntegrationPage() {
             {!configExists && (
               <div className="rounded-lg bg-amber-900/30 border border-amber-600/40 px-3 py-2 text-amber-100">
                 No events until the GSI cfg is in this folder. Save to CS2 writes{" "}
-                <code className="bg-slate-800 px-1 rounded">gamestate_integration_tschaptics.cfg</code>{" "}
-                and removes the legacy{" "}
-                <code className="bg-slate-800 px-1 rounded">gamestate_integration_thirdspace.cfg</code>{" "}
-                if present.
+                <code className="bg-slate-800 px-1 rounded">gamestate_integration_tschaptics.cfg</code>.
               </div>
             )}
           </div>
@@ -185,7 +182,7 @@ export function CS2IntegrationPage() {
       "https://developer.valvesoftware.com/wiki/Counter-Strike:_Global_Offensive_Game_State_Integration",
     installInstructions: [
       "Set your CS2 config folder (or Auto-detect)",
-      "Click Save to CS2 to write gamestate_integration_tschaptics.cfg (migrates legacy thirdspace filename)",
+      "Click Save to CS2 to write gamestate_integration_tschaptics.cfg",
       "Start CS2, join a match, then click Start here",
     ],
     credits: {

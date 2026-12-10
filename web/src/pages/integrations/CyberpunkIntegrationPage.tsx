@@ -118,7 +118,7 @@ export function CyberpunkIntegrationPage() {
       "Install RED4ext into the Cyberpunk 2077 folder (Copy RED4ext URL → paste in your browser)",
       "Install redscript into the same game folder (Copy redscript URL → paste in your browser)",
       "On this page: Browse → select the Cyberpunk 2077 folder → click Install Mod (deploys TSC Haptics)",
-      "Start the vest daemon, click Start on this page, then launch the game",
+      "Click Start on this page, then launch the game",
       "Do not run the OWO Skin / bHaptics CP2077 haptic mods at the same time",
     ],
     credits: {
@@ -341,8 +341,7 @@ export function CyberpunkIntegrationPage() {
           <code className="bg-slate-800 px-1 rounded">r6/scripts/TSC Haptics</code>).
         </li>
         <li>
-          <strong className="text-slate-300">Start</strong> the vest daemon, click{" "}
-          <strong className="text-slate-300">Start</strong> on this page, then launch the game.
+          Click <strong className="text-slate-300">Start</strong> on this page, then launch the game.
           Events are ignored until Start is pressed.
         </li>
       </ol>
