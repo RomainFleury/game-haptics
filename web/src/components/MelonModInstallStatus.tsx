@@ -16,6 +16,8 @@ type Props = {
   onInstall: () => void;
   /** Re-scan game folder for MelonLoader + mod DLL (e.g. after installing MelonLoader). */
   onRecheck: () => Promise<void> | void;
+  /** Optional remote-daemon config hint under Mods/ */
+  configHint?: string;
 };
 
 /**
@@ -29,6 +31,7 @@ export function MelonModInstallStatus({
   installMessage,
   onInstall,
   onRecheck,
+  configHint = "Optional remote daemon: Mods/TSCHaptics_Config.txt (also accepts TSC_Config.txt / ThirdSpace_Config.txt)",
 }: Props) {
   const [rechecking, setRechecking] = useState(false);
   const [recheckMessage, setRecheckMessage] = useState<string | null>(null);
@@ -114,6 +117,9 @@ export function MelonModInstallStatus({
           <strong className="text-rose-200">Recheck</strong>. The in-game “cheats” watermark alone
           does not mean MelonLoader is installed.
         </p>
+      )}
+      {gameDir && configHint && (
+        <p className="text-xs text-slate-500 mb-2">{configHint}</p>
       )}
       {(recheckMessage || installMessage) && (
         <p

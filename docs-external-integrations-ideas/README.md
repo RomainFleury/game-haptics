@@ -15,6 +15,7 @@ These documents outline approaches, patterns, and implementation strategies for 
 
 ### Core Architecture
 
+- **`INTEGRATION_SETUP_STANDARD.md`** - Gold-standard setup checklist (Cyberpunk for DLL/mod games; Alyx for log/script). Required before leaving beta.
 - **`DAEMON_ARCHITECTURE.md`** - Centralized Python daemon for vest control
   - TCP server accepting multiple clients (UI, game mods, scripts)
   - JSON-based protocol for commands and events
@@ -89,6 +90,12 @@ These documents outline approaches, patterns, and implementation strategies for 
   - MVP: directional `player_hit` + weapon-class gunfire / solenoid recoil
   - Steam App ID 1091500; requires RED4ext + redscript
   - ✅ **IMPLEMENTED** - See `cyberpunk-mod/`
+
+- **`MAFIA3_INTEGRATION.md`** - Mafia III: Definitive Edition via ScriptHook 2.0 log tail
+  - Lua polls clip, reload, grenades, medkits, armor, critical health, death, and vehicle crashes
+  - Install Mod copies `ScriptHook/lua/tschaptics/main.lua` only
+  - Steam App ID 360430
+  - ✅ **IMPLEMENTED** - See `mods/mafia3/`
 
 - **`TITANFALL2_INTEGRATION.md`** - Titanfall 2 vest and gun recoil (flat + VR)
   - Event names from Florian's [Titanfall2VR_bhaptics](https://github.com/floh-bhaptics/Titanfall2VR_bhaptics)

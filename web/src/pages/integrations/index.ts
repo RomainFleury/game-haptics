@@ -1,6 +1,7 @@
 export { CS2IntegrationPage } from "./CS2IntegrationPage";
 export { AlyxIntegrationPage } from "./AlyxIntegrationPage";
 export { L4D2IntegrationPage } from "./L4D2IntegrationPage";
+export { Mafia3IntegrationPage } from "./Mafia3IntegrationPage";
 export { PistolWhipIntegrationPage } from "./PistolWhipIntegrationPage";
 export { BattleSisterIntegrationPage } from "./BattleSisterIntegrationPage";
 export { GunmanContractsIntegrationPage } from "./GunmanContractsIntegrationPage";

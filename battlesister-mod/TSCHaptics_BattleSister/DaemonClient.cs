@@ -56,13 +56,13 @@ namespace TSCHaptics_BattleSister
                     {
                         _host = trimmed;
                     }
-                    MelonLogger.Msg("[ThirdSpace] Using manual config: " + _host + ":" + _port);
+                    MelonLogger.Msg("[TSCHaptics] Using manual config: " + _host + ":" + _port);
                     break;
                 }
             }
             catch (Exception ex)
             {
-                MelonLogger.Warning("[ThirdSpace] Failed to read config: " + ex.Message);
+                MelonLogger.Warning("[TSCHaptics] Failed to read config: " + ex.Message);
             }
         }
 
@@ -71,17 +71,17 @@ namespace TSCHaptics_BattleSister
             if (IsConnected) return true;
             try
             {
-                MelonLogger.Msg("[ThirdSpace] Connecting to daemon at " + _host + ":" + _port + "...");
+                MelonLogger.Msg("[TSCHaptics] Connecting to daemon at " + _host + ":" + _port + "...");
                 _client = new TcpClient();
                 _client.Connect(_host, _port);
                 _stream = _client.GetStream();
                 _connected = true;
-                MelonLogger.Msg("[ThirdSpace] Connected to daemon!");
+                MelonLogger.Msg("[TSCHaptics] Connected to daemon!");
                 return true;
             }
             catch (Exception ex)
             {
-                MelonLogger.Warning("[ThirdSpace] Connection failed: " + ex.Message);
+                MelonLogger.Warning("[TSCHaptics] Connection failed: " + ex.Message);
                 _connected = false;
                 return false;
             }
@@ -148,7 +148,7 @@ namespace TSCHaptics_BattleSister
                 }
                 catch (Exception ex)
                 {
-                    MelonLogger.Warning("[ThirdSpace] Send failed: " + ex.Message);
+                    MelonLogger.Warning("[TSCHaptics] Send failed: " + ex.Message);
                     _connected = false;
                 }
             }

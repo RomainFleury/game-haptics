@@ -101,7 +101,7 @@ Response:
 {
   "response": "cs2_generate_config",
   "config_content": "\"ThirdSpace Vest Integration\"\n{\n    \"uri\" ...",
-  "filename": "gamestate_integration_thirdspace.cfg"
+  "filename": "gamestate_integration_tschaptics.cfg"
 }
 ```
 

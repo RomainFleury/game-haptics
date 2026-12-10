@@ -81,6 +81,16 @@ contextBridge.exposeInMainWorld("vestBridge", {
   l4d2CheckModInstalled: () => ipcRenderer.invoke("l4d2:checkModInstalled"),
   l4d2InstallMod: () => ipcRenderer.invoke("l4d2:installMod"),
 
+  // Mafia III Integration API
+  mafia3Start: () => ipcRenderer.invoke("mafia3:start"),
+  mafia3Stop: () => ipcRenderer.invoke("mafia3:stop"),
+  mafia3Status: () => ipcRenderer.invoke("mafia3:status"),
+  mafia3GetSettings: () => ipcRenderer.invoke("mafia3:getSettings"),
+  mafia3SetSettings: (settings) => ipcRenderer.invoke("mafia3:setSettings", settings),
+  mafia3BrowseGameDir: () => ipcRenderer.invoke("mafia3:browseGameDir"),
+  mafia3CheckModInstalled: () => ipcRenderer.invoke("mafia3:checkModInstalled"),
+  mafia3InstallMod: () => ipcRenderer.invoke("mafia3:installMod"),
+
   // Pistol Whip Integration API
   pistolwhipStart: () => ipcRenderer.invoke("pistolwhip:start"),
   pistolwhipStop: () => ipcRenderer.invoke("pistolwhip:stop"),
@@ -134,6 +144,7 @@ contextBridge.exposeInMainWorld("vestBridge", {
   cyberpunkSetGameDir: (gameDir) => ipcRenderer.invoke("cyberpunk:setGameDir", gameDir),
   cyberpunkCheckModInstalled: () => ipcRenderer.invoke("cyberpunk:checkModInstalled"),
   cyberpunkInstallMod: () => ipcRenderer.invoke("cyberpunk:installMod"),
+  cyberpunkLaunchGame: () => ipcRenderer.invoke("cyberpunk:launchGame"),
 
   titanfall2Start: () => ipcRenderer.invoke("titanfall2:start"),
   titanfall2Stop: () => ipcRenderer.invoke("titanfall2:stop"),

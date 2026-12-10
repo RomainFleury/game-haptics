@@ -2,7 +2,7 @@
 /**
  * Build Release Script
  * 
- * This script orchestrates the full build process for Third Space Vest:
+ * This script orchestrates the full build process for TSCHaptics:
  * 1. Build the Python daemon with PyInstaller (vest-daemon.exe)
  * 1b. Build ALL bundled mods via scripts/prepare-release-mods.ps1 (required)
  * 2. Build the React app with Vite
@@ -18,8 +18,8 @@
  *   --dir            Build unpacked directory (faster, for testing)
  * 
  * Output:
- *   release/Third Space Vest Setup 1.0.0.exe (installer)
- *   release/Third Space Vest-1.0.0-portable.zip (portable)
+ *   release/TSCHaptics Setup 1.0.0.exe (installer)
+ *   release/TSCHaptics-1.0.0-portable.zip (portable)
  */
 
 import { spawn } from "child_process";
@@ -212,7 +212,7 @@ async function main() {
   
   console.log();
   log("╔════════════════════════════════════════════════════════════╗", colors.bright);
-  log("║         Third Space Vest - Release Builder                 ║", colors.bright);
+  log("║              TSCHaptics - Release Builder                  ║", colors.bright);
   log("╚════════════════════════════════════════════════════════════╝", colors.bright);
   console.log();
   

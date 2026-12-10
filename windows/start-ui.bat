@@ -1,12 +1,12 @@
 @echo off
 setlocal EnableDelayedExpansion
 
-:: Third Space Vest - Start UI (Electron dev)
+:: TSCHaptics - Start UI (Electron dev)
 :: This script starts only the UI. (Daemon can be started separately or auto-started by Electron.)
 
 echo.
 echo ========================================
-echo   Third Space Vest - UI Startup
+echo   TSCHaptics - UI Startup
 echo ========================================
 echo.
 

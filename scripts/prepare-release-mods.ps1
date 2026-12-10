@@ -104,5 +104,9 @@ if (-not $SkipL4d2Check) {
 }
 
 Write-Host ""
+Write-Host ">>> Mafia III Lua" -ForegroundColor Yellow
+Require-File "mods\mafia3\lua\tschaptics\main.lua"
+
+Write-Host ""
 Write-Host "All required release mods are built and present." -ForegroundColor Green
 exit 0

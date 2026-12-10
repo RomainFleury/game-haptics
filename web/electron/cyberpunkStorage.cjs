@@ -109,7 +109,7 @@ function setCyberpunkSolenoidRecoil(solenoidRecoil) {
   return settings.solenoidRecoil;
 }
 
-/** Default true: skip REDlauncher via --launcher-skip (disables My Rewards / cross-saves). */
+/** Default true: -modded --launcher-skip -skipStartScreen (disables My Rewards / cross-saves). */
 function getCyberpunkSkipLauncher() {
   const settings = loadSettings();
   return settings.skipLauncher !== undefined ? Boolean(settings.skipLauncher) : true;

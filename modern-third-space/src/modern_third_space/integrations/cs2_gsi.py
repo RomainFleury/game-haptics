@@ -25,9 +25,11 @@ Usage:
 
 Configuration:
     Place a config file in your CS2 directory:
-    <CS2_DIR>/game/csgo/cfg/gamestate_integration_thirdspace.cfg
+    <CS2_DIR>/game/csgo/cfg/gamestate_integration_tschaptics.cfg
 
     Use `python -m modern_third_space.cli cs2 generate-config` to create one.
+    Legacy filename ``gamestate_integration_thirdspace.cfg`` is still detected;
+    generate/save writes the new name and removes the legacy file.
 """
 
 import asyncio
@@ -592,7 +594,11 @@ class CS2GSIIntegration(BaseGameIntegration):
 # Config File Generator
 # =============================================================================
 
-CS2_CONFIG_TEMPLATE = '''"ThirdSpace Vest Integration"
+# Canonical on-disk name (legacy: gamestate_integration_thirdspace.cfg)
+CS2_GSI_CONFIG_FILENAME = "gamestate_integration_tschaptics.cfg"
+CS2_GSI_CONFIG_FILENAME_LEGACY = "gamestate_integration_thirdspace.cfg"
+
+CS2_CONFIG_TEMPLATE = '''"TSC Haptics Vest Integration"
 {{
     "uri"          "http://{host}:{port}/"
     "timeout"      "5.0"

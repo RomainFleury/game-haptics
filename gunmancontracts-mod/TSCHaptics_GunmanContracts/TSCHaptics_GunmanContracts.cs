@@ -21,24 +21,37 @@ namespace TSCHaptics_GunmanContracts
         public static DaemonClient daemon;
         public static bool BombTimerStarted = false;
 
+        /// <summary>
+        /// Prefer TSCHaptics_Config.txt; still accept short/legacy names.
+        /// </summary>
+        static string ResolveConfigPath(string modsDir)
+        {
+            string[] names = { "TSCHaptics_Config.txt", "TSC_Config.txt", "ThirdSpace_Config.txt" };
+            foreach (var name in names)
+            {
+                var path = Path.Combine(modsDir, name);
+                if (File.Exists(path))
+                    return path;
+            }
+            return Path.Combine(modsDir, "TSCHaptics_Config.txt");
+        }
+
         public override void OnInitializeMelon()
         {
-            MelonLogger.Msg("[TSC] Initializing TSC Haptics integration for Gunman Contracts...");
+            MelonLogger.Msg("[TSCHaptics] Initializing TSC Haptics integration for Gunman Contracts...");
             daemon = new DaemonClient();
             string modsDir = Path.Combine(Directory.GetCurrentDirectory(), "Mods");
-            string configPath = Path.Combine(modsDir, "TSC_Config.txt");
-            if (!File.Exists(configPath))
-                configPath = Path.Combine(modsDir, "ThirdSpace_Config.txt");
+            string configPath = ResolveConfigPath(modsDir);
             daemon.Initialize(configPath);
             if (daemon.Connect())
             {
-                MelonLogger.Msg("[TSC] Ready for haptic feedback!");
+                MelonLogger.Msg("[TSCHaptics] Ready for haptic feedback!");
                 daemon.SendEvent("heartbeat", priority: 0);
-                MelonLogger.Msg("[TSC] Event: heartbeat");
+                MelonLogger.Msg("[TSCHaptics] Event: heartbeat");
             }
             else
             {
-                MelonLogger.Warning("[TSC] Could not connect to daemon on port 5050.");
+                MelonLogger.Warning("[TSCHaptics] Could not connect to daemon on port 5050.");
             }
         }
 

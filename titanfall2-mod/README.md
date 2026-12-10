@@ -1,7 +1,7 @@
-# ThirdSpace Titanfall 2
+# TSCHaptics Titanfall 2
 
-Northstar plugin that forwards Titanfall 2 campaign haptic events to the Third Space
-daemon on `127.0.0.1:5050`. Event detection is adapted from Florian's
+Northstar plugin that forwards Titanfall 2 campaign haptic events to the TSC Haptics
+daemon on `127.0.0.1:5050` (Third Space Vest hardware). Event detection is adapted from Florian's
 [Titanfall2VR_bhaptics](https://github.com/floh-bhaptics/Titanfall2VR_bhaptics).
 
 **One build works for both:**

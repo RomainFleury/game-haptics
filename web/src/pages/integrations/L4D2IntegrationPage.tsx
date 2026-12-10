@@ -71,6 +71,7 @@ export function L4D2IntegrationPage() {
     clearEvents,
     browseLogPath,
     browseGameDir,
+    checkModInstalled,
     installMod,
   } = useL4D2Integration();
 
@@ -126,29 +127,59 @@ export function L4D2IntegrationPage() {
           </p>
         </div>
 
-        {/* Mod Status */}
-        <div className="flex items-center justify-between mb-3">
-          <div className="text-sm">
-            {modStatus.installed ? (
-              <span className="text-emerald-400">✓ Mod is installed</span>
-            ) : gameDir ? (
-              <span className="text-yellow-400">⚠ Mod not installed</span>
-            ) : (
-              <span className="text-slate-500">Select game directory first</span>
-            )}
-            {gameDir && !modStatus.installed && (modStatus.missingFiles?.length ?? 0) > 0 && (
-              <p className="text-xs text-slate-500 mt-1 max-w-md">
-                Missing in <code className="bg-slate-700 px-1 rounded">scripts/vscripts</code>:{' '}
-                {modStatus.missingFiles!.join(', ')}
-              </p>
-            )}
-          </div>
+        {/* Mod Status — Cyberpunk-style per-artifact lights */}
+        <div className="space-y-2 text-xs text-slate-400 mb-3">
+          {!gameDir ? (
+            <span className="text-slate-500">Select game directory first</span>
+          ) : (
+            <>
+              <div>
+                thirdspacevest_haptics.nut:{" "}
+                <span className={modStatus.hapticsInstalled ? "text-emerald-400" : "text-amber-400"}>
+                  {modStatus.hapticsInstalled ? "installed" : "missing"}
+                </span>
+              </div>
+              {(["coop", "versus", "survival", "scavenge"] as const).map((mode) => (
+                <div key={mode}>
+                  {mode}.nut:{" "}
+                  <span
+                    className={
+                      modStatus.modeScriptsInstalled?.[mode] ? "text-emerald-400" : "text-amber-400"
+                    }
+                  >
+                    {modStatus.modeScriptsInstalled?.[mode] ? "installed" : "missing"}
+                  </span>
+                </div>
+              ))}
+              {(modStatus.missingFiles?.length ?? 0) > 0 && (
+                <div className="text-amber-300/90">
+                  Missing: {modStatus.missingFiles!.join(", ")}
+                </div>
+              )}
+              {!modStatus.installed && (
+                <div className="rounded-lg bg-amber-900/30 border border-amber-600/40 px-3 py-2 text-amber-100">
+                  No VScript haptic events until the nut scripts are in{" "}
+                  <code className="bg-slate-800 px-1 rounded">scripts/vscripts</code>. Click Install
+                  Mod, then Recheck.
+                </div>
+              )}
+            </>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={handleInstallMod}
             disabled={isLoading || !gameDir}
             className="rounded-lg bg-blue-600/80 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {modStatus.installed ? 'Reinstall Mod' : 'Install Mod'}
+            {modStatus.installed ? "Reinstall Mod" : "Install Mod"}
+          </button>
+          <button
+            onClick={() => void checkModInstalled()}
+            disabled={isLoading || !gameDir}
+            className="rounded-lg bg-slate-600/80 px-3 py-2 text-sm font-medium text-white transition hover:bg-slate-600 disabled:opacity-50"
+          >
+            Recheck
           </button>
         </div>
 

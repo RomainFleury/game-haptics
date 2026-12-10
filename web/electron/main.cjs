@@ -41,6 +41,7 @@ async function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
+    title: "TSCHaptics",
     backgroundColor: "#020617",
     icon: getIconPath(),
     webPreferences: {
@@ -111,6 +112,7 @@ async function connectToDaemon() {
 // -------------------------------------------------------------------------
 
 app.on("ready", () => {
+  app.setName("TSCHaptics");
   // Set dock icon on macOS
   if (process.platform === "darwin" && app.dock) {
     app.dock.setIcon(getIconPath());

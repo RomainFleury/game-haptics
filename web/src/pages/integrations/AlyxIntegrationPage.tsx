@@ -233,6 +233,15 @@ export function AlyxIntegrationPage() {
               <code className="bg-slate-800 px-1 rounded">game/hlvr</code>.
             </p>
           )}
+          {(savedLogPath || status.log_path) &&
+            (!modStatus.luaInstalled || !modStatus.skillManifestPatched) && (
+              <div className="rounded-lg bg-amber-900/30 border border-amber-600/40 px-3 py-2 text-amber-100">
+                No console events until{" "}
+                <code className="bg-slate-800 px-1 rounded">tactsuit.lua</code> is installed and{" "}
+                <code className="bg-slate-800 px-1 rounded">skill_manifest.cfg</code> loads it. Click{" "}
+                <strong className="text-amber-50">Install Mod</strong>, then Recheck.
+              </div>
+            )}
         </div>
       </div>
 

@@ -84,10 +84,13 @@ function registerCS2Handlers(getDaemonBridge, getMainWindow) {
   ipcMain.handle("cs2:getConfigPath", async () => {
     try {
       const configPath = cs2Storage.getCS2ConfigPath();
-      const configExists = cs2Storage.configExistsInCS2(configPath);
+      const gsi = cs2Storage.getGsiConfigStatus(configPath);
       return {
         path: configPath,
-        configExists,
+        configExists: gsi.exists,
+        gsiCanonical: gsi.canonical,
+        gsiLegacy: gsi.legacy,
+        gsiFilename: gsi.filename,
       };
     } catch (error) {
       console.error("Error in cs2:getConfigPath:", error);

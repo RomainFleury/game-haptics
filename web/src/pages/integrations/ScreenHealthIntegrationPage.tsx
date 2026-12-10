@@ -82,6 +82,13 @@ export function ScreenHealthIntegrationPage() {
         <li>Tune settings and export the JSON (developer workflow).</li>
         <li>Click “Start” to enable the watcher in the daemon.</li>
       </ol>
+      <div className="rounded-lg bg-slate-800/60 p-3 ring-1 ring-white/10 text-xs text-slate-400 space-y-1">
+        <div className="text-slate-200 font-medium">Readiness checklist</div>
+        <div>1. Profile selected (see status above)</div>
+        <div>2. At least one hit ROI calibrated</div>
+        <div>3. Capture ROI crop(s) look correct</div>
+        <div>4. Start → take a hit in-game → event log shows a hit</div>
+      </div>
       <p className="text-slate-500 text-xs">Tip: Use “Capture ROI crop(s)” to verify you’re sampling the right pixels.</p>
     </div>
   );

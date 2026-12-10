@@ -36,8 +36,9 @@ Cyberpunk 2077\
 ```
 
 Optional daemon host override: create
-`red4ext/plugins/TSC_Cyberpunk/TSC_Config.txt` with `IP` or
-`IP:PORT` (default `127.0.0.1:5050`).
+`red4ext/plugins/TSC_Cyberpunk/TSCHaptics_Config.txt` with `IP` or
+`IP:PORT` (default `127.0.0.1:5050`; also accepts `TSC_Config.txt` /
+`ThirdSpace_Config.txt`).
 
 ## Build
 

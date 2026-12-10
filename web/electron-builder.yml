@@ -1,9 +1,9 @@
 # electron-builder configuration
 # https://www.electron.build/configuration/configuration
 
-appId: com.thirdspace.vest
-productName: Third Space Vest
-copyright: Copyright © 2024 Third Space Vest Contributors
+appId: com.tschaptics.app
+productName: TSCHaptics
+copyright: Copyright © 2024 TSCHaptics Contributors
 
 # Directories (output is overridden by build-release.bat / electron-pack-win.mjs / build-release.mjs)
 directories:
@@ -40,6 +40,13 @@ extraResources:
     filter:
       - "*.nut"
   
+  # Mafia III ScriptHook Lua (Install Mod copies main.lua only)
+  - from: "../mods/mafia3/"
+    to: "mods/mafia3/"
+    filter:
+      - "**/*.lua"
+      - "README.md"
+
   # Half-Life: Alyx (README only - mod from NexusMods)
   - from: "../mods/alyx/"
     to: "mods/alyx/"
@@ -125,7 +132,7 @@ nsis:
   installerHeaderIcon: public/icon.ico
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Third Space Vest
+  shortcutName: TSCHaptics
   # License file (optional)
   # license: LICENSE.txt
   

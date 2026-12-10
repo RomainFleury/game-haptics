@@ -1,11 +1,11 @@
 {
-  "name": "third-space-vest",
+  "name": "tschaptics",
   "version": "0.2.4-beta.6",
-  "description": "Third Space Vest haptic device controller and game integration hub",
+  "description": "TSCHaptics — haptic controller and game integration hub for the Third Space Vest",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
-  "author": "Third Space Vest Contributors",
+  "author": "TSCHaptics Contributors",
   "scripts": {
     "dev": "concurrently \"yarn:dev:renderer\" \"yarn:dev:electron\"",
     "dev:renderer": "vite",

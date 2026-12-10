@@ -183,7 +183,12 @@ export function PistolWhipIntegrationPage() {
         </li>
       </ol>
       <p className="text-slate-500 text-xs">
-        Optional: create <code className="bg-slate-800 px-1 rounded">Pistol Whip/Mods/ThirdSpace_Config.txt</code> with <code className="bg-slate-800 px-1 rounded">IP</code> or <code className="bg-slate-800 px-1 rounded">IP:PORT</code> if the daemon is not on localhost:5050.
+        Optional: create{" "}
+        <code className="bg-slate-800 px-1 rounded">Pistol Whip/Mods/TSCHaptics_Config.txt</code> with{" "}
+        <code className="bg-slate-800 px-1 rounded">IP</code> or{" "}
+        <code className="bg-slate-800 px-1 rounded">IP:PORT</code> if the daemon is not on localhost:5050
+        (also accepts <code className="bg-slate-800 px-1 rounded">TSC_Config.txt</code> /{" "}
+        <code className="bg-slate-800 px-1 rounded">ThirdSpace_Config.txt</code>).
       </p>
       <p className="text-slate-500 text-xs">
         Based on Florian&apos;s{" "}

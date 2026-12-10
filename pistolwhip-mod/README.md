@@ -51,7 +51,7 @@ By default, the mod connects to `localhost:5050`.
 ### Custom IP/Port
 To connect to a daemon on a different machine:
 
-1. Create `Pistol Whip/Mods/ThirdSpace_Config.txt`
+1. Create `Pistol Whip/Mods/TSCHaptics_Config.txt`
 2. Add your IP (optionally with port):
    ```
    192.168.1.100
@@ -106,7 +106,7 @@ Copy `..\mods\pistolwhip\TSCHaptics_PistolWhip.dll` into `Pistol Whip/Mods/`, or
 - Ensure vest is selected in the Electron UI
 
 ### Events not firing
-- Check MelonLoader log for "[ThirdSpace]" messages
+- Check MelonLoader log for "[TSCHaptics]" messages
 - Ensure you're in VR (not flat screen mode)
 - Some events require specific game actions (e.g., reload type depends on settings)
 

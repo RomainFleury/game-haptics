@@ -782,6 +782,14 @@ declare global {
         warning?: string;
         error?: string;
       }>;
+      cyberpunkLaunchGame: () => Promise<{
+        success: boolean;
+        method?: string;
+        skipLauncher?: boolean;
+        args?: string[];
+        warning?: string;
+        error?: string;
+      }>;
       titanfall2Start: () => Promise<{ success: boolean; error?: string }>;
       titanfall2Stop: () => Promise<{ success: boolean; error?: string }>;
       titanfall2Status: () => Promise<{
@@ -1628,6 +1636,17 @@ export async function cyberpunkInstallMod(): Promise<{
   error?: string;
 }> {
   return await ensureBridge().cyberpunkInstallMod();
+}
+
+export async function cyberpunkLaunchGame(): Promise<{
+  success: boolean;
+  method?: string;
+  skipLauncher?: boolean;
+  args?: string[];
+  warning?: string;
+  error?: string;
+}> {
+  return await ensureBridge().cyberpunkLaunchGame();
 }
 
 export type Titanfall2Status = {

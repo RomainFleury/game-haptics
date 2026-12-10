@@ -2,19 +2,125 @@
  * IPC handlers for Cyberpunk 2077 (RED4ext + redscript TCP forwarder).
  */
 
-const { ipcMain, dialog } = require("electron");
+const { ipcMain, dialog, shell } = require("electron");
 const path = require("path");
 const fs = require("fs");
+const { spawn } = require("child_process");
 const { getDaemonBridge } = require("../daemonBridge.cjs");
 const cyberpunkStorage = require("../cyberpunkStorage.cjs");
 
+const STEAM_APP_ID = 1091500;
 const PLUGIN_DLL = "TSC_Cyberpunk.dll";
 const PLUGIN_REL = path.join("red4ext", "plugins", "TSC_Cyberpunk", PLUGIN_DLL);
 /** Display name in redscript error UI = folder under r6/scripts/ */
 const SCRIPT_PACKAGE = "TSC Haptics";
 const LEGACY_SCRIPT_PACKAGE = "TSC";
 const SCRIPT_FILES = ["Natives.reds", "FireHooks.reds", "HitHooks.reds"];
+/** Applied when Skip REDlauncher is enabled (PCGamingWiki / Steam guides). */
+const SKIP_LAUNCHER_ARGS = ["-modded", "--launcher-skip", "-skipStartScreen"];
 const IS_PACKAGED = !process.env.VITE_DEV_SERVER_URL;
+
+/**
+ * Resolve Steam.exe on Windows (registry + common install paths).
+ * @returns {string|null}
+ */
+function findSteamExe() {
+  if (process.platform !== "win32") return null;
+
+  try {
+    const { execSync } = require("child_process");
+    const out = execSync(
+      'reg query "HKCU\\Software\\Valve\\Steam" /v SteamPath',
+      { encoding: "utf8", windowsHide: true }
+    );
+    const match = out.match(/SteamPath\s+REG_SZ\s+(.+)/i);
+    if (match?.[1]) {
+      const candidate = path.join(match[1].trim(), "steam.exe");
+      if (fs.existsSync(candidate)) return candidate;
+    }
+  } catch {
+    // registry missing / non-Windows shell
+  }
+
+  const candidates = [
+    path.join(process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)", "Steam", "steam.exe"),
+    path.join(process.env.ProgramFiles || "C:\\Program Files", "Steam", "steam.exe"),
+    "C:\\Program Files (x86)\\Steam\\steam.exe",
+    "C:\\Program Files\\Steam\\steam.exe",
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
+/**
+ * Launch Cyberpunk with optional skip-launcher args.
+ * steam://run/APPID//args is unreliable (Steam often ignores URL args), so we use
+ * `steam.exe -applaunch` when possible, else the game exe directly.
+ */
+function launchCyberpunkGame() {
+  const skipLauncher = cyberpunkStorage.getCyberpunkSkipLauncher();
+  const gameDir = cyberpunkStorage.getCyberpunkGameDir();
+  const steamExe = findSteamExe();
+  const launchArgs = skipLauncher ? [...SKIP_LAUNCHER_ARGS] : [];
+
+  if (steamExe) {
+    const args = ["-applaunch", String(STEAM_APP_ID), ...launchArgs];
+    spawn(steamExe, args, {
+      detached: true,
+      stdio: "ignore",
+      windowsHide: true,
+    }).unref();
+    console.log(`[cyberpunk] Launch via Steam: ${steamExe} ${args.join(" ")}`);
+    return {
+      success: true,
+      method: "steam-applaunch",
+      skipLauncher,
+      args: launchArgs,
+    };
+  }
+
+  if (skipLauncher && gameDir) {
+    const exe = path.join(gameDir, "bin", "x64", "Cyberpunk2077.exe");
+    if (!fs.existsSync(exe)) {
+      return {
+        success: false,
+        error:
+          `Cyberpunk2077.exe not found at ${exe}. Browse to the Cyberpunk 2077 folder, or install Steam.`,
+      };
+    }
+    spawn(exe, launchArgs, {
+      cwd: path.dirname(exe),
+      detached: true,
+      stdio: "ignore",
+      windowsHide: true,
+    }).unref();
+    console.log(`[cyberpunk] Launch via exe: ${exe} ${launchArgs.join(" ")}`);
+    return {
+      success: true,
+      method: "direct-exe",
+      skipLauncher,
+      args: launchArgs,
+    };
+  }
+
+  // Last resort: protocol URL without args (cannot reliably pass launch options)
+  const url = `steam://rungameid/${STEAM_APP_ID}`;
+  shell.openExternal(url);
+  if (skipLauncher) {
+    return {
+      success: true,
+      method: "steam-protocol",
+      skipLauncher,
+      warning:
+        "Steam.exe not found and no game folder set — opened Steam without " +
+        `${SKIP_LAUNCHER_ARGS.join(" ")}. ` +
+        "Browse to the Cyberpunk 2077 folder (or install Steam) so Skip REDlauncher can apply.",
+    };
+  }
+  return { success: true, method: "steam-protocol", skipLauncher, args: [] };
+}
 
 function repoRoot() {
   return path.resolve(__dirname, "..", "..", "..");
@@ -238,6 +344,15 @@ function registerCyberpunkHandlers(getMainWindow) {
       };
     } catch (error) {
       console.error("Error in cyberpunk:checkModInstalled:", error);
+      return { success: false, error: error.message };
+    }
+  });
+
+  ipcMain.handle("cyberpunk:launchGame", async () => {
+    try {
+      return launchCyberpunkGame();
+    } catch (error) {
+      console.error("Error in cyberpunk:launchGame:", error);
       return { success: false, error: error.message };
     }
   });

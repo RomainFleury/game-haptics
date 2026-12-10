@@ -11,6 +11,7 @@ const { registerDaemonHandlers } = require("./daemonHandlers.cjs");
 const { registerCS2Handlers } = require("./cs2Handlers.cjs");
 const { registerAlyxHandlers } = require("./alyxHandlers.cjs");
 const { registerL4D2Handlers } = require("./l4d2Handlers.cjs");
+const { registerMafia3Handlers } = require("./mafia3Handlers.cjs");
 const { registerPistolWhipHandlers } = require("./pistolwhipHandlers.cjs");
 const { registerBattleSisterHandlers } = require("./battlesisterHandlers.cjs");
 const { registerGunmanContractsHandlers } = require("./gunmancontractsHandlers.cjs");
@@ -45,6 +46,9 @@ function registerAllHandlers(getDaemonBridge, getMainWindow, reconnectToDaemon) 
 
   // Left 4 Dead 2 integration handlers
   registerL4D2Handlers(getMainWindow);
+
+  // Mafia III integration handlers
+  registerMafia3Handlers(getMainWindow);
 
   // Pistol Whip integration handlers
   registerPistolWhipHandlers(getMainWindow);

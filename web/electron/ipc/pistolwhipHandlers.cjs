@@ -238,10 +238,12 @@ function registerPistolWhipHandlers(getMainWindow) {
       fs.mkdirSync(destDir, { recursive: true });
       const destPath = path.join(destDir, MOD_DLL);
       fs.copyFileSync(sourcePath, destPath);
-      const legacyPath = path.join(destDir, "ThirdSpace_PistolWhip.dll");
-      if (fs.existsSync(legacyPath)) {
-        fs.unlinkSync(legacyPath);
-        console.log("[pistolwhip] Removed legacy ThirdSpace_PistolWhip.dll");
+      for (const legacyName of ["ThirdSpace_PistolWhip.dll", "TSC_Haptics_PistolWhip.dll"]) {
+        const legacyPath = path.join(destDir, legacyName);
+        if (fs.existsSync(legacyPath)) {
+          fs.unlinkSync(legacyPath);
+          console.log(`[pistolwhip] Removed legacy ${legacyName}`);
+        }
       }
       console.log(`[pistolwhip] Copied ${MOD_DLL} -> ${destPath}`);
 

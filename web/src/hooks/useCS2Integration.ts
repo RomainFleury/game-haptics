@@ -151,7 +151,7 @@ export function useCS2Integration() {
       if (result.success && result.config_content) {
         return {
           content: result.config_content,
-          filename: result.filename || "gamestate_integration_thirdspace.cfg",
+          filename: result.filename || "gamestate_integration_tschaptics.cfg",
         };
       }
       setError(result.error || "Failed to generate config");

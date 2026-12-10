@@ -1,13 +1,13 @@
 # Building a Release
 
-This document describes how to build a distributable Windows installer for Third Space Vest.
+This document describes how to build a distributable Windows installer for TSCHaptics.
 
 ## Overview
 
 The build process creates:
 1. **vest-daemon.exe** - Standalone Python daemon (via PyInstaller)
-2. **Third Space Vest Setup.exe** - Windows installer (via electron-builder)
-3. **Third Space Vest-portable.zip** - Portable version (no install needed)
+2. **TSCHaptics Setup.exe** - Windows installer (via electron-builder)
+3. **TSCHaptics-portable.zip** - Portable version (no install needed)
 
 ## Prerequisites
 
@@ -150,10 +150,10 @@ After a successful build:
 
 ```
 web/release/
-├── Third Space Vest Setup 1.0.0.exe    # NSIS installer (~150 MB)
-├── Third Space Vest-1.0.0-portable.zip # Portable version
+├── TSCHaptics Setup 1.0.0.exe    # NSIS installer (~150 MB)
+├── TSCHaptics-1.0.0-portable.zip # Portable version
 └── win-unpacked/                        # Unpacked app directory
-    ├── Third Space Vest.exe
+    ├── TSCHaptics.exe
     └── resources/
         ├── daemon/
         │   └── vest-daemon.exe          # Python daemon (PyInstaller)
@@ -163,6 +163,12 @@ web/release/
                 └── thirdspacevest_haptics.nut
 ```
 
+### Integration setup standard
+
+Before shipping a game integration change, validate against
+`docs-external-integrations-ideas/INTEGRATION_SETUP_STANDARD.md`
+(Cyberpunk = DLL/mod gold standard; Alyx = log/script reference).
+
 ### Bundled Game Mods
 
 Game mods are bundled with the app in `resources/mods/`:
@@ -171,6 +177,7 @@ Game mods are bundled with the app in `resources/mods/`:
 |------|-------|----------------|
 | Left 4 Dead 2 | `*.nut` VScripts | Click "Install Mod" in UI |
 | Half-Life: Alyx | Link to NexusMods | External download |
+| Mafia III | `lua/tschaptics/main.lua` | **Install Mod** copies that file only. User installs Ultimate ASI Loader and ScriptHook 2.0 |
 | Pistol Whip / Battle Sister / Gunman | MelonLoader `*.dll` in `mods/<game>/` | **Install Mod** in UI (DLLs must exist under `mods/` at package time) |
 | **Titanfall 2** | `TSCHaptics_Titanfall2.dll` + Northstar mod folder | Built by `titanfall2-mod/build.ps1` during release; **Install Mod** copies into TF2VR / R2Northstar |
 
@@ -196,15 +203,15 @@ Manual check:
 
 ### Installer Version
 
-- Users run `Third Space Vest Setup 1.0.0.exe`
+- Users run `TSCHaptics Setup 1.0.0.exe`
 - Creates Start Menu shortcut
-- Installs to `C:\Users\<user>\AppData\Local\Programs\Third Space Vest\`
+- Installs to `C:\Users\<user>\AppData\Local\Programs\TSCHaptics\`
 - Can be uninstalled via Windows Settings
 
 ### Portable Version
 
-- Users extract `Third Space Vest-1.0.0-portable.zip`
-- Run `Third Space Vest.exe` directly
+- Users extract `TSCHaptics-1.0.0-portable.zip`
+- Run `TSCHaptics.exe` directly
 - No installation needed
 - Good for USB drives or testing
 

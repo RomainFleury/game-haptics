@@ -110,13 +110,25 @@ export function CS2IntegrationPage() {
           </button>
         </div>
         {configPath && (
-          <p className="text-xs text-slate-500 mt-1">
-            {configExists ? (
-              <span className="text-emerald-400">✓ Config file exists</span>
-            ) : (
-              <span className="text-amber-400">⚠ No config file yet</span>
+          <div className="mt-2 space-y-1 text-xs text-slate-400">
+            <div>
+              GSI config:{" "}
+              {configExists ? (
+                <span className="text-emerald-400">detected</span>
+              ) : (
+                <span className="text-amber-400">missing — click Save to CS2</span>
+              )}
+            </div>
+            {!configExists && (
+              <div className="rounded-lg bg-amber-900/30 border border-amber-600/40 px-3 py-2 text-amber-100">
+                No events until the GSI cfg is in this folder. Save to CS2 writes{" "}
+                <code className="bg-slate-800 px-1 rounded">gamestate_integration_tschaptics.cfg</code>{" "}
+                and removes the legacy{" "}
+                <code className="bg-slate-800 px-1 rounded">gamestate_integration_thirdspace.cfg</code>{" "}
+                if present.
+              </div>
             )}
-          </p>
+          </div>
         )}
       </div>
 
@@ -173,7 +185,7 @@ export function CS2IntegrationPage() {
       "https://developer.valvesoftware.com/wiki/Counter-Strike:_Global_Offensive_Game_State_Integration",
     installInstructions: [
       "Set your CS2 config folder (or Auto-detect)",
-      "Click Save to CS2 to write gamestate_integration_thirdspace.cfg",
+      "Click Save to CS2 to write gamestate_integration_tschaptics.cfg (migrates legacy thirdspace filename)",
       "Start CS2, join a match, then click Start here",
     ],
     credits: {
@@ -209,7 +221,8 @@ export function CS2IntegrationPage() {
         <li>Click "Start" above to begin receiving haptic feedback</li>
       </ol>
       <p className="text-slate-500 text-xs">
-        💡 The config file will be saved as <code className="bg-slate-800 px-1 rounded">gamestate_integration_thirdspace.cfg</code>
+        💡 The config file will be saved as{" "}
+        <code className="bg-slate-800 px-1 rounded">gamestate_integration_tschaptics.cfg</code>
       </p>
       <p className="text-slate-500 text-xs">
         Haptics inspired by{" "}

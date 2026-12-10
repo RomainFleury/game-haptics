@@ -76,6 +76,7 @@ from .protocol import (
 from .cs2_manager import CS2Manager, generate_cs2_config
 from .alyx_manager import AlyxManager, get_mod_info as get_alyx_mod_info
 from .l4d2_manager import L4D2Manager
+from .mafia3_manager import Mafia3Manager
 from .pistolwhip_manager import PistolWhipManager
 from .battlesister_manager import BattleSisterManager
 from .gunmancontracts_manager import GunmanContractsManager
@@ -98,6 +99,12 @@ from .protocol import (
     response_l4d2_start,
     response_l4d2_stop,
     response_l4d2_status,
+    event_mafia3_started,
+    event_mafia3_stopped,
+    event_mafia3_game_event,
+    response_mafia3_start,
+    response_mafia3_stop,
+    response_mafia3_status,
     event_pistolwhip_started,
     event_pistolwhip_stopped,
     event_pistolwhip_game_event,
@@ -236,6 +243,12 @@ class VestDaemon:
             on_recoil=self._on_solenoid_recoil,
         )
 
+        self._mafia3_manager = Mafia3Manager(
+            on_game_event=self._on_mafia3_game_event,
+            on_trigger=self._on_mafia3_trigger,
+            on_recoil=self._on_solenoid_recoil,
+        )
+
         self._pistolwhip_manager = PistolWhipManager(
             on_game_event=self._on_pistolwhip_game_event,
             on_trigger=self._on_pistolwhip_trigger,
@@ -324,6 +337,10 @@ class VestDaemon:
         # Stop Alyx integration if running
         if self._alyx_manager.is_running:
             self._alyx_manager.stop()
+        if self._l4d2_manager.is_running:
+            self._l4d2_manager.stop()
+        if self._mafia3_manager.is_running:
+            self._mafia3_manager.stop()
         if self._pistolwhip_manager.enabled:
             self._pistolwhip_manager.disable()
         if self._battlesister_manager.enabled:
@@ -564,6 +581,15 @@ class VestDaemon:
         
         if cmd_type == CommandType.L4D2_STATUS:
             return await self._cmd_l4d2_status(command)
+
+        if cmd_type == CommandType.MAFIA3_START:
+            return await self._cmd_mafia3_start(command)
+
+        if cmd_type == CommandType.MAFIA3_STOP:
+            return await self._cmd_mafia3_stop(command)
+
+        if cmd_type == CommandType.MAFIA3_STATUS:
+            return await self._cmd_mafia3_status(command)
 
         if cmd_type == CommandType.PISTOLWHIP_START:
             return await self._cmd_pistolwhip_start(command)
@@ -1688,6 +1714,62 @@ class VestDaemon:
             self._loop,
         )
     
+    async def _cmd_mafia3_start(self, command: Command) -> Response:
+        """Start tailing the Mafia III haptic log."""
+        success, error = self._mafia3_manager.start(
+            log_path=command.log_path,
+            enabled_events=command.enabled_events,
+            solenoid_recoil=command.solenoid_recoil,
+        )
+        if success:
+            log_path_str = str(self._mafia3_manager.log_path) if self._mafia3_manager.log_path else None
+            await self._clients.broadcast(event_mafia3_started(log_path_str or ""))
+            return response_mafia3_start(success=True, log_path=log_path_str, req_id=command.req_id)
+        return response_mafia3_start(success=False, error=error, req_id=command.req_id)
+
+    async def _cmd_mafia3_stop(self, command: Command) -> Response:
+        """Stop the Mafia III log tail."""
+        success = self._mafia3_manager.stop()
+        if success:
+            await self._clients.broadcast(event_mafia3_stopped())
+        return response_mafia3_stop(success=success, req_id=command.req_id)
+
+    async def _cmd_mafia3_status(self, command: Command) -> Response:
+        """Get Mafia III integration status."""
+        log_path_str = str(self._mafia3_manager.log_path) if self._mafia3_manager.log_path else None
+        return response_mafia3_status(
+            running=self._mafia3_manager.is_running,
+            events_received=self._mafia3_manager.events_received,
+            last_event_ts=self._mafia3_manager.last_event_ts,
+            last_event_type=self._mafia3_manager.last_event_type,
+            log_path=log_path_str,
+            req_id=command.req_id,
+        )
+
+    def _on_mafia3_game_event(self, event_type: str, params: dict):
+        """Broadcast a Mafia III event from the watcher thread."""
+        if self._loop is None:
+            return
+        asyncio.run_coroutine_threadsafe(
+            self._clients.broadcast(event_mafia3_game_event(event_type, params)),
+            self._loop,
+        )
+
+    def _on_mafia3_trigger(self, cell: int, speed: int):
+        """Pulse the main vest from the Mafia III watcher thread."""
+        main_device_id = self._registry.get_main_device_id()
+        if main_device_id is None:
+            return
+        controller = self._registry.get_controller(main_device_id)
+        if controller is None or not controller.status().connected:
+            return
+        controller.trigger_effect(cell, speed)
+        if self._loop is not None:
+            asyncio.run_coroutine_threadsafe(
+                self._clients.broadcast(event_effect_triggered(cell, speed, device_id=main_device_id)),
+                self._loop,
+            )
+
     def _on_l4d2_trigger(self, cell: int, speed: int):
         """
         Called when Left 4 Dead 2 manager wants to trigger a haptic effect.

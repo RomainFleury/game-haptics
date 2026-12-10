@@ -523,6 +523,13 @@ class TestIntegrationSnapshot:
             "has_manager": True,
             "event_count_min": 1,
         },
+        "mafia3": {
+            "game_name": "Mafia III: Definitive Edition",
+            "integration_type": "log_file",
+            "status": "beta",
+            "has_manager": True,
+            "event_count_min": 8,
+        },
     }
     
     def test_expected_integrations_exist(self, registry):

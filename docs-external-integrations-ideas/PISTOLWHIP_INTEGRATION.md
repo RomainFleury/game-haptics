@@ -231,7 +231,8 @@ web/electron/ipc/pistolwhipHandlers.cjs
 4. Start daemon and launch game
 
 ### Configuration
-Create `Pistol Whip/Mods/ThirdSpace_Config.txt` for custom IP:
+Create `Pistol Whip/Mods/TSCHaptics_Config.txt` for custom IP
+(also accepts `TSC_Config.txt` / `ThirdSpace_Config.txt`):
 ```
 192.168.1.100:5050
 ```

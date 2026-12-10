@@ -22,30 +22,43 @@ namespace TSCHaptics_PistolWhip
         public static bool leftGunHasAmmo = true;
         public static bool lowHealth = false;
 
+        /// <summary>
+        /// Prefer TSCHaptics_Config.txt; still accept short/legacy names.
+        /// </summary>
+        static string ResolveConfigPath(string modsDir)
+        {
+            string[] names = { "TSCHaptics_Config.txt", "TSC_Config.txt", "ThirdSpace_Config.txt" };
+            foreach (var name in names)
+            {
+                var path = Path.Combine(modsDir, name);
+                if (File.Exists(path))
+                    return path;
+            }
+            return Path.Combine(modsDir, "TSCHaptics_Config.txt");
+        }
+
         public override void OnInitializeMelon()
         {
-            MelonLogger.Msg("[TSC] Initializing TSCHaptics integration for Pistol Whip...");
+            MelonLogger.Msg("[TSCHaptics] Initializing TSCHaptics integration for Pistol Whip...");
 
             daemon = new DaemonClient();
             string modsDir = Path.Combine(Directory.GetCurrentDirectory(), "Mods");
-            string configPath = Path.Combine(modsDir, "TSC_Config.txt");
-            if (!File.Exists(configPath))
-                configPath = Path.Combine(modsDir, "ThirdSpace_Config.txt");
+            string configPath = ResolveConfigPath(modsDir);
             daemon.Initialize(configPath);
 
             if (daemon.Connect())
             {
-                MelonLogger.Msg("[TSC] Ready for haptic feedback!");
+                MelonLogger.Msg("[TSCHaptics] Ready for haptic feedback!");
             }
             else
             {
-                MelonLogger.Warning("[TSC] Could not connect to daemon. Make sure it's running on port 5050.");
+                MelonLogger.Warning("[TSCHaptics] Could not connect to daemon. Make sure it's running on port 5050.");
             }
         }
 
         public override void OnDeinitializeMelon()
         {
-            MelonLogger.Msg("[TSC] Shutting down...");
+            MelonLogger.Msg("[TSCHaptics] Shutting down...");
             daemon?.StopAll();
             daemon?.Dispose();
         }

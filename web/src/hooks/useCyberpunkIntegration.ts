@@ -10,6 +10,7 @@ import {
   cyberpunkBrowseGameDir,
   cyberpunkCheckModInstalled,
   cyberpunkInstallMod,
+  cyberpunkLaunchGame,
   subscribeToDaemonEvents,
   CyberpunkStatus,
   DaemonEvent,
@@ -233,6 +234,25 @@ export function useCyberpunkIntegration() {
     }
   }, []);
 
+  const launchGame = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await cyberpunkLaunchGame();
+      if (!result.success) {
+        setError(result.error || "Failed to launch Cyberpunk 2077");
+        return;
+      }
+      if (result.warning) {
+        setError(result.warning);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to launch Cyberpunk 2077");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     fetchSettings();
     fetchStatus();
@@ -278,6 +298,7 @@ export function useCyberpunkIntegration() {
     browseGameDir,
     checkModInstalled,
     installMod,
+    launchGame,
     start,
     stop,
     clearEvents,

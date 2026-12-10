@@ -73,11 +73,12 @@ cd cyberpunk-mod
 3. In the app: Browse → Cyberpunk 2077 folder → **Install Mod** (copies
    `red4ext/plugins/TSC_Cyberpunk/` + `r6/scripts/TSC Haptics/`).
 4. Start the daemon, click **Start** on the Cyberpunk page, then launch the game.
-   Optional: enable **Skip REDlauncher** (`--launcher-skip`). That skips REDlauncher only;
+   Optional: enable **Skip REDlauncher** (`-modded --launcher-skip -skipStartScreen`).
+   Launch uses `steam.exe -applaunch` so those args actually apply (steam:// URLs often drop them).
    **My Rewards** and **cross-platform saves** need REDlauncher (leave the option off).
 
-Optional remote daemon: `red4ext/plugins/TSC_Cyberpunk/TSC_Config.txt`
-with `IP` or `IP:PORT`.
+Optional remote daemon: `red4ext/plugins/TSC_Cyberpunk/TSCHaptics_Config.txt`
+with `IP` or `IP:PORT` (also accepts `TSC_Config.txt` / `ThirdSpace_Config.txt`).
 
 Do **not** run the OWO Skin / bHaptics CP2077 haptic mods at the same time if they
 also wrap the same combat hooks.

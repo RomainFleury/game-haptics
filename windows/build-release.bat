@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableDelayedExpansion
 
-:: Third Space Vest - Release Builder for Windows
+:: TSCHaptics - Release Builder for Windows
 :: This script builds a complete Windows installer
 ::
 :: Prerequisites:
@@ -10,11 +10,11 @@ setlocal EnableDelayedExpansion
 ::   - Yarn 4.11.0 (run check-setup.bat)
 ::
 :: Output:
-::   web/release/<yyyy-MM-dd_HH-mm_xxxxxxxx>/Third Space Vest Setup 1.0.0.exe
+::   web/release/<yyyy-MM-dd_HH-mm_xxxxxxxx>/TSCHaptics Setup 1.0.0.exe
 
 echo.
 echo ========================================
-echo   Third Space Vest - Release Builder
+echo   TSCHaptics - Release Builder
 echo ========================================
 echo.
 
@@ -125,8 +125,8 @@ echo ========================================
 echo.
 echo Output files are in: web\!RELEASE_OUT!\
 echo.
-echo   - Third Space Vest Setup 1.0.0.exe -- installer
-echo   - Third Space Vest-1.0.0-portable.zip -- portable
+echo   - TSCHaptics Setup 1.0.0.exe -- installer
+echo   - TSCHaptics-1.0.0-portable.zip -- portable
 echo.
 echo Open that folder in Explorer if you need it ^(each build uses a new subfolder under release\^).
 echo.

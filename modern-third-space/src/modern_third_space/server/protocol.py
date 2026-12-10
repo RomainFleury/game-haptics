@@ -65,6 +65,10 @@ class CommandType(Enum):
     L4D2_START = "l4d2_start"
     L4D2_STOP = "l4d2_stop"
     L4D2_STATUS = "l4d2_status"
+    # Mafia III: Definitive Edition (ScriptHook log)
+    MAFIA3_START = "mafia3_start"
+    MAFIA3_STOP = "mafia3_stop"
+    MAFIA3_STATUS = "mafia3_status"
     # Pistol Whip (MelonLoader TCP client)
     PISTOLWHIP_START = "pistolwhip_start"
     PISTOLWHIP_STOP = "pistolwhip_stop"
@@ -163,6 +167,10 @@ class EventType(Enum):
     L4D2_STARTED = "l4d2_started"
     L4D2_STOPPED = "l4d2_stopped"
     L4D2_GAME_EVENT = "l4d2_game_event"
+    # Mafia III: Definitive Edition
+    MAFIA3_STARTED = "mafia3_started"
+    MAFIA3_STOPPED = "mafia3_stopped"
+    MAFIA3_GAME_EVENT = "mafia3_game_event"
     # Pistol Whip
     PISTOLWHIP_STARTED = "pistolwhip_started"
     PISTOLWHIP_STOPPED = "pistolwhip_stopped"
@@ -818,7 +826,7 @@ def response_cs2_status(
 
 def response_cs2_generate_config(
     config_content: str,
-    filename: str = "gamestate_integration_thirdspace.cfg",
+    filename: str = "gamestate_integration_tschaptics.cfg",
     req_id: Optional[str] = None,
 ) -> Response:
     """Response to cs2_generate_config command."""
@@ -984,6 +992,78 @@ def response_l4d2_status(
     """Response to l4d2_status command."""
     return Response(
         response="l4d2_status",
+        req_id=req_id,
+        running=running,
+        log_path=log_path,
+        events_received=events_received,
+        last_event_ts=last_event_ts,
+        last_event_type=last_event_type,
+    )
+
+
+def event_mafia3_started(log_path: str) -> Event:
+    """Event when the Mafia III log tail starts."""
+    return Event(event=EventType.MAFIA3_STARTED.value, log_path=log_path)
+
+
+def event_mafia3_stopped() -> Event:
+    """Event when the Mafia III log tail stops."""
+    return Event(event=EventType.MAFIA3_STOPPED.value)
+
+
+def event_mafia3_game_event(
+    event_type: str,
+    params: Optional[Dict[str, Any]] = None,
+) -> Event:
+    """Mafia III haptic event (gun_fire, reload, death, crash, and so on)."""
+    return Event(
+        event=EventType.MAFIA3_GAME_EVENT.value,
+        event_type=event_type,
+        params=params,
+    )
+
+
+def response_mafia3_start(
+    success: bool,
+    log_path: Optional[str] = None,
+    error: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    """Response to mafia3_start."""
+    return Response(
+        response="mafia3_start",
+        req_id=req_id,
+        success=success,
+        log_path=log_path,
+        message=error,
+    )
+
+
+def response_mafia3_stop(
+    success: bool,
+    error: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    """Response to mafia3_stop."""
+    return Response(
+        response="mafia3_stop",
+        req_id=req_id,
+        success=success,
+        message=error,
+    )
+
+
+def response_mafia3_status(
+    running: bool,
+    log_path: Optional[str] = None,
+    events_received: int = 0,
+    last_event_ts: Optional[float] = None,
+    last_event_type: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    """Response to mafia3_status."""
+    return Response(
+        response="mafia3_status",
         req_id=req_id,
         running=running,
         log_path=log_path,

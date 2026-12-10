@@ -194,10 +194,12 @@ function registerBattleSisterHandlers(getMainWindow) {
       const destDir = modsFolder(gameDir);
       fs.mkdirSync(destDir, { recursive: true });
       fs.copyFileSync(sourcePath, path.join(destDir, MOD_DLL));
-      const legacyPath = path.join(destDir, "ThirdSpace_BattleSister.dll");
-      if (fs.existsSync(legacyPath)) {
-        fs.unlinkSync(legacyPath);
-        console.log("[battlesister] Removed legacy ThirdSpace_BattleSister.dll");
+      for (const legacyName of ["ThirdSpace_BattleSister.dll", "TSC_Haptics_BattleSister.dll"]) {
+        const legacyPath = path.join(destDir, legacyName);
+        if (fs.existsSync(legacyPath)) {
+          fs.unlinkSync(legacyPath);
+          console.log(`[battlesister] Removed legacy ${legacyName}`);
+        }
       }
 
       const melon = detectMelonLoader(gameDir);

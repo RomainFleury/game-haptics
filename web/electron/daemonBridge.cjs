@@ -804,7 +804,7 @@ class DaemonBridge extends EventEmitter {
       return {
         success: true,
         config_content: response.config_content,
-        filename: response.filename ?? "gamestate_integration_thirdspace.cfg",
+        filename: response.filename ?? "gamestate_integration_tschaptics.cfg",
       };
     } catch (error) {
       return {
@@ -962,6 +962,52 @@ class DaemonBridge extends EventEmitter {
         running: false,
         error: error.message,
       };
+    }
+  }
+
+  async mafia3Start(logPath, enabledEvents, solenoidRecoil) {
+    try {
+      const params = {};
+      if (logPath) params.log_path = logPath;
+      if (enabledEvents && typeof enabledEvents === "object") {
+        params.enabled_events = enabledEvents;
+      }
+      if (solenoidRecoil && typeof solenoidRecoil === "object") {
+        params.solenoid_recoil = solenoidRecoil;
+      }
+      const response = await this.sendCommand("mafia3_start", params);
+      return {
+        success: response.success ?? false,
+        log_path: response.log_path ?? null,
+        error: response.message,
+      };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async mafia3Stop() {
+    try {
+      const response = await this.sendCommand("mafia3_stop");
+      return { success: response.success ?? false, error: response.message };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async mafia3Status() {
+    try {
+      const response = await this.sendCommand("mafia3_status");
+      return {
+        success: true,
+        running: response.running ?? false,
+        events_received: response.events_received ?? 0,
+        last_event_ts: response.last_event_ts ?? null,
+        last_event_type: response.last_event_type ?? null,
+        log_path: response.log_path ?? null,
+      };
+    } catch (error) {
+      return { success: false, running: false, error: error.message };
     }
   }
 

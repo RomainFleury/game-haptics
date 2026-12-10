@@ -1,12 +1,12 @@
 @echo off
 setlocal EnableDelayedExpansion
 
-::: Third Space Vest - Start Everything
+::: TSCHaptics - Start Everything
 ::: Double-click this file to start daemon + app together
 
 echo.
 echo ========================================
-echo   Third Space Vest - Full Startup
+echo   TSCHaptics - Full Startup
 echo ========================================
 echo.
 
@@ -86,7 +86,7 @@ echo pause >> "%DAEMON_SCRIPT%"
 
 ::: Start the Python daemon in a new window
 echo [..] Starting Python daemon...
-start "Third Space Vest Daemon" cmd /k ""%DAEMON_SCRIPT%""
+start "TSCHaptics Daemon" cmd /k ""%DAEMON_SCRIPT%""
 
 ::: Wait a moment for daemon to start
 echo [..] Waiting for daemon to initialize...

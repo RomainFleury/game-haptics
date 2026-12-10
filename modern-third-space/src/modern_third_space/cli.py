@@ -245,7 +245,12 @@ def _cs2_start(args: argparse.Namespace) -> int:
 def _cs2_generate_config(args: argparse.Namespace) -> int:
     """Generate CS2 GSI config file."""
     import os
-    from .integrations.cs2_gsi import generate_gsi_config, get_cs2_cfg_path
+    from .integrations.cs2_gsi import (
+        CS2_GSI_CONFIG_FILENAME,
+        CS2_GSI_CONFIG_FILENAME_LEGACY,
+        generate_gsi_config,
+        get_cs2_cfg_path,
+    )
     
     gsi_host = getattr(args, "gsi_host", "127.0.0.1")
     gsi_port = getattr(args, "gsi_port", 3000)
@@ -264,7 +269,8 @@ def _cs2_generate_config(args: argparse.Namespace) -> int:
     cs2_cfg_path = get_cs2_cfg_path()
     
     if cs2_cfg_path:
-        config_file = os.path.join(cs2_cfg_path, "gamestate_integration_thirdspace.cfg")
+        config_file = os.path.join(cs2_cfg_path, CS2_GSI_CONFIG_FILENAME)
+        legacy_file = os.path.join(cs2_cfg_path, CS2_GSI_CONFIG_FILENAME_LEGACY)
         
         # Ask for confirmation
         print(f"📂 Found CS2 config directory:")
@@ -272,6 +278,8 @@ def _cs2_generate_config(args: argparse.Namespace) -> int:
         print()
         print(f"📄 Will create:")
         print(f"   {config_file}")
+        if os.path.exists(legacy_file):
+            print(f"   (will remove legacy {CS2_GSI_CONFIG_FILENAME_LEGACY})")
         print()
         print("Config content:")
         print("-" * 40)
@@ -283,6 +291,12 @@ def _cs2_generate_config(args: argparse.Namespace) -> int:
         if response == "y":
             with open(config_file, "w") as f:
                 f.write(config_content)
+            if os.path.exists(legacy_file):
+                try:
+                    os.remove(legacy_file)
+                    print(f"[OK] Removed legacy {CS2_GSI_CONFIG_FILENAME_LEGACY}")
+                except OSError as exc:
+                    print(f"[WARN] Could not remove legacy config: {exc}")
             print(f"[OK] Config written!")
             print()
             print("[CS2] Restart CS2 for changes to take effect.")
@@ -295,7 +309,7 @@ def _cs2_generate_config(args: argparse.Namespace) -> int:
         print("[INFO] Could not find CS2 config directory automatically.")
         print()
         print("[INFO] Manually create this file:")
-        print("   <CS2_DIR>/game/csgo/cfg/gamestate_integration_thirdspace.cfg")
+        print("   <CS2_DIR>/game/csgo/cfg/gamestate_integration_tschaptics.cfg")
         print()
         print("Config content:")
         print("-" * 40)
@@ -337,12 +351,24 @@ def _cs2_status(args: argparse.Namespace) -> int:
         print(f"Vest Daemon: [NOT RUNNING]")
     
     # Check CS2 config file
+    from .integrations.cs2_gsi import (
+        CS2_GSI_CONFIG_FILENAME,
+        CS2_GSI_CONFIG_FILENAME_LEGACY,
+    )
+
     cs2_cfg_path = get_cs2_cfg_path()
     if cs2_cfg_path:
         import os
-        config_file = os.path.join(cs2_cfg_path, "gamestate_integration_thirdspace.cfg")
+
+        config_file = os.path.join(cs2_cfg_path, CS2_GSI_CONFIG_FILENAME)
+        legacy_file = os.path.join(cs2_cfg_path, CS2_GSI_CONFIG_FILENAME_LEGACY)
         if os.path.exists(config_file):
             print(f"GSI Config: [OK] Found at {config_file}")
+        elif os.path.exists(legacy_file):
+            print(
+                f"GSI Config: [LEGACY] Found {CS2_GSI_CONFIG_FILENAME_LEGACY} "
+                f"(re-run: cs2 generate-config to migrate)"
+            )
         else:
             print(f"GSI Config: [MISSING] Not found (run: cs2 generate-config)")
     else:

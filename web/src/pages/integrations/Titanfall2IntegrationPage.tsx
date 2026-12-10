@@ -160,11 +160,24 @@ export function Titanfall2IntegrationPage() {
         {modStatus.profiles && modStatus.profiles.length > 0 ? (
           <ul className="mb-3 space-y-1 text-xs">
             {modStatus.profiles.map((p) => (
-              <li key={p.dir} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span className={p.installed ? "text-emerald-400" : "text-amber-400"}>
-                  {p.installed ? "✓" : "○"} {kindLabel(p.kind)} — {p.name}
-                </span>
-                <span className="text-slate-500 truncate">{p.dir}</span>
+              <li key={p.dir} className="space-y-0.5">
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span className={p.installed ? "text-emerald-400" : "text-amber-400"}>
+                    {p.installed ? "✓" : "○"} {kindLabel(p.kind)} — {p.name}
+                  </span>
+                  <span className="text-slate-500 truncate">{p.dir}</span>
+                </div>
+                <div className="pl-4 text-slate-500">
+                  plugin DLL:{" "}
+                  <span className={p.dllInstalled ? "text-emerald-400" : "text-amber-400"}>
+                    {p.dllInstalled ? "installed" : "missing"}
+                  </span>
+                  {" · "}
+                  Northstar mod:{" "}
+                  <span className={p.modInstalled ? "text-emerald-400" : "text-amber-400"}>
+                    {p.modInstalled ? "installed" : "missing"}
+                  </span>
+                </div>
               </li>
             ))}
           </ul>

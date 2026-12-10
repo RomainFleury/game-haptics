@@ -38,6 +38,14 @@ const MOD_CONFIG = {
     targetFolder: "scripts/vscripts",
     description: "VScript mod for Left 4 Dead 2 haptic feedback",
   },
+  "mafia3": {
+    name: "Mafia III: Definitive Edition",
+    directory: "mafia3",
+    files: ["lua/tschaptics/main.lua"],
+    targetFolder: "ScriptHook/lua/tschaptics",
+    externalUrl: "https://www.nexusmods.com/mafia3/mods/260",
+    description: "ScriptHook Lua emitter for Mafia III haptic feedback",
+  },
   "alyx": {
     name: "Half-Life: Alyx",
     directory: "alyx",

@@ -1,12 +1,12 @@
 @echo off
 setlocal EnableDelayedExpansion
 
-::: Third Space Vest - Start Python Daemon
+::: TSCHaptics - Start Python Daemon
 ::: Double-click this file to start the daemon
 
 echo.
 echo ========================================
-echo   Third Space Vest - Python Daemon
+echo   TSCHaptics - Python Daemon
 echo ========================================
 echo.
 

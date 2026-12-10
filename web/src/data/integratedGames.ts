@@ -36,6 +36,17 @@ export const integratedGames: IntegratedGameConfig[] = [
     tags: ["vr", "fps", "valve"],
   },
   {
+    id: "mafia3",
+    name: "Mafia III: Definitive Edition",
+    description: "ScriptHook log tail for gunfire, reloads, armor, and crashes",
+    icon: "🎩",
+    steamAppId: 360430,
+    hasConfiguration: true,
+    hasSetupGuide: true,
+    requiresMod: true,
+    tags: ["fps", "action", "beta"],
+  },
+  {
     id: "l4d2",
     name: "Left 4 Dead 2",
     description: "Console log-based haptic feedback for zombie survival",

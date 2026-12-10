@@ -295,6 +295,25 @@ register_integration(GameIntegrationSpec(
     mod_url="https://github.com/floh-bhaptics/Titanfall2VR_bhaptics",
 ))
 
+# Mafia III: Definitive Edition (ScriptHook 2.0 log file)
+register_integration(GameIntegrationSpec(
+    game_id="mafia3",
+    game_name="Mafia III: Definitive Edition",
+    integration_type=IntegrationType.LOG_FILE,
+    status=IntegrationStatus.BETA,
+    manager_module="mafia3_manager",
+    manager_class="Mafia3Manager",
+    daemon_commands=["mafia3_start", "mafia3_stop", "mafia3_status"],
+    event_types=[
+        "gun_fire", "reload", "grenade", "medkit",
+        "death", "critical", "armor_hit", "crash",
+    ],
+    has_directional_damage=False,
+    docs_file="docs-external-integrations-ideas/MAFIA3_INTEGRATION.md",
+    requires_external_mod=True,
+    mod_url="https://www.nexusmods.com/mafia3/mods/260",
+))
+
 # Generic Screen Health Watcher (screen capture)
 register_integration(GameIntegrationSpec(
     game_id="screen_health",

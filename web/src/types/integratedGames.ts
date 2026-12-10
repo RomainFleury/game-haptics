@@ -152,6 +152,12 @@ export interface GameIntegrationPageProps {
    */
   steamLaunchOptionsOverride?: string | null;
 
+  /**
+   * Custom launch handler (e.g. Cyberpunk needs steam -applaunch for --launcher-skip).
+   * When set, replaces the default steam:// `<a href>` button.
+   */
+  onLaunch?: () => void | Promise<void>;
+
   /** Extra controls rendered under the Start / Launch button row */
   controlsExtra?: ReactNode;
 

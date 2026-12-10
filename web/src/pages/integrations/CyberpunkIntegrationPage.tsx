@@ -86,6 +86,7 @@ export function CyberpunkIntegrationPage() {
     browseGameDir,
     installMod,
     checkModInstalled,
+    launchGame,
     start,
     stop,
     clearEvents,
@@ -361,10 +362,12 @@ export function CyberpunkIntegrationPage() {
         className="mt-1 h-4 w-4 shrink-0"
       />
       <div className="min-w-0">
-        <div className="text-sm text-slate-200">Skip REDlauncher (--launcher-skip)</div>
+        <div className="text-sm text-slate-200">
+          Skip REDlauncher (-modded --launcher-skip -skipStartScreen)
+        </div>
         <div className="text-xs text-slate-500">
-          Skips the launcher only. My Rewards and cross-platform saves need REDlauncher — leave this
-          unchecked when you need those.
+          Launch via Steam uses these args when checked. My Rewards / cross-platform saves need
+          REDlauncher — leave unchecked when you need those.
         </div>
       </div>
     </label>
@@ -390,7 +393,10 @@ export function CyberpunkIntegrationPage() {
       modInfo={modInfo}
       setupGuide={setupGuide}
       configurationPanel={configurationPanel}
-      steamLaunchOptionsOverride={skipLauncher ? "--launcher-skip" : null}
+      steamLaunchOptionsOverride={
+        skipLauncher ? "-modded --launcher-skip -skipStartScreen" : null
+      }
+      onLaunch={launchGame}
       controlsExtra={controlsExtra}
     />
   );

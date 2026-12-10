@@ -35,4 +35,5 @@ That writes `TSCHaptics_PistolWhip.dll` into this folder. **Install Mod** in the
 4. Start the Third Space Vest daemon (TCP 5050)
 5. Open Pistol Whip in this app, click **Start**, then launch the game
 
-Optional remote daemon: create `Pistol Whip/Mods/ThirdSpace_Config.txt` with `IP` or `IP:PORT`.
+Optional remote daemon: create `Pistol Whip/Mods/TSCHaptics_Config.txt` with `IP` or `IP:PORT`
+(also accepts `TSC_Config.txt` / `ThirdSpace_Config.txt`).
