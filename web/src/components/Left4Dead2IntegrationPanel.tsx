@@ -249,7 +249,8 @@ export function Left4Dead2IntegrationPanel() {
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {gameEvents.map((event, idx) => {
               const params = event.params || {};
-              const hasAngle = params.angle !== undefined && params.angle !== 0 && event.event === "player_damage";
+              const angle: number | undefined = params.angle;
+              const hasAngle = angle !== undefined && angle !== 0 && event.event === "player_damage";
               
               return (
                 <div
@@ -262,9 +263,9 @@ export function Left4Dead2IntegrationPanel() {
                   <div className="flex-1 min-w-0">
                     <div className="font-medium text-white flex items-center gap-2">
                       {formatEventName(event.event)}
-                      {hasAngle && (
+                      {hasAngle && angle !== undefined && (
                         <span className="text-xs text-blue-400 font-normal">
-                          {getAngleDirection(params.angle)}
+                          {getAngleDirection(angle)}
                         </span>
                       )}
                     </div>

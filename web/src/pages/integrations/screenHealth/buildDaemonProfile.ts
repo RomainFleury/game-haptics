@@ -14,7 +14,7 @@ export type ProfileDraftSnapshot = {
 export type RednessDraftSnapshot = {
   minScore: number;
   cooldownMs: number;
-  rois: Array<{ name: string; direction: string; rect: { x: number; y: number; w: number; h: number } }>;
+  rois: Array<{ name: string; direction?: string | null; rect: { x: number; y: number; w: number; h: number } }>;
 };
 
 export type ColorVignetteDraftSnapshot = {
@@ -22,7 +22,7 @@ export type ColorVignetteDraftSnapshot = {
   cooldownMs: number;
   targetRgb: number[];
   toleranceL1: number;
-  rois: Array<{ name: string; direction: string; rect: { x: number; y: number; w: number; h: number } }>;
+  rois: Array<{ name: string; direction?: string | null; rect: { x: number; y: number; w: number; h: number } }>;
 };
 
 export type HealthBarDraftSnapshot = {

@@ -143,6 +143,7 @@ export type AlyxBrowseResult = {
   path?: string;
   canceled?: boolean;
   error?: string;
+  modStatus?: AlyxModStatus;
 };
 
 export type SolenoidRecoilSettings = {
@@ -1056,7 +1057,7 @@ declare global {
       ) => Promise<{ success: boolean; error?: string }>;
       listGamePlayerMappings: (gameId?: string) => Promise<{
         success: boolean;
-        player_mappings?: Array<{
+        devices?: Array<{
           game_id: string;
           player_num: number;
           device_id: string;
