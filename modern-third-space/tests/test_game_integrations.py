@@ -140,6 +140,25 @@ class TestManagerStructure:
             assert hasattr(cls, "stop"), f"{spec.game_id}: Missing stop() method"
             assert callable(getattr(cls, "start")), f"{spec.game_id}: start must be callable"
             assert callable(getattr(cls, "stop")), f"{spec.game_id}: stop must be callable"
+
+    def test_grpc_managers_have_start_stop(self, integration_specs):
+        """gRPC telemetry clients must have start() and stop() methods."""
+        from modern_third_space.integrations.registry import IntegrationType
+
+        for spec in self.get_stable_managers(integration_specs):
+            if spec.integration_type != IntegrationType.GRPC_CLIENT:
+                continue
+
+            module = importlib.import_module(
+                f"modern_third_space.server.{spec.manager_module}"
+            )
+            cls = getattr(module, spec.manager_class)
+
+            assert hasattr(cls, "start"), f"{spec.game_id}: Missing start() method"
+            assert hasattr(cls, "stop"), f"{spec.game_id}: Missing stop() method"
+            assert hasattr(cls, "is_running"), f"{spec.game_id}: Missing is_running property"
+            assert callable(getattr(cls, "start")), f"{spec.game_id}: start must be callable"
+            assert callable(getattr(cls, "stop")), f"{spec.game_id}: stop must be callable"
     
     def test_tcp_managers_have_process_event(self, integration_specs):
         """TCP client managers must have process_event() method."""
@@ -245,7 +264,15 @@ class TestHapticMappings:
             # Get the event class from the same module
             # Try common event class names
             event_cls = None
-            for name in ["L4D2Event", "AlyxEvent", "GTAVEvent", "PistolWhipEvent", "BattleSisterEvent", "Event"]:
+            for name in [
+                "L4D2Event",
+                "AlyxEvent",
+                "GTAVEvent",
+                "PistolWhipEvent",
+                "BattleSisterEvent",
+                "StarCitizenEvent",
+                "Event",
+            ]:
                 if hasattr(module, name):
                     event_cls = getattr(module, name)
                     break
@@ -529,6 +556,13 @@ class TestIntegrationSnapshot:
             "status": "beta",
             "has_manager": True,
             "event_count_min": 8,
+        },
+        "starcitizen": {
+            "game_name": "Star Citizen",
+            "integration_type": "grpc_client",
+            "status": "beta",
+            "has_manager": True,
+            "event_count_min": 12,
         },
     }
     

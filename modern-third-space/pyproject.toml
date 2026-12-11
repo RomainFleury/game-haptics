@@ -13,6 +13,9 @@ dependencies = [
   "bettercam>=1.0.0",
   "pyserial>=3.5",
   "pynput>=1.7.6",
+  # Star Citizen local telemetry (bundled in app + daemon builds)
+  "grpcio>=1.60",
+  "protobuf>=5",
   "winrt-runtime~=3.2",
   "winrt-Windows.Foundation~=3.2",
   "winrt-Windows.Foundation.Collections~=3.2",
@@ -29,6 +32,11 @@ dev = [
   "pytest>=7.4.0",
   "pytest-asyncio>=0.21.0",
   "pillow>=10.0.0",
+]
+# Kept for older docs/scripts; grpcio/protobuf are now core dependencies.
+starcitizen = [
+  "grpcio>=1.60",
+  "protobuf>=5",
 ]
 ocr-rapid = [
   "rapidocr>=3.0",

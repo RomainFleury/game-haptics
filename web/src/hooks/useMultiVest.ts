@@ -27,6 +27,19 @@ export function useMultiVest() {
   const [mainDeviceId, setMainDeviceId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [players, setPlayers] = useState<Player[]>([]);
+
+  // Fetch player assignments (player_id -> device_id)
+  const fetchPlayers = useCallback(async () => {
+    try {
+      const result = await bridge?.listPlayers?.();
+      if (result?.success && result.devices) {
+        setPlayers(result.devices);
+      }
+    } catch (err) {
+      console.error("Failed to fetch players:", err);
+    }
+  }, []);
 
   // Fetch connected devices
   const fetchDevices = useCallback(async () => {
@@ -96,18 +109,21 @@ export function useMultiVest() {
           fetchDevices();
         } else if (event.event === "main_device_changed") {
           fetchDevices();
+        } else if (event.event === "player_assigned" || event.event === "player_unassigned") {
+          fetchPlayers();
         }
       });
 
       return () => {
         unsubscribe?.();
       };
-    }, [fetchDevices]);
+    }, [fetchDevices, fetchPlayers]);
 
   // Initial fetch
   useEffect(() => {
     fetchDevices();
-  }, [fetchDevices]);
+    fetchPlayers();
+  }, [fetchDevices, fetchPlayers]);
 
   // Create mock device
   const createMockDevice = useCallback(async () => {
@@ -147,6 +163,7 @@ export function useMultiVest() {
 
   return {
     devices,
+    players,
     mainDeviceId,
     loading,
     error,

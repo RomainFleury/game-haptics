@@ -1175,6 +1175,65 @@ class DaemonBridge extends EventEmitter {
     }
   }
 
+  async starcitizenStart(options = {}) {
+    try {
+      const params = {};
+      if (options.telemetry_host) params.telemetry_host = options.telemetry_host;
+      if (options.telemetry_port) params.telemetry_port = options.telemetry_port;
+      if (options.enabled_events && typeof options.enabled_events === "object") {
+        params.enabled_events = options.enabled_events;
+      }
+      const solenoid = {};
+      if (options.enabled !== undefined) solenoid.enabled = Boolean(options.enabled);
+      if (options.duration_ms !== undefined) solenoid.duration_ms = options.duration_ms;
+      if (Object.keys(solenoid).length > 0) {
+        params.solenoid_recoil = solenoid;
+      }
+      const response = await this.sendCommand("starcitizen_start", params);
+      return {
+        success: response.success ?? true,
+        error: response.message,
+      };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async starcitizenStop() {
+    try {
+      await this.sendCommand("starcitizen_stop");
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async starcitizenStatus() {
+    try {
+      const response = await this.sendCommand("starcitizen_status");
+      return {
+        success: true,
+        running: response.running ?? false,
+        connected: response.connected ?? false,
+        events_received: response.events_received ?? 0,
+        last_event_ts: response.last_event_ts ?? null,
+        last_event_type: response.last_event_type ?? null,
+        telemetry_port: response.gsi_port ?? null,
+        error: response.message || null,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        running: false,
+        connected: false,
+        events_received: 0,
+        last_event_ts: null,
+        last_event_type: null,
+        error: error.message,
+      };
+    }
+  }
+
   async cyberpunkStop() {
     try {
       await this.sendCommand("cyberpunk_stop");

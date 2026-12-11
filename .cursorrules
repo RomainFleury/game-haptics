@@ -86,7 +86,7 @@ pip install -e .  # If not already installed
 python3 -m pytest tests/test_game_integrations.py -v
 ```
 
-All 27 tests must pass. The test suite validates:
+All 28 tests must pass. The test suite validates:
 - Integration registry consistency
 - Manager class structure
 - Haptic mapping patterns
@@ -111,7 +111,7 @@ cd modern-third-space && python3 scripts/check_integrations.py
 ```
 
 **Key requirements:**
-- All 27 game integration tests must pass
+- All 28 game integration tests must pass
 - New integrations must update the snapshot in `tests/test_game_integrations.py`
 - Existing integrations must not be accidentally modified
 

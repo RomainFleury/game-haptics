@@ -94,6 +94,12 @@ class CommandType(Enum):
     TITANFALL2_STOP = "titanfall2_stop"
     TITANFALL2_STATUS = "titanfall2_status"
     TITANFALL2_EVENT = "titanfall2_event"
+    # Star Citizen local gRPC telemetry
+    STARCITIZEN_START = "starcitizen_start"
+    STARCITIZEN_STOP = "starcitizen_stop"
+    STARCITIZEN_STATUS = "starcitizen_status"
+    STARCITIZEN_INGEST = "starcitizen_ingest"
+    STARCITIZEN_EVENT = "starcitizen_event"
     # Generic Screen Health Watcher (screen capture)
     SCREEN_HEALTH_START = "screen_health_start"
     SCREEN_HEALTH_STOP = "screen_health_stop"
@@ -191,6 +197,10 @@ class EventType(Enum):
     TITANFALL2_STARTED = "titanfall2_started"
     TITANFALL2_STOPPED = "titanfall2_stopped"
     TITANFALL2_GAME_EVENT = "titanfall2_game_event"
+    # Star Citizen local gRPC telemetry
+    STARCITIZEN_STARTED = "starcitizen_started"
+    STARCITIZEN_STOPPED = "starcitizen_stopped"
+    STARCITIZEN_GAME_EVENT = "starcitizen_game_event"
     # Generic Screen Health Watcher (screen capture)
     SCREEN_HEALTH_STARTED = "screen_health_started"
     SCREEN_HEALTH_STOPPED = "screen_health_stopped"
@@ -282,6 +292,11 @@ class Command:
     fire_rate_rpm: Optional[int] = None  # rounds per minute
     burst_count: Optional[int] = None  # shots per burst
     ocr_engine: Optional[str] = None  # ammo OCR backend id
+    # Star Citizen telemetry
+    telemetry_host: Optional[str] = None
+    telemetry_port: Optional[int] = None
+    frame: Optional[Dict[str, Any]] = None  # Normalized/raw telemetry frame for ingest
+    params: Optional[Dict[str, Any]] = None  # Extra event params
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "Command":
@@ -332,6 +347,10 @@ class Command:
             fire_rate_rpm=data.get("fire_rate_rpm"),
             burst_count=data.get("burst_count"),
             ocr_engine=data.get("ocr_engine"),
+            telemetry_host=data.get("telemetry_host"),
+            telemetry_port=data.get("telemetry_port"),
+            frame=data.get("frame"),
+            params=data.get("params"),
         )
     
     @classmethod
@@ -1422,6 +1441,109 @@ def response_titanfall2_event(
 ) -> Response:
     return Response(
         response="titanfall2_event",
+        req_id=req_id,
+        success=success,
+        message=error,
+    )
+
+
+# =============================================================================
+# Star Citizen Telemetry Protocol
+# =============================================================================
+
+def event_starcitizen_started(host: str, port: int) -> Event:
+    return Event(
+        event=EventType.STARCITIZEN_STARTED.value,
+        params={"host": host, "port": port},
+    )
+
+
+def event_starcitizen_stopped() -> Event:
+    return Event(event=EventType.STARCITIZEN_STOPPED.value)
+
+
+def event_starcitizen_game_event(
+    event_type: str,
+    params: Optional[Dict[str, Any]] = None,
+) -> Event:
+    return Event(
+        event=EventType.STARCITIZEN_GAME_EVENT.value,
+        event_type=event_type,
+        params=params,
+    )
+
+
+def response_starcitizen_start(
+    success: bool,
+    host: Optional[str] = None,
+    port: Optional[int] = None,
+    error: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    return Response(
+        response="starcitizen_start",
+        req_id=req_id,
+        success=success,
+        message=error or (f"{host}:{port}" if host and port else None),
+        gsi_port=port,
+    )
+
+
+def response_starcitizen_stop(success: bool, req_id: Optional[str] = None) -> Response:
+    return Response(
+        response="starcitizen_stop",
+        req_id=req_id,
+        success=success,
+    )
+
+
+def response_starcitizen_status(
+    running: bool,
+    connected: bool = False,
+    host: Optional[str] = None,
+    port: Optional[int] = None,
+    events_received: int = 0,
+    last_event_ts: Optional[float] = None,
+    last_event_type: Optional[str] = None,
+    error: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    detail = error
+    if host and port and not detail:
+        detail = f"{host}:{port}"
+    return Response(
+        response="starcitizen_status",
+        req_id=req_id,
+        running=running,
+        connected=connected,
+        gsi_port=port,
+        events_received=events_received,
+        last_event_ts=last_event_ts,
+        last_event_type=last_event_type,
+        message=detail,
+    )
+
+
+def response_starcitizen_ingest(
+    success: bool,
+    error: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    return Response(
+        response="starcitizen_ingest",
+        req_id=req_id,
+        success=success,
+        message=error,
+    )
+
+
+def response_starcitizen_event(
+    success: bool,
+    error: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    return Response(
+        response="starcitizen_event",
         req_id=req_id,
         success=success,
         message=error,

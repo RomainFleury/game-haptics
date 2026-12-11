@@ -1,292 +1,271 @@
 # Star Citizen Integration
 
-## Status: 🔍 RESEARCH PHASE
+## Status: BETA (local telemetry)
 
 ## Overview
 
-Star Citizen is a space simulation MMO developed by Cloud Imperium Games (CIG). The game features:
-- Space combat (ships, weapons, shields)
-- FPS combat (ground combat, weapons, armor)
-- Realistic damage system
-- Death and respawn mechanics
-- Multiplayer PvP and PvE
+Star Citizen exposes a **local gRPC telemetry service** that tools on the same
+PC can read. **TSC Haptics uses this telemetry path only** for Star Citizen
+haptics (vest cells now; bass shakers / FFB routing planned in the UI).
 
-**Key Game Features:**
-- Ship combat (weapons, shields, damage)
-- FPS combat (weapons, armor, health)
-- Death events (player death, kills, NPC deaths)
-- Directional damage information
-- Weapon and ship tracking
+Telemetry covers ship systems, vitals, force feedback, and discrete
+seat/death events at ~20 Hz. No Game.log watcher is planned for the product
+path.
 
-## Engine & Modding Framework
+CIG has not published an official public API document. Community research
+(Pipeline Discord / Oshida notes, GameGlass data reference, voidput /
+greenygh0st / Sokren tooling) reconstructed the service from embedded protobuf
+descriptors.
 
-### CryEngine (Modified)
+Older Game.log research (directional death lines, hostility hits) is kept only
+as archive notes:
+[`archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md`](archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md).
 
-Star Citizen uses a **modified CryEngine** (similar to Kingdom Come: Deliverance).
+## Enable telemetry in the game
 
-| Aspect | Details |
-|--------|---------|
-| **Engine** | CryEngine (modified) |
-| **Modding** | Limited - no official modding support |
-| **API** | No official public API for telemetry |
-| **Log Files** | ✅ **Game.log** - Comprehensive event logging |
-
-## Integration Approach: Log File Watching ⭐⭐⭐ (RECOMMENDED)
-
-**Complexity: MEDIUM** | **Feasibility: HIGH**
-
-**Key Discovery:** Star Citizen writes comprehensive events to `Game.log` file. Community tools (VerseWatcher, citizenmon) already parse this file successfully.
-
-### How It Works
-
-1. **Star Citizen writes Game.log** - Located in game installation directory
-2. **File watcher** - Python watches Game.log for new events
-3. **Event parsing** - Parse death/kill events using regex patterns
-4. **Haptic mapping** - Map events to vest cells (with directional support)
-5. **TCP to daemon** - Send events to daemon
+Add to `user.cfg` in the LIVE or PTU install folder
+(e.g. `...\Roberts Space Industries\StarCitizen\LIVE\user.cfg`):
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│  Star Citizen                                           │
-│  • Writes events to Game.log                            │
-│  • Location: {game_dir}/Game.log                       │
-└─────────────────────────────────────────────────────────┘
-                        │
-                        ▼ file writes
-┌─────────────────────────────────────────────────────────┐
-│  Game.log                                               │
-│  • Death events (player, NPC, suicide)                  │
-│  • Kill events                                          │
-│  • Directional damage information                        │
-│  • Weapon and ship data                                 │
-└─────────────────────────────────────────────────────────┘
-                        │
-                        ▼ file watcher
-┌─────────────────────────────────────────────────────────┐
-│  Python Integration                                     │
-│  • Watches Game.log (like HL:Alyx)                      │
-│  • Parses death/kill events                             │
-│  • Extracts direction vectors                           │
-│  • Maps events → vest cells                            │
-│  • TCP to daemon                                       │
-└─────────────────────────────────────────────────────────┘
+grpc.client.server.enabled = 1
 ```
 
-**Advantages:**
-- ✅ **No mod required** - Works with vanilla game
-- ✅ **Real-time** - File watcher detects changes instantly
-- ✅ **Simple** - Similar to HL:Alyx integration
-- ✅ **Directional data** - Death events include direction vectors!
-- ✅ **Proven approach** - VerseWatcher and citizenmon already use this
-- ✅ **No API calls** - Pure local file access
-- ✅ **No anti-cheat risk** - Passive file reading
+Optional related settings (verified in LIVE builds):
 
-**Challenges:**
-- ❓ Need to find Game.log location (varies by installation)
-- ❓ Log files can grow very large (need efficient tailing)
-- ❓ Log format may change with game updates
-- ❓ Need to handle log rotation (new Game.log on each launch)
+| Setting | Purpose |
+|---------|---------|
+| `grpc.client.server.enabled` | Starts local gRPC server (hosts `GameTelemetryService`) |
+| `grpc.client.server.address` | Override bind address/port (default `127.0.0.1:2942`) |
+| `server.game.telemetry.stream.interval.ms` | Frame interval (50 ~= 20 Hz) |
+| `server.game.telemetry.generate.without.clients` | Generate telemetry frames even without connected clients |
+| `server.game.telemetry.test.data` | Emit synthetic test data instead of real game state |
 
-## Game Events Available
-
-### Death Event Pattern
-
-Based on VerseWatcher code analysis, Star Citizen logs death events in this format:
+On startup the game log may print (diagnostics only — we do not parse events
+from it):
 
 ```
-[timestamp] [Notice] <Actor Death> CActor::Kill: 'victim_name' [id] in zone 'ship' killed by 'killer_name' [id] using 'weapon' [...] with damage type 'type' from direction x: ..., y: ..., z: ...
+Service 'sc.game.telemetry.v1.GameTelemetryService' registered
+Local services server is running on 127.0.0.1:2942
 ```
 
-**Regex Pattern** (from VerseWatcher):
-```python
-death_pattern = re.compile(
-    r"^(?P<timestamp>\S+)\s+\[Notice\]\s+<Actor Death> CActor::Kill:\s+"
-    r"\'(?P<vname>[^\']+)\'\s+\[\d+\]\s+in zone\s+\'(?P<vship>[^\']+)\'\s+"
-    r"killed by\s+\'(?P<kname>[^\']+)\'\s+\[\d+\]\s+using\s+\'(?P<kwep>[^\']+)\'\s+"
-    r"\[[^\]]*\]\s+with damage type\s+\'(?P<dtype>[^\']+)\'\s+from direction x:\s*"
-    r"(?P<dirvecx>[^,]+),\s*y:\s*(?P<dirvecy>[^,]+),\s*z:\s*(?P<dirvecz>[^\s]+)"
-    r"\s+\[Team_ActorTech\]\[Actor\]$"
-)
-```
+**Default host/port used by this draft:** `127.0.0.1:2942`
 
-### Event Types
+> Note: Some PTU builds have temporarily disabled the listener even when the
+> cvar is set. LIVE 4.10.x has been reported working for read-only streaming.
+> Always verify the port is open before debugging the vest side.
 
-1. **Player Death** - Player was killed
-   - Victim = player name
-   - Killer = attacker name
-   - Weapon, ship, damage type
-   - **Direction vector** (x, y, z) - for directional haptics!
-
-2. **Player Kill** - Player killed someone
-   - Victim = target name
-   - Killer = player name
-   - Weapon, ship, damage type
-
-3. **NPC Death** - NPC was killed
-   - Victim or killer contains "NPC" or starts with "PU_"
-
-4. **Suicide** - Player committed suicide
-   - Victim = killer = player name
-
-### Additional Events (Potential)
-
-- Health changes (if logged)
-- Shield damage (if logged)
-- Ship damage (if logged)
-- Other combat events (if logged)
-
-**Research Needed:** Explore Game.log for additional event types beyond death/kill.
-
-## Haptic Mapping Strategy
-
-### Death Event → Vest Cell Mapping
-
-**Key Feature:** Death events include **direction vectors** (x, y, z)!
-
-We can map direction to vest cells:
+## Architecture
 
 ```
-Direction Vector (x, y, z) → Vest Cell(s)
-─────────────────────────────────────────
-Front (positive z)          → Front cells (2, 5, 3, 4)
-Back (negative z)           → Back cells (1, 6, 0, 7)
-Left (negative x)           → Left cells (2, 3, 1, 0)
-Right (positive x)          → Right cells (5, 4, 6, 7)
-Top (positive y)            → Upper cells (2, 5, 1, 6)
-Bottom (negative y)         → Lower cells (3, 4, 0, 7)
+Star Citizen (local gRPC :2942)
+        │ TelemetryStream (~20 Hz)
+        ▼
+StarCitizenManager (daemon)
+        │ diffs frames → haptic events
+        ▼
+Vest cells via daemon trigger callbacks
+(+ future: bass shakers / FFB routing)
 ```
 
-**Direction Calculation:**
-1. Normalize direction vector
-2. Determine primary direction (front/back, left/right, up/down)
-3. Map to appropriate vest cells
-4. Scale intensity based on damage type
+Service: `sc.game.telemetry.v1.GameTelemetryService`
 
-### Event Intensity Scaling
+| RPC | Role |
+|-----|------|
+| `TelemetryStream` | Server-streaming frames |
+| `ListTriggerableActions` | Allowlisted action names (write path) |
+| `TriggerGameAction` | Fire an allowlisted action |
 
-- **Player Death**: High intensity (7-9), all affected cells
-- **Player Kill**: Medium intensity (5-7), front cells
-- **NPC Death**: Low intensity (3-5), single cell
-- **Suicide**: Medium intensity (5-7), all cells
+This integration consumes **TelemetryStream** (read path). Write actions are
+documented for future sim-pit / panel work but not wired yet.
 
-### Damage Type Scaling
+## Stream sections used for haptics
 
-Different damage types could have different intensities:
-- **Ballistic**: Sharp pulse (high intensity)
-- **Energy**: Sustained pulse (medium intensity)
-- **Explosive**: Full vest pulse (high intensity)
-- **Environmental**: Varies by type
+| Section | Useful fields | Haptic mapping |
+|---------|---------------|----------------|
+| `events` | spawn, dead, downed, respawn, enter/leave seat | Death / seat transitions |
+| `actor.vitals` | health, oxygen, heart_rate | Damage, low health/O2, heartbeat |
+| `actor.environment` | ambient_radiation_rate | Radiation pulse |
+| `vehicle.state.health` | hull | Ship damage |
+| `vehicle.state.shields` | level + faces[] | Shield hits (faces → direction) |
+| `vehicle.state.flight.instruments` | boost, g_meter | Boost / G-force rumble |
+| `vehicle.state.annunciators` | MAJOR/MINOR warnings | Warning buzz |
+| `vehicle.state.quantum_travel` | aligning / traveling | Quantum spool feel |
+| `force_feedback` | gunfire, stick_shaker | Weapon / stall-style shake |
 
-## Implementation Plan
+### Gunfire → vest + Recoil Link
 
-### Phase 1: Log File Watcher (Similar to HL:Alyx)
+`force_feedback.gunfire` drives both vest cells and mechanical recoil
+(Recoil Link when connected, else USB LC relay):
 
-1. **Create Game.log Watcher**
-   - File: `modern-third-space/src/modern_third_space/server/starcitizen_manager.py`
-   - Watch Game.log for new lines
-   - Handle log rotation (new file on game restart)
-   - Efficient tailing (seek to end, read new content)
+| Context | Event | How we classify | Recoil |
+|---------|-------|-----------------|--------|
+| On foot / EVA | `gunfire` | locomotion on_foot/eva | pistol-scale pulse |
+| Seated / pilot / gunner | `ship_gunfire` | seated, seat name, or pilot/gunner role | heavier rifle-scale pulse |
 
-2. **Event Parser**
-   - Parse death event regex pattern
-   - Extract: victim, killer, weapon, ship, damage type, direction
-   - Identify event type (player death, kill, NPC, suicide)
+Sustained fire is throttled (~90 ms FPS / ~110 ms ship) so the ~20 Hz stream
+does not spam the solenoid. Pass `solenoid_recoil: {enabled, duration_ms}` on
+`starcitizen_start` (same schema as other games).
 
-3. **Direction Mapping**
-   - Convert direction vector (x, y, z) to vest cells
-   - Handle edge cases (diagonal directions)
+Player world position is **not** exposed.
 
-### Phase 2: Daemon Integration
+## Daemon commands
 
-4. **Daemon Manager**
-   - Add `StarCitizenManager` to daemon
-   - Register callbacks for events and triggers
-   - Add protocol commands: `starcitizen_start`, `starcitizen_stop`, `starcitizen_status`
+| Command | Purpose |
+|---------|---------|
+| `starcitizen_start` | Start reconnecting reader (`telemetry_host`, `telemetry_port`, `enabled_events`) |
+| `starcitizen_stop` | Stop reader |
+| `starcitizen_status` | running / connected / last error / event stats |
+| `starcitizen_ingest` | Push a JSON frame (`frame: {...}`) without live gRPC |
+| `starcitizen_event` | Inject a discrete haptic event for testing |
 
-5. **Protocol Updates**
-   - Add to `server/protocol.py`:
-     - `STARCITIZEN_START`, `STARCITIZEN_STOP`, `STARCITIZEN_STATUS` commands
-     - `STARCITIZEN_STARTED`, `STARCITIZEN_STOPPED`, `STARCITIZEN_GAME_EVENT` events
+### Examples
 
-### Phase 3: Electron UI
+```bash
+# Start (defaults 127.0.0.1:2942)
+echo '{"cmd":"starcitizen_start","req_id":"1"}' | nc 127.0.0.1 5050
 
-6. **React Components**
-   - `StarCitizenIntegrationPanel.tsx` - UI component
-   - `useStarCitizenIntegration.ts` - React hook
-   - Display events, status, controls
+# Status
+echo '{"cmd":"starcitizen_status","req_id":"2"}' | nc 127.0.0.1 5050
 
-7. **IPC Handlers**
-   - `starcitizenHandlers.cjs` - Electron IPC handlers
-   - Game.log path selection
-   - Auto-detect game directory
+# Inject a ship hit without the game running
+echo '{"cmd":"starcitizen_event","req_id":"3","event":"ship_damage","damage":0.2}' | nc 127.0.0.1 5050
 
-## Game.log Location
+# Ingest a synthetic frame pair via two calls (health drop)
+echo '{"cmd":"starcitizen_ingest","req_id":"4","frame":{"actor":{"vitals":{"health":{"current":100,"max":100}}}}}' | nc 127.0.0.1 5050
+echo '{"cmd":"starcitizen_ingest","req_id":"5","frame":{"actor":{"vitals":{"health":{"current":70,"max":100}}}}}' | nc 127.0.0.1 5050
+```
 
-**Default Locations** (need to verify):
-- **Windows**: `{StarCitizenInstallDir}/Game.log`
-- **Windows (RSI Launcher)**: `C:\Program Files\Roberts Space Industries\StarCitizen\LIVE\Game.log`
-- **Windows (Steam)**: `{SteamLibrary}/steamapps/common/StarCitizen/Game.log`
+## App + daemon packaging
 
-**Log Rotation:**
-- New `Game.log` created on each game launch
-- Old logs moved to `logbackups/` folder
+**TSC Haptics Star Citizen is ready in the normal app + daemon build.**
+`grpcio` and `protobuf` are core Python dependencies and are collected into
+`vest-daemon.exe` via the Windows release PyInstaller step. End users do not
+install extras or run pip.
 
-## Research Tasks
+Developers working from a source checkout get the same deps from:
 
-### Immediate (Phase 1)
+```bash
+pip install -e .
+```
 
-1. **Game.log Analysis**
-   - [ ] Find exact Game.log location(s)
-   - [ ] Document full log format
-   - [ ] Identify all available event types
-   - [ ] Test direction vector accuracy
-   - [ ] Check for health/shield/damage events (beyond death)
+Without a live game connection the manager still accepts
+`starcitizen_ingest` / `starcitizen_event` for development.
 
-2. **Event Parsing**
-   - [ ] Test death event regex pattern
-   - [ ] Verify direction vector extraction
-   - [ ] Test NPC detection logic
-   - [ ] Handle edge cases (suicide, environmental deaths)
+Community-reconstructed schema lives at:
 
-3. **Direction Mapping**
-   - [ ] Implement direction vector → vest cell mapping
-   - [ ] Test with various direction vectors
-   - [ ] Calibrate intensity scaling
+`modern-third-space/src/modern_third_space/integrations/starcitizen/telemetry.proto`
 
-### Future (Phase 2)
+## Implementation files
 
-4. **Python Integration**
-   - [ ] Create Game.log watcher (similar to HL:Alyx)
-   - [ ] Implement event parser
-   - [ ] Integrate with daemon
+| File | Role |
+|------|------|
+| `server/starcitizen_manager.py` | Frame diffing, haptic map, manager |
+| `integrations/starcitizen/client.py` | gRPC TelemetryStream client |
+| `integrations/starcitizen/telemetry.proto` | Reconstructed schema |
+| `integrations/registry.py` | `starcitizen` registration |
 
-5. **Testing**
-   - [ ] Test in-game with various scenarios
-   - [ ] Calibrate intensity levels
-   - [ ] Test direction mapping accuracy
-   - [ ] Verify log rotation handling
+## UI plan (Electron)
 
-## Resources
+Do **not** build Star Citizen as "event log only." Telemetry is mostly
+continuous state (~20 Hz) plus a few discrete events. The page should follow
+the existing `GameIntegrationPage` shell, then add SC-specific panels.
 
-- **VerseWatcher**: https://github.com/PINKgeekPDX/VerseWatcher - Python tool that parses Game.log
-- **citizenmon**: https://github.com/danieldeschain/citizenmon - Go tool that parses Game.log
-- **Star Citizen Wiki**: https://starcitizen.tools/ - Game information
-- **VerseWatcher Source**: `misc-documentations/bhaptics-svg-24-nov/star-citizen/VerseWatcher-main/`
-- **citizenmon Source**: `misc-documentations/bhaptics-svg-24-nov/star-citizen/citizenmon-main/`
+### Recommended page sections
 
-## Notes
+1. **Connection & setup**
+   - Start/Stop telemetry reader
+   - Host/port (default `127.0.0.1:2942`)
+   - Connected / reconnecting / last error
+   - One-click or copy helper for `user.cfg`
+     (`server.game.telemetry.enabled = 1`)
+   - Optional: browse LIVE/PTU folder only to help place `user.cfg` / confirm
+     the listen port from the startup banner (not for event parsing)
 
-- **⚠️ No Official API**: Star Citizen has no official telemetry API. Log file watching is the only viable approach.
-- **Log File Size**: Game.log can grow very large. Need efficient tailing (seek to end, read only new content).
-- **Log Rotation**: New Game.log created on each launch. Need to handle file recreation.
-- **Direction Vectors**: Death events include direction information - this enables directional haptic feedback!
-- **Proven Approach**: VerseWatcher and citizenmon already successfully parse Game.log, proving this approach works.
+2. **Live cockpit snapshot** (throttled UI updates, not 20 Hz spam)
+   - Health / oxygen / heart rate
+   - Hull + shield level
+   - Four shield faces as a simple directional widget (matches vest fronts)
+   - Boost engaged + G-meter
+   - Seat / crew role / master mode / quantum state
+   - This is the "am I getting data?" confidence panel
 
-## Next Steps
+3. **Discrete event feed** (same pattern as Titanfall / Alyx)
+   - Death, downed, respawn, enter/leave seat, warnings, hits
+   - Filter noise (do not log every G-meter tick)
+   - Test inject buttons (`starcitizen_event`) for calibration without undocking
 
-1. **Analyze Game.log** - Examine actual log file to verify event format
-2. **Test Direction Mapping** - Verify direction vectors can be mapped to vest cells
-3. **Create Log Watcher** - Implement file watcher (similar to HL:Alyx)
-4. **Implement Event Parser** - Parse death events and extract data
-5. **Integrate with Daemon** - Add StarCitizenManager to daemon
+4. **Outputs / routing** (TSC Haptics differentiator)
+   - **Vest**: toggles + intensity for impact-style events
+     (damage, shield face hits, death, warnings)
+   - **Force feedback channels** from telemetry:
+     map `gunfire`, `stick_shaker`, linear/angular resistance to future FFB
+     / shaker outputs (and optionally soft vest rumble while calibrating)
+   - **Bass shakers** (planned): continuous signals — G-meter, boost output,
+     quantum spool, thruster rumble — not the event log
+   - **Recoil Link / solenoid**: optional gunfire pulse when seated as pilot
+     or FPS (gated; do not double-kick with vest forever)
 
+5. **Per-signal calibration**
+   - Enable/disable map (`enabled_events`)
+   - Deadzones / thresholds (especially FFB gunfire & stick shaker)
+   - Intensity multipliers per output class
+
+### What belongs where
+
+| Signal kind | Example | Prefer output |
+|-------------|---------|---------------|
+| Discrete impact | hull hit, shield face drop, death | Vest cells |
+| Continuous motion | G-meter, boost, QT spool | Bass shaker |
+| Stick / weapon FFB | `stick_shaker`, `gunfire` | FFB / shaker (vest optional) |
+| Body vitals | heartbeat, low O2 | Soft vest pulse |
+| Annunciator flash | MAJOR hit/shield warn | Short vest buzz + UI flash |
+
+### Why not "just live events"?
+
+An event-only UI under-sells SC telemetry and fights the stream rate. Users
+need:
+
+- proof the gRPC pipe is alive (snapshot gauges);
+- setup that is easy on LIVE vs PTU; and
+- routing so vest + shakers + FFB do different jobs instead of everything
+  vibrating the vest.
+
+Bass-shaker / FFB hardware backends can land later; the UI should still
+expose **routing toggles and calibration** against named signals so we do not
+have to redesign the page when outputs arrive.
+
+### Implementation sketch (follow-up PR)
+
+| Piece | Location |
+|-------|----------|
+| Page | `web/src/pages/integrations/StarCitizenIntegrationPage.tsx` |
+| Hook | `web/src/hooks/useStarCitizenIntegration.ts` |
+| Game card | `web/src/data/integratedGames.ts` |
+| IPC | `web/electron/ipc/starcitizenHandlers.cjs` + storage |
+| Settings UI | Per-event checkboxes + Recoil Link checkbox + host/port |
+| Snapshot events | Optional later: throttled `starcitizen_snapshot` |
+
+Brand note: user-facing copy should say **TSC Haptics** / Game Haptics, not
+"modern-third-space". See `TSCHAPTICS_BRANDING.md`.
+
+## Known limitations
+
+- Unofficial / unstable across patches (PTU has dropped the listener before)
+- No official units for many floats
+- Shield face index → vest direction mapping is assumed (front/back/left/right)
+- Force-feedback gunfire/shaker thresholds need in-game calibration
+- No death world-direction vector in telemetry (old Game.log had it; archived)
+- TriggerGameAction write path not implemented yet
+- Electron UI panel not included in this draft (plan above)
+- Bass shaker / multi-output backends not wired yet
+
+## References
+
+- Reddit discussion of local telem / sim-pit intent:
+  https://www.reddit.com/r/starcitizen/comments/1y0t13f/am_i_way_off_here_or_is_the_addition_of_local/
+- GameGlass Star Citizen data reference: https://gameglass.gg/games/star-citizen/data
+- Community clients: voidput/sc-telemetry, Sokren/sc-telemetry-deck, greenygh0st notes
+- Wingman-AI PTU build 13392454 status report (full proto schema, switches, passphrase notes):
+  [`Star Citizen PTU game telemetry - status report - build 13392454.pdf`](Star%20Citizen%20PTU%20game%20telemetry%20-%20status%20report%20-%20build%2013392454.pdf)
+- Archived Game.log notes:
+  [`archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md`](archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md)

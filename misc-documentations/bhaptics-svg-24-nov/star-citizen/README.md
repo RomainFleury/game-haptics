@@ -1,8 +1,15 @@
-# Star Citizen Integration Research
+# Star Citizen Integration Research (ARCHIVED)
+
+> **Superseded.** Active TSC Haptics Star Citizen support uses **local gRPC
+> telemetry**, not Game.log watching. See
+> `docs-external-integrations-ideas/STAR_CITIZEN_INTEGRATION.md`.  
+> Game.log pattern notes also live in
+> `docs-external-integrations-ideas/archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md`.  
+> This folder keeps older VerseWatcher / citizenmon research only.
 
 ## Game.log File
 
-Star Citizen logs events primarily in the **Game.log** file located in the game's installation directory. This is the primary source of game events for haptic integration.
+Star Citizen logs events primarily in the **Game.log** file located in the game's installation directory. This was the earlier research source for haptic integration before local telemetry existed.
 
 **Key Facts:**
 - Location: `{StarCitizenInstallDir}/Game.log`
@@ -11,9 +18,10 @@ Star Citizen logs events primarily in the **Game.log** file located in the game'
 - Log files can grow very large (need efficient tailing)
 - Contains death/kill events with **directional damage information**
 
-## Integration Approach: Log File Watching ⭐⭐⭐
+## Integration Approach: Log File Watching (archived)
 
-**This is the recommended approach** - similar to HL:Alyx integration.
+**Historical approach only** — similar to HL:Alyx log watching. Do not build
+new product code on this path.
 
 **How it works:**
 1. Watch `Game.log` for new events

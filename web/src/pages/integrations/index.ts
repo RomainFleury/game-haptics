@@ -7,6 +7,7 @@ export { BattleSisterIntegrationPage } from "./BattleSisterIntegrationPage";
 export { GunmanContractsIntegrationPage } from "./GunmanContractsIntegrationPage";
 export { CyberpunkIntegrationPage } from "./CyberpunkIntegrationPage";
 export { Titanfall2IntegrationPage } from "./Titanfall2IntegrationPage";
+export { StarCitizenIntegrationPage } from "./StarCitizenIntegrationPage";
 export { ScreenHealthIntegrationPage } from "./ScreenHealthIntegrationPage";
 export { ScreenHealthBuilderPage } from "./ScreenHealthBuilderPage";
 export { ScreenHealthSettingsPage } from "./ScreenHealthSettingsPage";

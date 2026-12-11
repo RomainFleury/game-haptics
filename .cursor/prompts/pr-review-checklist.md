@@ -27,7 +27,7 @@ cd modern-third-space
 python3 -m pytest tests/test_game_integrations.py -v
 ```
 
-**All 27 tests must pass.** If any fail:
+**All 28 tests must pass.** If any fail:
 - ❌ DO NOT approve the PR
 - 📝 Request changes with specific test failure details
 
@@ -89,7 +89,7 @@ python3 -m pytest tests/ -v --ignore=tests/test_daemon*.py --ignore=tests/test_d
 ✅ **Approved**
 
 Game integration tests verified:
-- All 27 tests pass
+- All 28 tests pass
 - Registry properly updated
 - Snapshot test updated for new integration
 ```

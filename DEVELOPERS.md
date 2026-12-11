@@ -3,11 +3,15 @@
 This page is the starting point for developing Game Haptics. The application
 and packaged releases target Windows.
 
+**Naming:** user-facing product brand is **TSC Haptics**; the Python tree is
+still `modern-third-space/` / `modern_third_space` until a coordinated rename.
+Details: [`docs-external-integrations-ideas/TSCHAPTICS_BRANDING.md`](docs-external-integrations-ideas/TSCHAPTICS_BRANDING.md).
+
 ## Project layout
 
 | Path | Purpose |
 | --- | --- |
-| [`modern-third-space/`](modern-third-space/) | Python hardware API, daemon, and game integration managers |
+| [`modern-third-space/`](modern-third-space/) | Python hardware API, daemon, and game integration managers (TSC Haptics backend; legacy folder name) |
 | [`web/`](web/) | Electron and React application |
 | [`mods/`](mods/) | Game mods bundled with the application |
 | [`windows/`](windows/) | Windows setup, development, and release scripts |

@@ -6,6 +6,7 @@ import type {
   EventDisplayInfo,
 } from "../types/integratedGames";
 import { CopyUrlButton } from "./CopyUrlButton";
+import { GameCover } from "./GameCover";
 
 /**
  * Reusable template for game integration pages.
@@ -79,11 +80,21 @@ export function GameIntegrationPage({
 
       {/* Header */}
       <header className="flex items-start justify-between">
-        <div className="flex items-center gap-4">
-          <span className="text-4xl">{game.icon}</span>
+        <div className="flex items-center gap-5">
+          <GameCover game={game} size="lg" />
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-white">{game.name}</h1>
             <p className="text-slate-400">{game.description}</p>
+            {game.steamAppId && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                <span>Cover art © its publisher, via Steam.</span>
+                <CopyUrlButton
+                  label="Steam store page"
+                  url={`https://store.steampowered.com/app/${game.steamAppId}`}
+                  className="inline-flex items-center gap-1 rounded-md bg-slate-800/80 px-2 py-0.5 text-[11px] font-medium text-sky-300 ring-1 ring-white/10 hover:bg-slate-700 hover:text-sky-200"
+                />
+              </div>
+            )}
           </div>
         </div>
         {/* Status badge */}

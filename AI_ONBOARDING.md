@@ -265,7 +265,7 @@ pip install -e .  # Install in dev mode (first time only)
 python3 -m pytest tests/test_game_integrations.py -v
 ```
 
-**All 27 tests must pass** before submitting changes.
+**All 28 tests must pass** before submitting changes.
 
 ### Required Steps for New Integrations
 

@@ -24,6 +24,7 @@ class IntegrationType(Enum):
     TCP_CLIENT = "tcp_client"       # Game mod connects to daemon as TCP client (e.g., MelonLoader)
     PLUGIN = "plugin"               # External plugin (e.g., Northstar)
     SCREEN_CAPTURE = "screen_capture"  # Visual signal detection via screen capture (generic)
+    GRPC_CLIENT = "grpc_client"     # Outbound gRPC client to a local game telemetry service
 
 
 class IntegrationStatus(Enum):
@@ -328,6 +329,50 @@ register_integration(GameIntegrationSpec(
     docs_file="docs-feature-ideas/generic-screen-health-watcher/conception/initial-project.md",
 ))
 
+# Star Citizen (local gRPC telemetry)
+register_integration(GameIntegrationSpec(
+    game_id="starcitizen",
+    game_name="Star Citizen",
+    integration_type=IntegrationType.GRPC_CLIENT,
+    status=IntegrationStatus.BETA,
+    manager_module="starcitizen_manager",
+    manager_class="StarCitizenManager",
+    daemon_commands=[
+        "starcitizen_start",
+        "starcitizen_stop",
+        "starcitizen_status",
+        "starcitizen_ingest",
+        "starcitizen_event",
+    ],
+    event_types=[
+        "actor_spawn",
+        "actor_dead",
+        "actor_enter_seat",
+        "actor_leave_seat",
+        "actor_respawn",
+        "actor_downed",
+        "player_damage",
+        "low_health",
+        "low_oxygen",
+        "heartbeat",
+        "radiation",
+        "ship_damage",
+        "shield_damage",
+        "shield_face_hit",
+        "boost",
+        "g_force",
+        "gunfire",
+        "ship_gunfire",
+        "stick_shaker",
+        "quantum_travel",
+        "annunciator_warning",
+    ],
+    has_directional_damage=True,
+    docs_file="docs-external-integrations-ideas/STAR_CITIZEN_INTEGRATION.md",
+    launch_options="user.cfg: server.game.telemetry.enabled = 1",
+    requires_external_mod=False,
+))
+
 
 # =============================================================================
 # VALIDATION UTILITIES
@@ -430,6 +475,10 @@ def check_manager_has_required_methods(spec: GameIntegrationSpec) -> List[str]:
     
     if spec.integration_type == IntegrationType.LOG_FILE:
         # Log file watchers should have start/stop
+        required = ["start", "stop"]
+        properties = ["is_running"]
+    elif spec.integration_type == IntegrationType.GRPC_CLIENT:
+        # Outbound telemetry clients should have start/stop like log watchers
         required = ["start", "stop"]
         properties = ["is_running"]
     elif spec.integration_type == IntegrationType.TCP_CLIENT:

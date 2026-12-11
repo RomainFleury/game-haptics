@@ -3,6 +3,11 @@
 Use TN Games Third Space Vests with modern games, and experiment with additional
 haptic hardware from one Windows app.
 
+The product stack behind the app is **TSC Haptics** (also written `tscHaptics`
+in mods): a shared daemon, game integrations, and hardware outputs — not only
+a vest adapter. See
+[`docs-external-integrations-ideas/TSCHAPTICS_BRANDING.md`](docs-external-integrations-ideas/TSCHAPTICS_BRANDING.md).
+
 ## Why we built this
 
 A friend and I bought a couple of TN Games Third Space Vests and wanted to use
