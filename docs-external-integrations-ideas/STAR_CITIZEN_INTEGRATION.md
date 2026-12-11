@@ -27,18 +27,18 @@ Add to `user.cfg` in the LIVE or PTU install folder
 (e.g. `...\Roberts Space Industries\StarCitizen\LIVE\user.cfg`):
 
 ```
-server.game.telemetry.enabled = 1
+grpc.client.server.enabled = 1
 ```
 
-Optional related cvars (community-documented):
+Optional related settings (verified in LIVE builds):
 
 | Setting | Purpose |
 |---------|---------|
-| `server.game.telemetry.enabled` | Starts local services + telemetry |
-| `server.game.telemetry.trigger.actions.enabled` | Allow TriggerGameAction writes |
+| `grpc.client.server.enabled` | Starts local gRPC server (hosts `GameTelemetryService`) |
+| `grpc.client.server.address` | Override bind address/port (default `127.0.0.1:2942`) |
 | `server.game.telemetry.stream.interval.ms` | Frame interval (50 ~= 20 Hz) |
-| `grpc.client.server.port` | Override listen port |
-| `grpc.client.server.external` | Bind `0.0.0.0` (LAN) instead of localhost |
+| `server.game.telemetry.generate.without.clients` | Generate telemetry frames even without connected clients |
+| `server.game.telemetry.test.data` | Emit synthetic test data instead of real game state |
 
 On startup the game log may print (diagnostics only — we do not parse events
 from it):
@@ -265,5 +265,7 @@ Brand note: user-facing copy should say **TSC Haptics** / Game Haptics, not
   https://www.reddit.com/r/starcitizen/comments/1y0t13f/am_i_way_off_here_or_is_the_addition_of_local/
 - GameGlass Star Citizen data reference: https://gameglass.gg/games/star-citizen/data
 - Community clients: voidput/sc-telemetry, Sokren/sc-telemetry-deck, greenygh0st notes
+- Wingman-AI PTU build 13392454 status report (full proto schema, switches, passphrase notes):
+  [`Star Citizen PTU game telemetry - status report - build 13392454.pdf`](Star%20Citizen%20PTU%20game%20telemetry%20-%20status%20report%20-%20build%2013392454.pdf)
 - Archived Game.log notes:
   [`archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md`](archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md)

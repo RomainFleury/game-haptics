@@ -147,6 +147,20 @@ function setStarCitizenTelemetryPort(port) {
   return next;
 }
 
+function getStarCitizenUserCfgTarget() {
+  const settings = loadSettings();
+  const target = typeof settings.userCfgTarget === "string" ? settings.userCfgTarget.trim() : "";
+  return target || null;
+}
+
+function setStarCitizenUserCfgTarget(targetPath) {
+  const settings = loadSettings();
+  const next = typeof targetPath === "string" && targetPath.trim() ? targetPath.trim() : null;
+  settings.userCfgTarget = next;
+  saveSettings(settings);
+  return next;
+}
+
 module.exports = {
   DEFAULT_ENABLED_EVENTS,
   getStarCitizenSolenoidRecoil,
@@ -157,4 +171,6 @@ module.exports = {
   setStarCitizenTelemetryHost,
   getStarCitizenTelemetryPort,
   setStarCitizenTelemetryPort,
+  getStarCitizenUserCfgTarget,
+  setStarCitizenUserCfgTarget,
 };

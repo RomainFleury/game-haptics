@@ -7,8 +7,13 @@ import {
   starcitizenSetSolenoidRecoil,
   starcitizenSetEnabledEvents,
   starcitizenSetTelemetryEndpoint,
+  starcitizenBrowseGameFolder,
+  starcitizenBrowseUserCfg,
+  starcitizenCheckUserCfg,
+  starcitizenPatchUserCfg,
   subscribeToDaemonEvents,
   StarCitizenStatus,
+  StarCitizenUserCfgStatus,
   DaemonEvent,
   SolenoidRecoilSettings,
 } from "../lib/bridgeApi";
@@ -44,6 +49,9 @@ export function useStarCitizenIntegration() {
   const [telemetryHost, setTelemetryHost] = useState("127.0.0.1");
   const [telemetryPort, setTelemetryPort] = useState(2942);
   const [restartRequired, setRestartRequired] = useState(false);
+  const [userCfgStatus, setUserCfgStatus] = useState<StarCitizenUserCfgStatus | null>(null);
+  const [userCfgBusy, setUserCfgBusy] = useState(false);
+  const [userCfgMessage, setUserCfgMessage] = useState<string | null>(null);
   const eventIdCounter = useRef(0);
 
   const fetchStatus = useCallback(async (preserveError = false) => {
@@ -167,10 +175,85 @@ export function useStarCitizenIntegration() {
     [status.running]
   );
 
+  const checkUserCfg = useCallback(async (targetPath?: string) => {
+    setUserCfgBusy(true);
+    try {
+      const result = await starcitizenCheckUserCfg(targetPath);
+      if (result.success) {
+        setUserCfgStatus(result);
+      } else if (result.error) {
+        setUserCfgMessage(result.error);
+      }
+    } catch (err) {
+      setUserCfgMessage(err instanceof Error ? err.message : "Failed to check user.cfg");
+    } finally {
+      setUserCfgBusy(false);
+    }
+  }, []);
+
+  const browseGameFolder = useCallback(async () => {
+    setUserCfgBusy(true);
+    setUserCfgMessage(null);
+    try {
+      const result = await starcitizenBrowseGameFolder();
+      if (result.canceled) return;
+      if (result.success) {
+        setUserCfgStatus(result);
+      } else if (result.error) {
+        setUserCfgMessage(result.error);
+      }
+    } catch (err) {
+      setUserCfgMessage(err instanceof Error ? err.message : "Failed to select folder");
+    } finally {
+      setUserCfgBusy(false);
+    }
+  }, []);
+
+  const browseUserCfg = useCallback(async () => {
+    setUserCfgBusy(true);
+    setUserCfgMessage(null);
+    try {
+      const result = await starcitizenBrowseUserCfg();
+      if (result.canceled) return;
+      if (result.success) {
+        setUserCfgStatus(result);
+      } else if (result.error) {
+        setUserCfgMessage(result.error);
+      }
+    } catch (err) {
+      setUserCfgMessage(err instanceof Error ? err.message : "Failed to select user.cfg");
+    } finally {
+      setUserCfgBusy(false);
+    }
+  }, []);
+
+  const patchUserCfg = useCallback(async () => {
+    setUserCfgBusy(true);
+    setUserCfgMessage(null);
+    try {
+      const result = await starcitizenPatchUserCfg();
+      if (result.success) {
+        setUserCfgStatus(result);
+        setUserCfgMessage(
+          result.created
+            ? "Created user.cfg with telemetry enabled. Restart Star Citizen if it is running."
+            : "Patched user.cfg with telemetry enabled. Restart Star Citizen if it is running."
+        );
+      } else {
+        setUserCfgMessage(result.error || "Failed to patch user.cfg");
+      }
+    } catch (err) {
+      setUserCfgMessage(err instanceof Error ? err.message : "Failed to patch user.cfg");
+    } finally {
+      setUserCfgBusy(false);
+    }
+  }, []);
+
   useEffect(() => {
     fetchSettings();
     fetchStatus();
-  }, [fetchSettings, fetchStatus]);
+    checkUserCfg();
+  }, [fetchSettings, fetchStatus, checkUserCfg]);
 
   useEffect(() => {
     const unsubscribe = subscribeToDaemonEvents((event: DaemonEvent) => {
@@ -203,6 +286,13 @@ export function useStarCitizenIntegration() {
     telemetryHost,
     telemetryPort,
     saveTelemetryEndpoint,
+    userCfgStatus,
+    userCfgBusy,
+    userCfgMessage,
+    browseGameFolder,
+    browseUserCfg,
+    checkUserCfg,
+    patchUserCfg,
     restartRequired,
     start,
     stop,

@@ -10,8 +10,6 @@ export interface IntegratedGameConfig {
   name: string;
   /** Short description */
   description: string;
-  /** Icon (emoji or component) */
-  icon: string;
   /** Steam App ID if available (for launch button) */
   steamAppId?: number;
   /** Steam launch options */

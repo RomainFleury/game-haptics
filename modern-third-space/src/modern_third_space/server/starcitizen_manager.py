@@ -967,7 +967,7 @@ class StarCitizenManager:
                 self._connected = False
                 self._last_error = (
                     f"No telemetry listener on {self._host}:{self._port}. "
-                    "Enable with user.cfg: server.game.telemetry.enabled = 1"
+                    "Enable with user.cfg: grpc.client.server.enabled = 1"
                 )
                 self._stop_event.wait(RECONNECT_SECONDS)
                 continue

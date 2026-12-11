@@ -67,7 +67,7 @@ function registerAllHandlers(getDaemonBridge, getMainWindow, reconnectToDaemon) 
   registerTitanfall2Handlers(getMainWindow);
 
   // Star Citizen local telemetry handlers
-  registerStarCitizenHandlers();
+  registerStarCitizenHandlers(getMainWindow);
 
   // Predefined effects library handlers
   registerEffectsHandlers();

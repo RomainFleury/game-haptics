@@ -9,7 +9,6 @@ export const integratedGames: IntegratedGameConfig[] = [
     id: "screen_health",
     name: "Generic Screen Health",
     description: "Screen-based hit detection via configurable ROIs",
-    icon: "🩸",
     hasConfiguration: true,
     hasSetupGuide: true,
     tags: ["universal", "screen-capture", "beta"],
@@ -18,7 +17,6 @@ export const integratedGames: IntegratedGameConfig[] = [
     id: "cs2",
     name: "Counter-Strike 2",
     description: "GSI-based haptic feedback for damage, kills, and events",
-    icon: "🎯",
     steamAppId: 730,
     hasConfiguration: true,
     hasSetupGuide: true,
@@ -28,7 +26,6 @@ export const integratedGames: IntegratedGameConfig[] = [
     id: "alyx",
     name: "Half-Life: Alyx",
     description: "VR haptic integration via console log monitoring",
-    icon: "🦑",
     steamAppId: 546560,
     steamLaunchOptions: "-condebug",
     hasSetupGuide: true,
@@ -39,7 +36,6 @@ export const integratedGames: IntegratedGameConfig[] = [
     id: "mafia3",
     name: "Mafia III: Definitive Edition",
     description: "ScriptHook log tail for gunfire, reloads, armor, and crashes",
-    icon: "🎩",
     steamAppId: 360430,
     hasConfiguration: true,
     hasSetupGuide: true,
@@ -50,7 +46,6 @@ export const integratedGames: IntegratedGameConfig[] = [
     id: "l4d2",
     name: "Left 4 Dead 2",
     description: "Console log-based haptic feedback for zombie survival",
-    icon: "🧟",
     steamAppId: 550,
     steamLaunchOptions: "-condebug",
     hasConfiguration: true,
@@ -61,8 +56,7 @@ export const integratedGames: IntegratedGameConfig[] = [
     id: "pistolwhip",
     name: "Pistol Whip",
     description: "VR rhythm shooter haptics via MelonLoader TCP events",
-    icon: "🔫",
-    steamAppId: 1070000,
+    steamAppId: 1079800,
     hasConfiguration: true,
     hasSetupGuide: true,
     requiresMod: true,
@@ -72,7 +66,6 @@ export const integratedGames: IntegratedGameConfig[] = [
     id: "battlesister",
     name: "Warhammer 40,000: Battle Sister",
     description: "VR shooter haptics via MelonLoader TCP events",
-    icon: "⚔️",
     steamAppId: 1733890,
     hasConfiguration: true,
     hasSetupGuide: true,
@@ -83,7 +76,6 @@ export const integratedGames: IntegratedGameConfig[] = [
     id: "gunmancontracts",
     name: "Gunman Contracts Standalone",
     description: "VR shooter haptics via MelonLoader TCP events",
-    icon: "🤠",
     steamAppId: 2421750,
     hasConfiguration: true,
     hasSetupGuide: true,
@@ -94,7 +86,6 @@ export const integratedGames: IntegratedGameConfig[] = [
     id: "cyberpunk",
     name: "Cyberpunk 2077",
     description: "Hit + gunfire recoil via RED4ext/redscript TCP events",
-    icon: "🌃",
     steamAppId: 1091500,
     hasConfiguration: true,
     hasSetupGuide: true,
@@ -105,7 +96,6 @@ export const integratedGames: IntegratedGameConfig[] = [
     id: "titanfall2",
     name: "Titanfall 2",
     description: "Campaign vest + gun recoil via Northstar (flat + VR profiles)",
-    icon: "🤖",
     steamAppId: 1237970,
     hasConfiguration: true,
     hasSetupGuide: true,
@@ -116,7 +106,6 @@ export const integratedGames: IntegratedGameConfig[] = [
     id: "starcitizen",
     name: "Star Citizen",
     description: "Local telemetry haptics + Recoil Link for FPS and ship guns",
-    icon: "🚀",
     hasConfiguration: true,
     hasSetupGuide: true,
     tags: ["space", "sim", "fps", "telemetry", "beta"],
@@ -143,8 +132,8 @@ export function getIntegratedGamesSorted(): IntegratedGameConfig[] {
 export function filterIntegratedGames(games: IntegratedGameConfig[], query: string): IntegratedGameConfig[] {
   const q = query.toLowerCase().trim();
   if (!q) return games;
-  
-  return games.filter(game => 
+
+  return games.filter(game =>
     game.name.toLowerCase().includes(q) ||
     game.description.toLowerCase().includes(q) ||
     game.tags?.some(tag => tag.toLowerCase().includes(q))

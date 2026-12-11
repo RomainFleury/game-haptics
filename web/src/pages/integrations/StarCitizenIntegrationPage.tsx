@@ -105,6 +105,13 @@ export function StarCitizenIntegrationPage() {
     telemetryHost,
     telemetryPort,
     saveTelemetryEndpoint,
+    userCfgStatus,
+    userCfgBusy,
+    userCfgMessage,
+    browseGameFolder,
+    browseUserCfg,
+    checkUserCfg,
+    patchUserCfg,
     restartRequired,
     start,
     stop,
@@ -121,10 +128,94 @@ export function StarCitizenIntegrationPage() {
   const configurationPanel = (
     <div className="space-y-4">
       <div className="rounded-lg bg-slate-800/60 p-4 ring-1 ring-white/10 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 className="text-sm font-medium text-slate-200">Star Citizen user.cfg</h4>
+            <p className="text-xs text-slate-500">
+              Select your LIVE/PTU folder or <code className="bg-slate-900 px-1 rounded">user.cfg</code>{" "}
+              to check or enable <code className="bg-slate-900 px-1 rounded">grpc.client.server.enabled = 1</code>
+            </p>
+          </div>
+          {userCfgStatus?.userCfgPath ? (
+            userCfgStatus.telemetryEnabled ? (
+              <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300 ring-1 ring-emerald-500/30">
+                Telemetry enabled
+              </span>
+            ) : !userCfgStatus.fileExists ? (
+              <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-200 ring-1 ring-amber-500/30">
+                user.cfg not found
+              </span>
+            ) : userCfgStatus.hasKey ? (
+              <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-200 ring-1 ring-amber-500/30">
+                Telemetry disabled ({userCfgStatus.currentValue})
+              </span>
+            ) : (
+              <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-200 ring-1 ring-amber-500/30">
+                Telemetry key missing
+              </span>
+            )
+          ) : (
+            <span className="rounded-full bg-slate-700/60 px-2.5 py-1 text-xs font-medium text-slate-300">
+              Not selected
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={userCfgBusy}
+            onClick={() => void browseGameFolder()}
+            className="rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-50 px-3 py-1.5 text-xs font-medium text-white transition-colors"
+          >
+            Select Star Citizen Folder
+          </button>
+          <button
+            type="button"
+            disabled={userCfgBusy}
+            onClick={() => void browseUserCfg()}
+            className="rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-50 px-3 py-1.5 text-xs font-medium text-white transition-colors"
+          >
+            Select user.cfg
+          </button>
+          <button
+            type="button"
+            disabled={userCfgBusy || !userCfgStatus?.userCfgPath}
+            onClick={() => void checkUserCfg()}
+            className="rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-600 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors"
+          >
+            Re-check
+          </button>
+          <button
+            type="button"
+            disabled={
+              userCfgBusy || !userCfgStatus?.userCfgPath || Boolean(userCfgStatus?.telemetryEnabled)
+            }
+            onClick={() => void patchUserCfg()}
+            className="rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 px-3 py-1.5 text-xs font-medium text-white transition-colors"
+          >
+            {userCfgStatus?.fileExists ? "Patch user.cfg" : "Create & Patch user.cfg"}
+          </button>
+        </div>
+
+        {userCfgStatus?.userCfgPath && (
+          <div className="text-xs text-slate-400 font-mono break-all bg-slate-900/60 rounded px-2.5 py-1.5 border border-slate-700/50">
+            {userCfgStatus.userCfgPath}
+          </div>
+        )}
+
+        {userCfgMessage && (
+          <div className="text-xs text-emerald-300 bg-emerald-950/40 border border-emerald-700/40 rounded px-2.5 py-1.5">
+            {userCfgMessage}
+          </div>
+        )}
+      </div>
+
+      <div className="rounded-lg bg-slate-800/60 p-4 ring-1 ring-white/10 space-y-3">
         <h4 className="text-sm font-medium text-slate-200">Telemetry endpoint</h4>
         <p className="text-xs text-slate-500">
           Enable in LIVE/PTU <code className="bg-slate-900 px-1 rounded">user.cfg</code>:{" "}
-          <code className="bg-slate-900 px-1 rounded">server.game.telemetry.enabled = 1</code>
+          <code className="bg-slate-900 px-1 rounded">grpc.client.server.enabled = 1</code>
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <label className="block space-y-1">
@@ -255,7 +346,7 @@ export function StarCitizenIntegrationPage() {
       </p>
       <ol className="list-decimal list-outside ml-4 space-y-2">
         <li>
-          Add <code className="bg-slate-800 px-1 rounded">server.game.telemetry.enabled = 1</code> to
+          Add <code className="bg-slate-800 px-1 rounded">grpc.client.server.enabled = 1</code> to
           LIVE/PTU <code className="bg-slate-800 px-1 rounded">user.cfg</code>.
         </li>
         <li>
