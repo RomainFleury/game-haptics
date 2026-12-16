@@ -1059,6 +1059,54 @@ class DaemonBridge extends EventEmitter {
     }
   }
 
+  // -------------------------------------------------------------------------
+  // Call of Juarez: Bound in Blood Integration API
+  // -------------------------------------------------------------------------
+
+  async coj2Start(solenoidRecoil) {
+    try {
+      const params = {};
+      if (solenoidRecoil && typeof solenoidRecoil === "object") {
+        params.solenoid_recoil = solenoidRecoil;
+      }
+      const response = await this.sendCommand("coj2_start", params);
+      return {
+        success: response.success ?? true,
+        error: response.message,
+      };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async coj2Stop() {
+    try {
+      await this.sendCommand("coj2_stop");
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async coj2Status() {
+    try {
+      const response = await this.sendCommand("coj2_status");
+      return {
+        success: true,
+        running: response.running ?? false,
+        events_received: response.events_received ?? 0,
+        last_event_ts: response.last_event_ts ?? null,
+        last_event_type: response.last_event_type ?? null,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        running: false,
+        error: error.message,
+      };
+    }
+  }
+
   async battlesisterStart(solenoidRecoil) {
     try {
       const params = {};

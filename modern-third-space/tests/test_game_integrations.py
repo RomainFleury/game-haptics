@@ -515,6 +515,13 @@ class TestIntegrationSnapshot:
             "has_manager": True,
             "event_count_min": 8,
         },
+        "coj2": {
+            "game_name": "Call of Juarez: Bound in Blood",
+            "integration_type": "tcp_client",
+            "status": "beta",
+            "has_manager": True,
+            "event_count_min": 2,
+        },
         "battlesister": {
             "game_name": "Warhammer 40,000: Battle Sister",
             "integration_type": "tcp_client",

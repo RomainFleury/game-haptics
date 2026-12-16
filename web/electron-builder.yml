@@ -61,6 +61,13 @@ extraResources:
       - "*.dll"
       - "README.md"
 
+  # Call of Juarez Bound in Blood dinput8 probe
+  - from: "../mods/coj2/"
+    to: "mods/coj2/"
+    filter:
+      - "*.dll"
+      - "README.md"
+
   # Battle Sister MelonLoader DLL (built TSCHaptics_BattleSister.dll, plus README)
   - from: "../mods/battlesister/"
     to: "mods/battlesister/"

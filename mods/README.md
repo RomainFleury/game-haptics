@@ -12,6 +12,9 @@ mods/
 │   └── (Copied from misc-documentations during build)
 ├── pistolwhip/            # Pistol Whip MelonLoader README (build DLL from pistolwhip-mod/)
 │   └── README.md
+├── coj2/                  # Bound in Blood dinput8 probe (build from coj2-mod/)
+│   ├── dinput8.dll
+│   └── README.md
 ├── battlesister/          # Battle Sister MelonLoader README (build DLL from battlesister-mod/)
 │   └── README.md
 └── gunmancontracts/       # Gunman Contracts MelonLoader README (build DLL from gunmancontracts-mod/)

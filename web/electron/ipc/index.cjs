@@ -13,6 +13,7 @@ const { registerAlyxHandlers } = require("./alyxHandlers.cjs");
 const { registerL4D2Handlers } = require("./l4d2Handlers.cjs");
 const { registerMafia3Handlers } = require("./mafia3Handlers.cjs");
 const { registerPistolWhipHandlers } = require("./pistolwhipHandlers.cjs");
+const { registerCoj2Handlers } = require("./coj2Handlers.cjs");
 const { registerBattleSisterHandlers } = require("./battlesisterHandlers.cjs");
 const { registerGunmanContractsHandlers } = require("./gunmancontractsHandlers.cjs");
 const { registerCyberpunkHandlers } = require("./cyberpunkHandlers.cjs");
@@ -53,6 +54,9 @@ function registerAllHandlers(getDaemonBridge, getMainWindow, reconnectToDaemon) 
 
   // Pistol Whip integration handlers
   registerPistolWhipHandlers(getMainWindow);
+
+  // Call of Juarez: Bound in Blood integration handlers
+  registerCoj2Handlers(getMainWindow);
 
   // Battle Sister integration handlers
   registerBattleSisterHandlers(getMainWindow);
@@ -96,6 +100,7 @@ module.exports = {
   registerCS2Handlers,
   registerAlyxHandlers,
   registerPistolWhipHandlers,
+  registerCoj2Handlers,
   registerBattleSisterHandlers,
   registerGunmanContractsHandlers,
   registerCyberpunkHandlers,

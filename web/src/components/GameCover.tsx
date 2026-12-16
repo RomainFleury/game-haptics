@@ -23,14 +23,17 @@ function initials(name: string): string {
     .join("");
 }
 
-type CoverGame = Pick<IntegratedGameConfig, "name" | "steamAppId">;
+type CoverGame = Pick<IntegratedGameConfig, "name" | "steamAppId" | "coverImage">;
 
 /**
- * Game cover art (2:3 portrait). Uses Steam library art when a Steam app ID
- * exists, and falls back to a neutral tile with the game's initials.
+ * Game cover art (2:3 portrait). Prefers a bundled `coverImage`, then Steam
+ * library art when a Steam app ID exists, otherwise a neutral initials tile.
  */
 export function GameCover({ game, size = "sm" }: { game: CoverGame; size?: CoverSize }) {
-  const sources = game.steamAppId ? steamArtUrls(game.steamAppId) : [];
+  const sources = [
+    ...(game.coverImage ? [game.coverImage] : []),
+    ...(game.steamAppId ? steamArtUrls(game.steamAppId) : []),
+  ];
   const [sourceIndex, setSourceIndex] = useState(0);
   const src = sources[sourceIndex];
   const { box, text } = SIZE_CLASSES[size];

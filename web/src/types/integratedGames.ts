@@ -10,6 +10,11 @@ export interface IntegratedGameConfig {
   name: string;
   /** Short description */
   description: string;
+  /**
+   * Optional local cover image (bundled asset URL). Preferred over Steam art /
+   * initials when set — used for non-Steam tools like Screen Health.
+   */
+  coverImage?: string;
   /** Steam App ID if available (for launch button) */
   steamAppId?: number;
   /** Steam launch options */
@@ -77,8 +82,8 @@ export interface ModCreditLink {
  */
 export interface ModInfo {
   name: string;
-  /** Primary download URL (used when downloadLinks is omitted). */
-  downloadUrl: string;
+  /** Primary download URL (used when downloadLinks is omitted). Optional for first-party bundled mods. */
+  downloadUrl?: string;
   /**
    * Optional labeled download URLs (e.g. RED4ext + redscript).
    * Prefer these over a single Download button when set.

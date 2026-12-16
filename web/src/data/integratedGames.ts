@@ -1,4 +1,6 @@
 import type { IntegratedGameConfig } from "../types/integratedGames";
+import screenHealthCover from "../assets/screen-health-cover.jpg";
+import starCitizenCover from "../assets/starcitizen-cover.jpg";
 
 /**
  * Registry of all integrated games
@@ -9,6 +11,7 @@ export const integratedGames: IntegratedGameConfig[] = [
     id: "screen_health",
     name: "Generic Screen Health",
     description: "Screen-based hit detection via configurable ROIs",
+    coverImage: screenHealthCover,
     hasConfiguration: true,
     hasSetupGuide: true,
     tags: ["universal", "screen-capture", "beta"],
@@ -63,6 +66,16 @@ export const integratedGames: IntegratedGameConfig[] = [
     tags: ["vr", "rhythm", "fps", "beta"],
   },
   {
+    id: "coj2",
+    name: "Call of Juarez: Bound in Blood",
+    description: "Native dinput8 probe for gun/bow fire and hits (SP + MP)",
+    steamAppId: 21980,
+    hasConfiguration: true,
+    hasSetupGuide: true,
+    requiresMod: true,
+    tags: ["fps", "western", "beta"],
+  },
+  {
     id: "battlesister",
     name: "Warhammer 40,000: Battle Sister",
     description: "VR shooter haptics via MelonLoader TCP events",
@@ -106,6 +119,7 @@ export const integratedGames: IntegratedGameConfig[] = [
     id: "starcitizen",
     name: "Star Citizen",
     description: "Local telemetry haptics + Recoil Link for FPS and ship guns",
+    coverImage: starCitizenCover,
     hasConfiguration: true,
     hasSetupGuide: true,
     tags: ["space", "sim", "fps", "telemetry", "beta"],

@@ -625,6 +625,72 @@ declare global {
         warning?: string;
         error?: string;
       }>;
+      coj2Start: () => Promise<{ success: boolean; error?: string }>;
+      coj2Stop: () => Promise<{ success: boolean; error?: string }>;
+      coj2Status: () => Promise<{
+        success: boolean;
+        running: boolean;
+        events_received?: number;
+        last_event_ts?: number | null;
+        last_event_type?: string | null;
+        error?: string;
+      }>;
+      coj2GetSettings: () => Promise<{
+        success: boolean;
+        gameDir?: string | null;
+        solenoidRecoil?: SolenoidRecoilSettings;
+        error?: string;
+      }>;
+      coj2SetSolenoidRecoil: (
+        solenoidRecoil: Partial<SolenoidRecoilSettings>
+      ) => Promise<{ success: boolean; solenoidRecoil?: SolenoidRecoilSettings; error?: string }>;
+      coj2BrowseGameDir: () => Promise<{
+        success: boolean;
+        gameDir?: string;
+        canceled?: boolean;
+        error?: string;
+      }>;
+      coj2GetGameDir: () => Promise<{
+        success: boolean;
+        gameDir?: string | null;
+        error?: string;
+      }>;
+      coj2SetGameDir: (gameDir: string | null) => Promise<{ success: boolean; error?: string }>;
+      coj2CheckModInstalled: () => Promise<{
+        success: boolean;
+        installed?: boolean;
+        gameFound?: boolean;
+        engineDll?: boolean;
+        dllInstalled?: boolean;
+        logExists?: boolean;
+        sourceAvailable?: boolean;
+        missingFiles?: string[];
+        gameDir?: string | null;
+        logPath?: string | null;
+        error?: string;
+      }>;
+      coj2InstallMod: (options?: { pickFolder?: boolean }) => Promise<{
+        success: boolean;
+        canceled?: boolean;
+        copiedFiles?: string[];
+        destination?: string;
+        warning?: string;
+        installed?: boolean;
+        gameFound?: boolean;
+        engineDll?: boolean;
+        dllInstalled?: boolean;
+        logExists?: boolean;
+        built?: boolean;
+        error?: string;
+      }>;
+      coj2DetectGameDir: () => Promise<{
+        success: boolean;
+        gameDir?: string;
+        error?: string;
+      }>;
+      coj2OpenGameDir: () => Promise<{ success: boolean; gameDir?: string; error?: string }>;
+      coj2OpenLog: () => Promise<{ success: boolean; logPath?: string; error?: string }>;
+      coj2LaunchGame: () => Promise<{ success: boolean; method?: string; error?: string }>;
       battlesisterStart: () => Promise<{ success: boolean; error?: string }>;
       battlesisterStop: () => Promise<{ success: boolean; error?: string }>;
       battlesisterStatus: () => Promise<{
@@ -1450,6 +1516,115 @@ export async function pistolwhipSetSolenoidRecoil(
   solenoidRecoil: Partial<SolenoidRecoilSettings>
 ): Promise<{ success: boolean; solenoidRecoil?: SolenoidRecoilSettings; error?: string }> {
   return await ensureBridge().pistolwhipSetSolenoidRecoil(solenoidRecoil);
+}
+
+export type Coj2Status = {
+  running: boolean;
+  events_received?: number;
+  last_event_ts?: number | null;
+  last_event_type?: string | null;
+  error?: string;
+};
+
+export async function coj2Start(): Promise<{ success: boolean; error?: string }> {
+  return await ensureBridge().coj2Start();
+}
+
+export async function coj2Stop(): Promise<{ success: boolean; error?: string }> {
+  return await ensureBridge().coj2Stop();
+}
+
+export async function coj2Status(): Promise<Coj2Status> {
+  return await ensureBridge().coj2Status();
+}
+
+export async function coj2GetSettings(): Promise<{
+  success: boolean;
+  gameDir?: string | null;
+  solenoidRecoil?: SolenoidRecoilSettings;
+  error?: string;
+}> {
+  return await ensureBridge().coj2GetSettings();
+}
+
+export async function coj2BrowseGameDir(): Promise<{
+  success: boolean;
+  gameDir?: string;
+  canceled?: boolean;
+  error?: string;
+}> {
+  return await ensureBridge().coj2BrowseGameDir();
+}
+
+export async function coj2CheckModInstalled(): Promise<{
+  success: boolean;
+  installed?: boolean;
+  gameFound?: boolean;
+  engineDll?: boolean;
+  dllInstalled?: boolean;
+  logExists?: boolean;
+  sourceAvailable?: boolean;
+  missingFiles?: string[];
+  gameDir?: string | null;
+  logPath?: string | null;
+  error?: string;
+}> {
+  return await ensureBridge().coj2CheckModInstalled();
+}
+
+export async function coj2InstallMod(options?: { pickFolder?: boolean }): Promise<{
+  success: boolean;
+  canceled?: boolean;
+  copiedFiles?: string[];
+  destination?: string;
+  warning?: string;
+  installed?: boolean;
+  gameFound?: boolean;
+  engineDll?: boolean;
+  dllInstalled?: boolean;
+  logExists?: boolean;
+  built?: boolean;
+  error?: string;
+}> {
+  return await ensureBridge().coj2InstallMod(options);
+}
+
+export async function coj2SetSolenoidRecoil(
+  solenoidRecoil: Partial<SolenoidRecoilSettings>
+): Promise<{ success: boolean; solenoidRecoil?: SolenoidRecoilSettings; error?: string }> {
+  return await ensureBridge().coj2SetSolenoidRecoil(solenoidRecoil);
+}
+
+export async function coj2DetectGameDir(): Promise<{
+  success: boolean;
+  gameDir?: string;
+  error?: string;
+}> {
+  return await ensureBridge().coj2DetectGameDir();
+}
+
+export async function coj2OpenGameDir(): Promise<{
+  success: boolean;
+  gameDir?: string;
+  error?: string;
+}> {
+  return await ensureBridge().coj2OpenGameDir();
+}
+
+export async function coj2OpenLog(): Promise<{
+  success: boolean;
+  logPath?: string;
+  error?: string;
+}> {
+  return await ensureBridge().coj2OpenLog();
+}
+
+export async function coj2LaunchGame(): Promise<{
+  success: boolean;
+  method?: string;
+  error?: string;
+}> {
+  return await ensureBridge().coj2LaunchGame();
 }
 
 export type BattleSisterStatus = {

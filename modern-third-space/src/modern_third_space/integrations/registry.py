@@ -193,6 +193,24 @@ register_integration(GameIntegrationSpec(
     mod_url="https://github.com/floh-bhaptics/PistolWhip_bhaptics",
 ))
 
+# Call of Juarez: Bound in Blood (native dinput8 TCP client)
+register_integration(GameIntegrationSpec(
+    game_id="coj2",
+    game_name="Call of Juarez: Bound in Blood",
+    integration_type=IntegrationType.TCP_CLIENT,
+    status=IntegrationStatus.BETA,
+    manager_module="coj2_manager",
+    manager_class="Coj2Manager",
+    daemon_commands=["coj2_start", "coj2_stop", "coj2_status", "coj2_event"],
+    event_types=[
+        "gun_fire", "player_hit", "death",
+    ],
+    has_directional_damage=False,
+    docs_file="docs-external-integrations-ideas/COJ2_INTEGRATION.md",
+    requires_external_mod=True,
+    mod_url="https://github.com/RomainFleury/game-haptics/tree/master/coj2-mod",
+))
+
 # Warhammer 40,000: Battle Sister (MelonLoader TCP client)
 register_integration(GameIntegrationSpec(
     game_id="battlesister",

@@ -74,6 +74,11 @@ class CommandType(Enum):
     PISTOLWHIP_STOP = "pistolwhip_stop"
     PISTOLWHIP_STATUS = "pistolwhip_status"
     PISTOLWHIP_EVENT = "pistolwhip_event"
+    # Call of Juarez: Bound in Blood (native dinput8 TCP client)
+    COJ2_START = "coj2_start"
+    COJ2_STOP = "coj2_stop"
+    COJ2_STATUS = "coj2_status"
+    COJ2_EVENT = "coj2_event"
     # Warhammer 40,000: Battle Sister (MelonLoader TCP client)
     BATTLESISTER_START = "battlesister_start"
     BATTLESISTER_STOP = "battlesister_stop"
@@ -181,6 +186,10 @@ class EventType(Enum):
     PISTOLWHIP_STARTED = "pistolwhip_started"
     PISTOLWHIP_STOPPED = "pistolwhip_stopped"
     PISTOLWHIP_GAME_EVENT = "pistolwhip_game_event"
+    # Call of Juarez: Bound in Blood
+    COJ2_STARTED = "coj2_started"
+    COJ2_STOPPED = "coj2_stopped"
+    COJ2_GAME_EVENT = "coj2_game_event"
     # Warhammer 40,000: Battle Sister
     BATTLESISTER_STARTED = "battlesister_started"
     BATTLESISTER_STOPPED = "battlesister_stopped"
@@ -1157,6 +1166,77 @@ def response_pistolwhip_event(
 ) -> Response:
     return Response(
         response="pistolwhip_event",
+        req_id=req_id,
+        success=success,
+        message=error,
+    )
+
+
+def event_coj2_started() -> Event:
+    return Event(event=EventType.COJ2_STARTED.value)
+
+
+def event_coj2_stopped() -> Event:
+    return Event(event=EventType.COJ2_STOPPED.value)
+
+
+def event_coj2_game_event(
+    event_type: str,
+    params: Optional[Dict[str, Any]] = None,
+) -> Event:
+    return Event(
+        event=EventType.COJ2_GAME_EVENT.value,
+        event_type=event_type,
+        params=params,
+    )
+
+
+def response_coj2_start(
+    success: bool,
+    error: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    return Response(
+        response="coj2_start",
+        req_id=req_id,
+        success=success,
+        message=error,
+    )
+
+
+def response_coj2_stop(success: bool, req_id: Optional[str] = None) -> Response:
+    return Response(
+        response="coj2_stop",
+        req_id=req_id,
+        success=success,
+    )
+
+
+def response_coj2_status(
+    running: bool,
+    events_received: int = 0,
+    last_event_ts: Optional[float] = None,
+    last_event_type: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    return Response(
+        response="coj2_status",
+        req_id=req_id,
+        success=True,
+        running=running,
+        events_received=events_received,
+        last_event_ts=last_event_ts,
+        last_event_type=last_event_type,
+    )
+
+
+def response_coj2_event(
+    success: bool,
+    error: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    return Response(
+        response="coj2_event",
         req_id=req_id,
         success=success,
         message=error,

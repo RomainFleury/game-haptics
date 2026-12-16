@@ -104,6 +104,23 @@ contextBridge.exposeInMainWorld("vestBridge", {
   pistolwhipCheckModInstalled: () => ipcRenderer.invoke("pistolwhip:checkModInstalled"),
   pistolwhipInstallMod: () => ipcRenderer.invoke("pistolwhip:installMod"),
 
+  // Call of Juarez: Bound in Blood Integration API
+  coj2Start: () => ipcRenderer.invoke("coj2:start"),
+  coj2Stop: () => ipcRenderer.invoke("coj2:stop"),
+  coj2Status: () => ipcRenderer.invoke("coj2:status"),
+  coj2GetSettings: () => ipcRenderer.invoke("coj2:getSettings"),
+  coj2SetSolenoidRecoil: (solenoidRecoil) =>
+    ipcRenderer.invoke("coj2:setSolenoidRecoil", solenoidRecoil),
+  coj2BrowseGameDir: () => ipcRenderer.invoke("coj2:browseGameDir"),
+  coj2GetGameDir: () => ipcRenderer.invoke("coj2:getGameDir"),
+  coj2SetGameDir: (gameDir) => ipcRenderer.invoke("coj2:setGameDir", gameDir),
+  coj2CheckModInstalled: () => ipcRenderer.invoke("coj2:checkModInstalled"),
+  coj2InstallMod: (options) => ipcRenderer.invoke("coj2:installMod", options),
+  coj2DetectGameDir: () => ipcRenderer.invoke("coj2:detectGameDir"),
+  coj2OpenGameDir: () => ipcRenderer.invoke("coj2:openGameDir"),
+  coj2OpenLog: () => ipcRenderer.invoke("coj2:openLog"),
+  coj2LaunchGame: () => ipcRenderer.invoke("coj2:launchGame"),
+
   battlesisterStart: () => ipcRenderer.invoke("battlesister:start"),
   battlesisterStop: () => ipcRenderer.invoke("battlesister:stop"),
   battlesisterStatus: () => ipcRenderer.invoke("battlesister:status"),

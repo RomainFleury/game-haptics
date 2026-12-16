@@ -284,31 +284,39 @@ export function GameIntegrationPage({
                 ⚠️ Mod Required: {modInfo.name}
               </h3>
 
-              <p className="text-xs text-amber-200/60 mb-2">
-                Click or right-click a button to copy the download URL, then paste it in your browser.
-              </p>
-
-              {/* Download / copy-URL buttons */}
-              <div className="flex flex-wrap gap-3 mb-3">
-                {(modInfo.downloadLinks?.length
+              {(() => {
+                const downloadLinks = modInfo.downloadLinks?.length
                   ? modInfo.downloadLinks
-                  : [{ label: "Copy download URL", url: modInfo.downloadUrl }]
-                ).map((link) => (
-                  <CopyUrlButton
-                    key={link.url}
-                    label={link.label}
-                    url={link.url}
-                    className="inline-flex items-center gap-2 rounded-lg bg-amber-600/80 px-4 py-2 text-sm font-medium text-white transition hover:bg-amber-600"
-                  />
-                ))}
-                {modInfo.githubUrl && (
-                  <CopyUrlButton
-                    label={modInfo.credits ? "Copy original-mod URL" : "Copy GitHub URL"}
-                    url={modInfo.githubUrl}
-                    className="inline-flex items-center gap-2 rounded-lg bg-slate-600/80 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-600"
-                  />
-                )}
-              </div>
+                  : modInfo.downloadUrl
+                    ? [{ label: "Copy download URL", url: modInfo.downloadUrl }]
+                    : [];
+                const hasLinks = downloadLinks.length > 0 || Boolean(modInfo.githubUrl);
+                if (!hasLinks) return null;
+                return (
+                  <>
+                    <p className="text-xs text-amber-200/60 mb-2">
+                      Click or right-click a button to copy the URL, then paste it in your browser.
+                    </p>
+                    <div className="flex flex-wrap gap-3 mb-3">
+                      {downloadLinks.map((link) => (
+                        <CopyUrlButton
+                          key={link.url}
+                          label={link.label}
+                          url={link.url}
+                          className="inline-flex items-center gap-2 rounded-lg bg-amber-600/80 px-4 py-2 text-sm font-medium text-white transition hover:bg-amber-600"
+                        />
+                      ))}
+                      {modInfo.githubUrl && (
+                        <CopyUrlButton
+                          label={modInfo.credits ? "Copy original-mod URL" : "Copy GitHub URL"}
+                          url={modInfo.githubUrl}
+                          className="inline-flex items-center gap-2 rounded-lg bg-slate-600/80 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-600"
+                        />
+                      )}
+                    </div>
+                  </>
+                );
+              })()}
 
               {/* Install instructions */}
               <div className="text-sm text-amber-200/80">

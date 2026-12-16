@@ -78,6 +78,7 @@ from .alyx_manager import AlyxManager, get_mod_info as get_alyx_mod_info
 from .l4d2_manager import L4D2Manager
 from .mafia3_manager import Mafia3Manager
 from .pistolwhip_manager import PistolWhipManager
+from .coj2_manager import Coj2Manager
 from .battlesister_manager import BattleSisterManager
 from .gunmancontracts_manager import GunmanContractsManager
 from .cyberpunk_manager import CyberpunkManager
@@ -113,6 +114,13 @@ from .protocol import (
     response_pistolwhip_stop,
     response_pistolwhip_status,
     response_pistolwhip_event,
+    event_coj2_started,
+    event_coj2_stopped,
+    event_coj2_game_event,
+    response_coj2_start,
+    response_coj2_stop,
+    response_coj2_status,
+    response_coj2_event,
     event_battlesister_started,
     event_battlesister_stopped,
     event_battlesister_game_event,
@@ -264,6 +272,12 @@ class VestDaemon:
             on_recoil=self._on_solenoid_recoil,
         )
 
+        self._coj2_manager = Coj2Manager(
+            on_game_event=self._on_coj2_game_event,
+            on_trigger=self._on_coj2_trigger,
+            on_recoil=self._on_solenoid_recoil,
+        )
+
         self._battlesister_manager = BattleSisterManager(
             on_game_event=self._on_battlesister_game_event,
             on_trigger=self._on_battlesister_trigger,
@@ -358,6 +372,8 @@ class VestDaemon:
             self._mafia3_manager.stop()
         if self._pistolwhip_manager.enabled:
             self._pistolwhip_manager.disable()
+        if self._coj2_manager.enabled:
+            self._coj2_manager.disable()
         if self._battlesister_manager.enabled:
             self._battlesister_manager.disable()
         if self._gunmancontracts_manager.enabled:
@@ -619,6 +635,18 @@ class VestDaemon:
 
         if cmd_type == CommandType.PISTOLWHIP_EVENT:
             return await self._cmd_pistolwhip_event(command)
+
+        if cmd_type == CommandType.COJ2_START:
+            return await self._cmd_coj2_start(command)
+
+        if cmd_type == CommandType.COJ2_STOP:
+            return await self._cmd_coj2_stop(command)
+
+        if cmd_type == CommandType.COJ2_STATUS:
+            return await self._cmd_coj2_status(command)
+
+        if cmd_type == CommandType.COJ2_EVENT:
+            return await self._cmd_coj2_event(command)
 
         if cmd_type == CommandType.BATTLESISTER_START:
             return await self._cmd_battlesister_start(command)
@@ -1873,6 +1901,58 @@ class VestDaemon:
         )
 
     def _on_pistolwhip_trigger(self, cell: int, speed: int) -> None:
+        main_device_id = self._registry.get_main_device_id()
+        if main_device_id is None:
+            return
+        controller = self._registry.get_controller(main_device_id)
+        if controller is None or not controller.status().connected:
+            return
+        controller.trigger_effect(cell, speed)
+        if self._loop is not None:
+            event = event_effect_triggered(cell, speed, device_id=main_device_id)
+            asyncio.run_coroutine_threadsafe(self._clients.broadcast(event), self._loop)
+
+    async def _cmd_coj2_start(self, command: Command) -> Response:
+        success, error = self._coj2_manager.start(solenoid_recoil=command.solenoid_recoil)
+        if success:
+            await self._clients.broadcast(event_coj2_started())
+            return response_coj2_start(success=True, req_id=command.req_id)
+        return response_coj2_start(success=False, error=error, req_id=command.req_id)
+
+    async def _cmd_coj2_stop(self, command: Command) -> Response:
+        success = self._coj2_manager.stop()
+        if success:
+            await self._clients.broadcast(event_coj2_stopped())
+        return response_coj2_stop(success=success, req_id=command.req_id)
+
+    async def _cmd_coj2_status(self, command: Command) -> Response:
+        return response_coj2_status(
+            running=self._coj2_manager.enabled,
+            events_received=self._coj2_manager.events_received,
+            last_event_ts=self._coj2_manager.last_event_ts,
+            last_event_type=self._coj2_manager.last_event_type,
+            req_id=command.req_id,
+        )
+
+    async def _cmd_coj2_event(self, command: Command) -> Response:
+        handled = self._coj2_manager.process_event(str(command.event or ""))
+        if not handled:
+            return response_coj2_event(
+                success=False,
+                error="Call of Juarez Bound in Blood integration is not started",
+                req_id=command.req_id,
+            )
+        return response_coj2_event(success=True, req_id=command.req_id)
+
+    def _on_coj2_game_event(self, event_type: str, params: dict) -> None:
+        if self._loop is None:
+            return
+        asyncio.run_coroutine_threadsafe(
+            self._clients.broadcast(event_coj2_game_event(event_type, params)),
+            self._loop,
+        )
+
+    def _on_coj2_trigger(self, cell: int, speed: int) -> None:
         main_device_id = self._registry.get_main_device_id()
         if main_device_id is None:
             return

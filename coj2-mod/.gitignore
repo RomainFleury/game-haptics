@@ -1,0 +1,7 @@
+bin/
+src/*.obj
+src/*.exp
+src/*.lib
+src/*.pdb
+*.obj
+*.pdb
