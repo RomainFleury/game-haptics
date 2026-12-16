@@ -180,6 +180,8 @@ Game mods are bundled with the app in `resources/mods/`:
 | Mafia III | `lua/tschaptics/main.lua` | **Install Mod** copies that file only. User installs Ultimate ASI Loader and ScriptHook 2.0 |
 | Pistol Whip / Battle Sister / Gunman | MelonLoader `*.dll` in `mods/<game>/` | **Install Mod** in UI (DLLs must exist under `mods/` at package time) |
 | **Titanfall 2** | `TSCHaptics_Titanfall2.dll` + Northstar mod folder | Built by `titanfall2-mod/build.ps1` during release; **Install Mod** copies into TF2VR / R2Northstar |
+| **Call of Juarez: Bound in Blood** | `mods/coj2/dinput8.dll` | Built/staged by `coj2-mod/build.ps1`; **Install probe** copies into the game root |
+| Cyberpunk / Star Citizen extras | under `mods/` as applicable | See each integration README |
 
 **Release requirement:** `windows/build-release.bat` and `web/scripts/build-release.mjs` run `scripts/prepare-release-mods.ps1`, which **rebuilds and verifies** every bundled mod and **fails the release** if any artifact is missing:
 
@@ -190,8 +192,10 @@ Game mods are bundled with the app in `resources/mods/`:
 | `mods/battlesister/TSCHaptics_BattleSister.dll` | `battlesister-mod/build.ps1` | .NET SDK + Battle Sister with MelonLoader net6 |
 | `mods/gunmancontracts/TSCHaptics_GunmanContracts.dll` | `gunmancontracts-mod/build.ps1` | .NET SDK + Gunman Contracts with MelonLoader net6 |
 | L4D2 `*.nut` sources | checked in-repo | present under misc-documentations path |
+| `mods/coj2/dinput8.dll` | `coj2-mod/build.ps1` (or committed under `mods/coj2/`) | MSVC x86 tools if rebuilding |
+| `mods/mafia3/lua/tschaptics/main.lua` | checked in-repo | — |
 
-DLLs under `mods/` stay gitignored; they are produced at release time and copied into the installer by electron-builder.
+Shipped binaries under `mods/**/*.dll` are versioned when present (`!mods/**/*.dll` in `.gitignore`). Melon/TF2 DLLs are still rebuilt at release time when the build machine has the required SDKs / game installs.
 
 Manual check:
 
@@ -203,17 +207,119 @@ Manual check:
 
 ### Installer Version
 
-- Users run `TSCHaptics Setup 1.0.0.exe`
+- Users run `TSCHaptics Setup <version>.exe` (NSIS)
 - Creates Start Menu shortcut
-- Installs to `C:\Users\<user>\AppData\Local\Programs\TSCHaptics\`
+- Installs under `%LOCALAPPDATA%\Programs\TSCHaptics\`
 - Can be uninstalled via Windows Settings
 
 ### Portable Version
 
-- Users extract `TSCHaptics-1.0.0-portable.zip`
+- Users extract `TSCHaptics-<version>-portable.zip`
 - Run `TSCHaptics.exe` directly
 - No installation needed
 - Good for USB drives or testing
+
+## Publishing a GitHub release (checklist)
+
+Use this after the installer build succeeds. Target repo:
+[`RomainFleury/game-haptics`](https://github.com/RomainFleury/game-haptics).
+PRs and release tags always go to `master` on that repo.
+
+### 1. Preflight
+
+- [ ] `master` is clean and includes the changes you want to ship
+- [ ] Integration tests pass:  
+      `cd modern-third-space && python -m pytest tests/test_game_integrations.py -v`
+- [ ] Release mods present: `.\scripts\prepare-release-mods.ps1`  
+      (or rely on `windows/build-release.bat`, which runs it)
+- [ ] Version bumped in lockstep:
+  - `web/package.json` → `version` (drives installer / portable filenames)
+  - Optionally note the same version in `CHANGELOG.md` / release notes  
+    (`modern-third-space/pyproject.toml` may stay on its own package version)
+- [ ] `CHANGELOG.md` (or the GitHub release body) lists user-visible highlights
+
+### 2. Build artifacts
+
+```bat
+windows\build-release.bat
+```
+
+Artifacts land in a fresh folder:
+
+`web/release/<yyyy-MM-dd_HH-mm_xxxxxxxx>/`
+
+Expected files (names use the `web/package.json` version):
+
+| File | Purpose |
+|------|---------|
+| `TSCHaptics Setup <version>.exe` | NSIS installer |
+| `TSCHaptics-<version>-portable.zip` | Portable zip |
+| `win-unpacked/` | Unpacked app (smoke-test only; usually not uploaded) |
+
+Smoke-test before tagging: run the portable or unpacked exe, confirm daemon starts, Games list loads, and one integration Start works.
+
+### 3. Screenshots of the updates
+
+Attach **2–5 PNG/JPEG** screenshots that show what changed for users. Typical set:
+
+1. **Games list** (Steam covers / new game rows)
+2. **New or updated game page** (e.g. CoJ2 Install probe, Star Citizen)
+3. Optional: Recoil / vest connected, live events firing
+
+Save them under something like `docs-release/<version>/` (optional, for the repo) **and** upload them on the GitHub release.
+
+Tips:
+
+- Capture at a normal window size; crop chrome noise if needed
+- Prefer the packaged build, not only `yarn dev`, so what users download matches the shots
+- Do not include personal paths, emails, or API keys in the frame
+
+### 4. Commit, push, tag
+
+Version string example: `0.2.4-beta.7` (tag **without** a leading `v`, matching existing releases).
+
+```powershell
+git add -A
+git commit -m "Release 0.2.4-beta.7: <short highlights>."
+git push origin master
+
+git tag -a 0.2.4-beta.7 -m "TSCHaptics 0.2.4-beta.7"
+git push origin 0.2.4-beta.7
+```
+
+### 5. Create the GitHub release
+
+From the build output directory (adjust the dated folder name):
+
+```powershell
+$ver = "0.2.4-beta.7"
+$out = Get-ChildItem web\release -Directory | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+$setup = Get-ChildItem $out.FullName -Filter "TSCHaptics Setup*.exe" | Select-Object -First 1
+$zip = Get-ChildItem $out.FullName -Filter "TSCHaptics-*-portable.zip" | Select-Object -First 1
+
+gh release create $ver `
+  --title "TSCHaptics $ver" `
+  --notes-file docs-release\$ver\NOTES.md `
+  --prerelease `
+  "$($setup.FullName)" `
+  "$($zip.FullName)"
+```
+
+Then attach screenshots:
+
+```powershell
+gh release upload $ver docs-release\$ver\*.png docs-release\$ver\*.jpg --clobber
+```
+
+If you skip `--notes-file`, pass `--notes "..."` with the same highlights as the changelog.
+
+Mark **Latest** only for stable (non-beta) cuts. Betas use `--prerelease`.
+
+### 6. Post-publish
+
+- [ ] Open the release URL and verify both binaries download
+- [ ] Spot-check the README “latest release” link
+- [ ] Tell testers: quit any old `vest-daemon.exe` before launching the new build
 
 ## Troubleshooting
 
@@ -333,10 +439,13 @@ jobs:
 ## Versioning
 
 Update version in:
-1. `web/package.json` - `version` field
-2. `modern-third-space/pyproject.toml` - `version` field
+1. `web/package.json` — `version` field (**required**; used for installer / portable filenames and the Git tag)
+2. `CHANGELOG.md` / GitHub release notes — human highlights for that version
+3. `modern-third-space/pyproject.toml` — Python package version (optional; not what electron-builder names the `.exe`)
 
-The version in `package.json` is used for the installer filename.
+Tag format matches existing GitHub releases: `0.2.4-beta.7` (no `v` prefix).
+
+See **Publishing a GitHub release** above for the full cut-and-ship checklist.
 
 ## Code Signing (Optional)
 

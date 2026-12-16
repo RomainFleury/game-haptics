@@ -42,7 +42,7 @@ control.
 - [Daemon architecture and protocol](docs-external-integrations-ideas/DAEMON_ARCHITECTURE.md)
 - [Testing and protocol examples](modern-third-space/TESTING.md)
 - [Bundled game mods](mods/README.md)
-- [Building Windows releases](BUILD-RELEASE.md)
+- [Building and publishing Windows releases](BUILD-RELEASE.md) (build, tag, GitHub assets, screenshots)
 - [Project history](CHANGELOG.md)
 
 ## Common development tasks

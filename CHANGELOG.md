@@ -6,7 +6,25 @@ This file helps AI assistants quickly understand recent project evolution.
 
 ---
 
-## 2025-11-27 (Latest)
+## 0.2.4-beta.7 (2026-12-15)
+
+### Added
+
+- **Call of Juarez: Bound in Blood** — native `dinput8.dll` probe + daemon TCP client
+  - Local `gun_fire` (guns + bow) and `player_hit` with vest mapping + optional solenoid recoil
+  - One-click UI install (bundled probe under `mods/coj2/`)
+  - Docs: `docs-external-integrations-ideas/COJ2_INTEGRATION.md`
+- **Custom cover art** — Screen Health (homemade TSC / red hit halo) and Star Citizen Alpha 4.9 artwork via `coverImage`
+- **Release publish checklist** — tag, GitHub assets, and screenshot steps in `BUILD-RELEASE.md`
+
+### Includes since 0.2.4-beta.5 (already on master)
+
+- Star Citizen local telemetry integration + Steam cover art on the Games list
+- Mafia III ScriptHook path, Cyberpunk / Melon / Titanfall packaging improvements, TSC Haptics branding
+
+---
+
+## 2025-11-27
 
 ### Added
 

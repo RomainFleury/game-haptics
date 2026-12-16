@@ -108,5 +108,18 @@ Write-Host ">>> Mafia III Lua" -ForegroundColor Yellow
 Require-File "mods\mafia3\lua\tschaptics\main.lua"
 
 Write-Host ""
+Write-Host ">>> Call of Juarez Bound in Blood probe" -ForegroundColor Yellow
+$coj2Dll = Join-Path $RepoRoot "mods\coj2\dinput8.dll"
+if (-not (Test-Path $coj2Dll)) {
+    try {
+        Invoke-ModBuild "coj2-mod\build.ps1"
+    } catch {
+        Write-Host $_.Exception.Message -ForegroundColor Red
+        throw "CoJ2 probe missing. Run coj2-mod\build.ps1 (MSVC x86) or restore mods\coj2\dinput8.dll."
+    }
+}
+Require-File "mods\coj2\dinput8.dll"
+
+Write-Host ""
 Write-Host "All required release mods are built and present." -ForegroundColor Green
 exit 0
