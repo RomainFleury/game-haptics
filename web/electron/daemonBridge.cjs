@@ -410,6 +410,118 @@ class DaemonBridge extends EventEmitter {
   }
 
   /**
+   * Disconnect and stop the daemon process.
+   * Packaged/dev spawn uses detached+unref so the child survives Electron exit
+   * unless we explicitly kill it (and any orphan listener on our port).
+   */
+  shutdown() {
+    this.reconnecting = false;
+    try {
+      this.disconnect();
+    } catch (_) {
+      // ignore
+    }
+    this._stopDaemonProcess();
+  }
+
+  _killPidTree(pid) {
+    if (!pid || pid === process.pid) {
+      return;
+    }
+    try {
+      if (process.platform === "win32") {
+        execSync(`taskkill /PID ${pid} /T /F`, {
+          stdio: "ignore",
+          windowsHide: true,
+          timeout: 5000,
+        });
+      } else {
+        try {
+          process.kill(-pid, "SIGTERM");
+        } catch (_) {
+          process.kill(pid, "SIGTERM");
+        }
+      }
+    } catch (err) {
+      console.warn(`[daemon] Failed to kill PID ${pid}:`, err.message);
+    }
+  }
+
+  _commandLineLooksLikeDaemon(commandLine) {
+    if (!commandLine) {
+      return false;
+    }
+    return /vest-daemon|modern_third_space.*daemon|modern_third_space\.cli.*daemon/i.test(
+      commandLine
+    );
+  }
+
+  _killPortListeners(port) {
+    if (process.platform !== "win32") {
+      return;
+    }
+    let pids = [];
+    try {
+      const out = execSync(
+        `powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort ${port} -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique"`,
+        { encoding: "utf8", windowsHide: true, timeout: 8000 }
+      );
+      pids = out
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter((s) => /^\d+$/.test(s))
+        .map((s) => Number(s));
+    } catch (_) {
+      try {
+        const netstat = execSync("netstat -ano", {
+          encoding: "utf8",
+          windowsHide: true,
+          timeout: 8000,
+        });
+        const re = new RegExp(
+          `TCP\\s+127\\.0\\.0\\.1:${port}\\s+\\S+\\s+LISTENING\\s+(\\d+)`,
+          "gi"
+        );
+        let match;
+        while ((match = re.exec(netstat)) !== null) {
+          pids.push(Number(match[1]));
+        }
+      } catch (_) {
+        return;
+      }
+    }
+
+    const unique = [...new Set(pids.filter((pid) => pid && pid !== process.pid))];
+    for (const pid of unique) {
+      let commandLine = "";
+      try {
+        commandLine = execSync(
+          `powershell -NoProfile -Command "(Get-CimInstance Win32_Process -Filter 'ProcessId=${pid}').CommandLine"`,
+          { encoding: "utf8", windowsHide: true, timeout: 5000 }
+        ).trim();
+      } catch (_) {
+        // If we cannot inspect, only kill when we also spawned this process.
+        continue;
+      }
+      if (!this._commandLineLooksLikeDaemon(commandLine)) {
+        continue;
+      }
+      console.log(`[daemon] Killing orphan listener PID ${pid} on port ${port}`);
+      this._killPidTree(pid);
+    }
+  }
+
+  _stopDaemonProcess() {
+    const proc = this.daemonProcess;
+    this.daemonProcess = null;
+    if (proc && proc.pid) {
+      console.log(`[daemon] Stopping spawned daemon PID ${proc.pid}`);
+      this._killPidTree(proc.pid);
+    }
+    this._killPortListeners(this.port);
+  }
+
+  /**
    * Handle incoming data from the daemon.
    */
   _handleData(data) {
@@ -1063,11 +1175,14 @@ class DaemonBridge extends EventEmitter {
   // Call of Juarez: Bound in Blood Integration API
   // -------------------------------------------------------------------------
 
-  async coj2Start(solenoidRecoil) {
+  async coj2Start(solenoidRecoil, enabledEvents) {
     try {
       const params = {};
       if (solenoidRecoil && typeof solenoidRecoil === "object") {
         params.solenoid_recoil = solenoidRecoil;
+      }
+      if (enabledEvents && typeof enabledEvents === "object") {
+        params.enabled_events = enabledEvents;
       }
       const response = await this.sendCommand("coj2_start", params);
       return {

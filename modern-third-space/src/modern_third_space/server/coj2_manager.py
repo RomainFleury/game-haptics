@@ -25,6 +25,23 @@ GameEventCallback = Callable[[str, dict], None]
 TriggerCallback = Callable[[int, int], None]
 RecoilCallback = Callable[[int], None]
 
+# Vest-only toggles (solenoid recoil is gated separately via solenoid_recoil.enabled).
+DEFAULT_ENABLED_EVENTS: Dict[str, bool] = {
+    "gun_fire": True,
+    "player_hit": True,
+    "death": True,
+}
+
+
+def normalize_enabled_events(raw: Optional[Dict[str, Any]]) -> Dict[str, bool]:
+    """Merge a partial enabled_events payload with defaults (all True)."""
+    enabled = dict(DEFAULT_ENABLED_EVENTS)
+    if isinstance(raw, dict):
+        for key, value in raw.items():
+            if isinstance(key, str) and key in enabled:
+                enabled[key] = bool(value)
+    return enabled
+
 
 @dataclass
 class Coj2Event:
@@ -78,6 +95,7 @@ class Coj2Manager:
         self.last_event_type: Optional[str] = None
         self._solenoid_enabled = True
         self._solenoid_recoil_ms = DEFAULT_RECOIL_MS
+        self._enabled_events: Dict[str, bool] = dict(DEFAULT_ENABLED_EVENTS)
 
     @property
     def enabled(self) -> bool:
@@ -87,23 +105,42 @@ class Coj2Manager:
     def is_running(self) -> bool:
         return self._enabled
 
-    def enable(self, solenoid_recoil: Optional[Dict[str, Any]] = None) -> None:
+    @property
+    def enabled_events(self) -> Dict[str, bool]:
+        return dict(self._enabled_events)
+
+    def is_vest_event_enabled(self, event_type: str) -> bool:
+        if event_type not in self._enabled_events:
+            return True
+        return bool(self._enabled_events.get(event_type, True))
+
+    def enable(
+        self,
+        solenoid_recoil: Optional[Dict[str, Any]] = None,
+        enabled_events: Optional[Dict[str, Any]] = None,
+    ) -> None:
         settings = parse_solenoid_settings(solenoid_recoil)
         self._solenoid_enabled = bool(settings["enabled"])
         self._solenoid_recoil_ms = int(settings["duration_ms"])
+        self._enabled_events = normalize_enabled_events(enabled_events)
         self._enabled = True
         logger.info(
-            "[coj2] enabled (solenoid_recoil=%s duration_ms=%s)",
+            "[coj2] enabled (solenoid_recoil=%s duration_ms=%s enabled_events=%s)",
             self._solenoid_enabled,
             self._solenoid_recoil_ms,
+            self._enabled_events,
         )
 
     def disable(self) -> None:
         self._enabled = False
         logger.info("[coj2] disabled")
 
-    def start(self, solenoid_recoil: Optional[Dict[str, Any]] = None) -> Tuple[bool, Optional[str]]:
-        self.enable(solenoid_recoil)
+    def start(
+        self,
+        solenoid_recoil: Optional[Dict[str, Any]] = None,
+        enabled_events: Optional[Dict[str, Any]] = None,
+    ) -> Tuple[bool, Optional[str]]:
+        self.enable(solenoid_recoil, enabled_events=enabled_events)
         return True, None
 
     def stop(self) -> bool:
@@ -126,8 +163,10 @@ class Coj2Manager:
         if self.on_game_event:
             self.on_game_event(name, {})
 
-        for cell, speed in map_event_to_haptics(event):
-            self._trigger(cell, speed)
+        # Vest cells and solenoid are independent: enabled_events gates vest only.
+        if self.is_vest_event_enabled(name):
+            for cell, speed in map_event_to_haptics(event):
+                self._trigger(cell, speed)
 
         if self._solenoid_enabled and name == "gun_fire":
             duration_ms = duration_ms_for_weapon("pistol", self._solenoid_recoil_ms)

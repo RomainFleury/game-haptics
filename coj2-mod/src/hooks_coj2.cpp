@@ -54,20 +54,54 @@ static void* ReadLocalPlayer() {
     return *slot;
 }
 
-static bool ObjectReferencesLocal(void* obj, void* local_player) {
+static bool ObjectReferencesPtr(void* obj, void* needle, int slots) {
+    if (!obj || !needle) {
+        return false;
+    }
+    if (obj == needle) {
+        return true;
+    }
+    if (!Readable(obj, static_cast<size_t>(slots) * sizeof(void*))) {
+        return false;
+    }
+    auto* p = reinterpret_cast<void**>(obj);
+    for (int i = 0; i < slots; ++i) {
+        if (p[i] == needle) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Session::sm_LocalPlayer is usually a session/net player object; weapons and
+// ArmedPlayerBeing pawns link to an avatar pointer stored on that object — not
+// always to sm_LocalPlayer itself. Walk one hop through local's pointer fields.
+static bool BelongsToLocal(void* obj, void* local_player) {
     if (!obj || !local_player) {
         return false;
     }
     if (obj == local_player) {
         return true;
     }
-    if (!Readable(obj, 128 * sizeof(void*))) {
+    if (ObjectReferencesPtr(obj, local_player, 128) || ObjectReferencesPtr(local_player, obj, 256)) {
+        return true;
+    }
+    if (!Readable(local_player, 256 * sizeof(void*))) {
         return false;
     }
-    auto* p = reinterpret_cast<void**>(obj);
-    // WeaponFire / pawn objects keep an m_Owner (or equivalent) pointer into this window.
-    for (int i = 0; i < 128; ++i) {
-        if (p[i] == local_player) {
+    auto* lp = reinterpret_cast<void**>(local_player);
+    for (int i = 0; i < 256; ++i) {
+        void* cand = lp[i];
+        if (!cand || cand == local_player) {
+            continue;
+        }
+        if (reinterpret_cast<uintptr_t>(cand) < 0x10000) {
+            continue;
+        }
+        if (obj == cand) {
+            return true;
+        }
+        if (ObjectReferencesPtr(obj, cand, 128) || ObjectReferencesPtr(cand, obj, 128)) {
             return true;
         }
     }
@@ -88,8 +122,7 @@ static void EmitFire(void* self) {
         Logf("gun_fire SKIP no local player (weapon=%p)", self);
         return;
     }
-    // Weapon may point at local player (m_Owner), or local player inventory may point at weapon.
-    if (!ObjectReferencesLocal(self, local) && !ObjectReferencesLocal(local, self)) {
+    if (!BelongsToLocal(self, local)) {
         Logf("gun_fire SKIP remote/other weapon=%p local=%p", self, local);
         return;
     }
@@ -109,7 +142,7 @@ static void EmitHit(void* self) {
         Logf("player_hit SKIP no local player (self=%p)", self);
         return;
     }
-    if (self != local && !ObjectReferencesLocal(self, local)) {
+    if (!BelongsToLocal(self, local)) {
         Logf("player_hit SKIP other pawn=%p local=%p", self, local);
         return;
     }

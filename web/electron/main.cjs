@@ -121,12 +121,20 @@ app.on("ready", () => {
 });
 
 app.on("window-all-closed", () => {
-  // Disconnect from daemon
+  // Stop the detached daemon so it does not keep running after the UI exits.
   if (daemonBridge) {
-    daemonBridge.disconnect();
+    daemonBridge.shutdown();
+    daemonBridge = null;
   }
   if (process.platform !== "darwin") {
     app.quit();
+  }
+});
+
+app.on("before-quit", () => {
+  if (daemonBridge) {
+    daemonBridge.shutdown();
+    daemonBridge = null;
   }
 });
 

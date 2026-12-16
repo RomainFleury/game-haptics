@@ -6,21 +6,37 @@ This file helps AI assistants quickly understand recent project evolution.
 
 ---
 
-## 0.2.4-beta.7 (2026-12-15)
+## 0.2.4 (2026-12-16)
+
+Stable Windows cut (installer + portable). Not an alpha/beta prerelease.
 
 ### Added
 
 - **Call of Juarez: Bound in Blood** — native `dinput8.dll` probe + daemon TCP client
-  - Local `gun_fire` (guns + bow) and `player_hit` with vest mapping + optional solenoid recoil
-  - One-click UI install (bundled probe under `mods/coj2/`)
-  - Docs: `docs-external-integrations-ideas/COJ2_INTEGRATION.md`
-- **Custom cover art** — Screen Health (homemade TSC / red hit halo) and Star Citizen Alpha 4.9 artwork via `coverImage`
-- **Release publish checklist** — tag, GitHub assets, and screenshot steps in `BUILD-RELEASE.md`
+  - Local `gun_fire` (guns + bow) and `player_hit` → vest (+ optional Recoil Link / solenoid)
+  - Independent toggles: vest fire feedback vs solenoid kick
+  - UI Launch always uses Steam `-nologos`
+  - One-click probe install (`mods/coj2/`)
+- **Games list** — Vest / Recoil / Mod colored chips; Screen Health + Star Citizen cover art
+- **Release publish checklist** in `BUILD-RELEASE.md`
 
-### Includes since 0.2.4-beta.5 (already on master)
+### Fixed
 
-- Star Citizen local telemetry integration + Steam cover art on the Games list
-- Mafia III ScriptHook path, Cyberpunk / Melon / Titanfall packaging improvements, TSC Haptics branding
+- CoJ2 local-player filter (session vs pawn) so local shots/hits are not skipped
+- Electron quit now stops the detached `vest-daemon` (no more orphans on port 5050)
+- CoJ2 `build.ps1` refuses staging a probe DLL without `coj2_event`
+- CoJ2 + Mafia3 managers included in the PyInstaller daemon bundle
+
+### Includes since 0.2.4-beta.5
+
+- Star Citizen local telemetry + Steam-style Games list covers
+- Mafia III ScriptHook path, Cyberpunk / Melon / Titanfall packaging, TSC Haptics branding
+
+---
+
+## 0.2.4-beta.7 (2026-12-15)
+
+Pre-release packaging bump for CoJ2 (superseded by **0.2.4**).
 
 ---
 

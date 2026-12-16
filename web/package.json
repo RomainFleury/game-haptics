@@ -1,6 +1,6 @@
 {
   "name": "tschaptics",
-  "version": "0.2.4-beta.7",
+  "version": "0.2.4",
   "description": "TSCHaptics — haptic controller and game integration hub for the Third Space Vest",
   "private": true,
   "type": "module",

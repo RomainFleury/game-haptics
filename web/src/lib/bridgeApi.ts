@@ -639,11 +639,15 @@ declare global {
         success: boolean;
         gameDir?: string | null;
         solenoidRecoil?: SolenoidRecoilSettings;
+        vestGunFire?: boolean;
         error?: string;
       }>;
       coj2SetSolenoidRecoil: (
         solenoidRecoil: Partial<SolenoidRecoilSettings>
       ) => Promise<{ success: boolean; solenoidRecoil?: SolenoidRecoilSettings; error?: string }>;
+      coj2SetVestGunFire: (
+        enabled: boolean
+      ) => Promise<{ success: boolean; vestGunFire?: boolean; error?: string }>;
       coj2BrowseGameDir: () => Promise<{
         success: boolean;
         gameDir?: string;
@@ -1542,9 +1546,16 @@ export async function coj2GetSettings(): Promise<{
   success: boolean;
   gameDir?: string | null;
   solenoidRecoil?: SolenoidRecoilSettings;
+  vestGunFire?: boolean;
   error?: string;
 }> {
   return await ensureBridge().coj2GetSettings();
+}
+
+export async function coj2SetVestGunFire(
+  enabled: boolean
+): Promise<{ success: boolean; vestGunFire?: boolean; error?: string }> {
+  return await ensureBridge().coj2SetVestGunFire(enabled);
 }
 
 export async function coj2BrowseGameDir(): Promise<{
@@ -1622,6 +1633,8 @@ export async function coj2OpenLog(): Promise<{
 export async function coj2LaunchGame(): Promise<{
   success: boolean;
   method?: string;
+  args?: string[];
+  warning?: string;
   error?: string;
 }> {
   return await ensureBridge().coj2LaunchGame();

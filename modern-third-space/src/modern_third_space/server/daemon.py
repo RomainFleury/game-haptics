@@ -1913,7 +1913,10 @@ class VestDaemon:
             asyncio.run_coroutine_threadsafe(self._clients.broadcast(event), self._loop)
 
     async def _cmd_coj2_start(self, command: Command) -> Response:
-        success, error = self._coj2_manager.start(solenoid_recoil=command.solenoid_recoil)
+        success, error = self._coj2_manager.start(
+            solenoid_recoil=command.solenoid_recoil,
+            enabled_events=command.enabled_events,
+        )
         if success:
             await self._clients.broadcast(event_coj2_started())
             return response_coj2_start(success=True, req_id=command.req_id)

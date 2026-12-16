@@ -111,6 +111,7 @@ contextBridge.exposeInMainWorld("vestBridge", {
   coj2GetSettings: () => ipcRenderer.invoke("coj2:getSettings"),
   coj2SetSolenoidRecoil: (solenoidRecoil) =>
     ipcRenderer.invoke("coj2:setSolenoidRecoil", solenoidRecoil),
+  coj2SetVestGunFire: (enabled) => ipcRenderer.invoke("coj2:setVestGunFire", enabled),
   coj2BrowseGameDir: () => ipcRenderer.invoke("coj2:browseGameDir"),
   coj2GetGameDir: () => ipcRenderer.invoke("coj2:getGameDir"),
   coj2SetGameDir: (gameDir) => ipcRenderer.invoke("coj2:setGameDir", gameDir),

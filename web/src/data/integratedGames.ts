@@ -83,6 +83,7 @@ export const integratedGames: IntegratedGameConfig[] = [
     vest: true,
     recoil: true,
     steamAppId: 21980,
+    steamLaunchOptions: "-nologos",
     hasConfiguration: true,
     hasSetupGuide: true,
     requiresMod: true,

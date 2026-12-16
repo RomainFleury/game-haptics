@@ -5,6 +5,7 @@ import {
   coj2Status,
   coj2GetSettings,
   coj2SetSolenoidRecoil,
+  coj2SetVestGunFire,
   coj2CheckModInstalled,
   coj2InstallMod,
   coj2DetectGameDir,
@@ -51,6 +52,7 @@ export function useCoj2Integration() {
   const [installMessage, setInstallMessage] = useState<string | null>(null);
   const [gameEvents, setGameEvents] = useState<Coj2GameEvent[]>([]);
   const [solenoidRecoil, setSolenoidRecoil] = useState<SolenoidRecoilSettings>(DEFAULT_SOLENOID);
+  const [vestGunFire, setVestGunFireState] = useState(true);
   const [gameDir, setGameDir] = useState("");
   const [modStatus, setModStatus] = useState<Coj2ModStatus>({ installed: false });
   const eventIdCounter = useRef(0);
@@ -92,6 +94,9 @@ export function useCoj2Integration() {
       if (result.success) {
         if (result.solenoidRecoil) {
           setSolenoidRecoil(result.solenoidRecoil);
+        }
+        if (typeof result.vestGunFire === "boolean") {
+          setVestGunFireState(result.vestGunFire);
         }
         if (result.gameDir) {
           setGameDir(result.gameDir);
@@ -200,10 +205,13 @@ export function useCoj2Integration() {
 
   const launchGame = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const result = await coj2LaunchGame();
       if (!result.success) {
         setError(result.error || "Failed to launch game");
+      } else if (result.warning) {
+        setInstallMessage(result.warning);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to launch game");
@@ -263,6 +271,15 @@ export function useCoj2Integration() {
     [solenoidRecoil]
   );
 
+  const setVestGunFire = useCallback(async (enabled: boolean) => {
+    setVestGunFireState(enabled);
+    try {
+      await coj2SetVestGunFire(enabled);
+    } catch (err) {
+      console.error("Failed to save CoJ2 vest gun-fire setting:", err);
+    }
+  }, []);
+
   useEffect(() => {
     void (async () => {
       await fetchSettings();
@@ -298,6 +315,8 @@ export function useCoj2Integration() {
     gameEvents,
     solenoidRecoil,
     setSolenoidRecoilSettings,
+    vestGunFire,
+    setVestGunFire,
     gameDir,
     modStatus,
     browseGameDir,

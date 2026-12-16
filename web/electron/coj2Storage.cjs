@@ -75,9 +75,33 @@ function setCoj2SolenoidRecoil(solenoidRecoil) {
   return settings.solenoidRecoil;
 }
 
+/** Vest cell feedback on gun/bow fire (independent of solenoid recoil). Default on. */
+function getCoj2VestGunFire() {
+  const settings = loadSettings();
+  return settings.vestGunFire !== undefined ? Boolean(settings.vestGunFire) : true;
+}
+
+function setCoj2VestGunFire(enabled) {
+  const settings = loadSettings();
+  settings.vestGunFire = Boolean(enabled);
+  saveSettings(settings);
+  return settings.vestGunFire;
+}
+
+function getCoj2EnabledEvents() {
+  return {
+    gun_fire: getCoj2VestGunFire(),
+    player_hit: true,
+    death: true,
+  };
+}
+
 module.exports = {
   getCoj2GameDir,
   setCoj2GameDir,
   getCoj2SolenoidRecoil,
   setCoj2SolenoidRecoil,
+  getCoj2VestGunFire,
+  setCoj2VestGunFire,
+  getCoj2EnabledEvents,
 };

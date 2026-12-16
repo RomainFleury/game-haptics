@@ -33,6 +33,8 @@ export function Coj2IntegrationPage() {
     gameEvents,
     solenoidRecoil,
     setSolenoidRecoilSettings,
+    vestGunFire,
+    setVestGunFire,
     gameDir,
     modStatus,
     browseGameDir,
@@ -198,14 +200,28 @@ export function Coj2IntegrationPage() {
         </ol>
       </div>
 
-      <div>
+      <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-medium text-slate-200">Solenoid recoil</h3>
-          <span className="text-xs text-slate-500">Pulses on gun / bow fire</span>
+          <h3 className="text-sm font-medium text-slate-200">Gun / bow fire feedback</h3>
+          <span className="text-xs text-slate-500">Vest and solenoid are independent</span>
         </div>
-        <label className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-slate-900/40 border border-slate-700/40 px-3 py-2">
+        <label className="flex items-center justify-between gap-3 rounded-lg bg-slate-900/40 border border-slate-700/40 px-3 py-2">
           <div className="min-w-0">
-            <div className="text-sm text-slate-200">Pulse USB relay on fire</div>
+            <div className="text-sm text-slate-200">Vest cells on fire</div>
+            <div className="text-xs text-slate-500">
+              Upper-chest buzz on gun / bow. Hits and death still use the vest either way.
+            </div>
+          </div>
+          <input
+            type="checkbox"
+            checked={vestGunFire}
+            onChange={(e) => void setVestGunFire(e.target.checked)}
+            className="h-4 w-4"
+          />
+        </label>
+        <label className="flex items-center justify-between gap-3 rounded-lg bg-slate-900/40 border border-slate-700/40 px-3 py-2">
+          <div className="min-w-0">
+            <div className="text-sm text-slate-200">Pulse USB / Recoil Link on fire</div>
             <div className="text-xs text-slate-500">Requires a device connected on the Recoil page</div>
           </div>
           <input
@@ -215,8 +231,8 @@ export function Coj2IntegrationPage() {
             className="h-4 w-4"
           />
         </label>
-        <label className="mt-2 block space-y-1.5 max-w-xs">
-          <span className="text-xs text-slate-400">Base pulse (ms)</span>
+        <label className="block space-y-1.5 max-w-xs">
+          <span className="text-xs text-slate-400">Solenoid base pulse (ms)</span>
           <input
             type="number"
             min={25}
@@ -230,7 +246,7 @@ export function Coj2IntegrationPage() {
             className="w-full rounded-lg bg-slate-900 border border-slate-600 px-3 py-2 text-sm text-white"
           />
         </label>
-        <p className="text-xs text-amber-300/80 mt-2">
+        <p className="text-xs text-amber-300/80">
           Stop and Start the integration after changing these settings.
         </p>
       </div>
@@ -276,6 +292,7 @@ export function Coj2IntegrationPage() {
       onStop={stop}
       onClearEvents={clearEvents}
       onLaunch={launchGame}
+      steamLaunchOptionsOverride="-nologos"
       modInfo={modInfo}
       setupGuide={setupGuide}
       configurationPanel={configurationPanel}

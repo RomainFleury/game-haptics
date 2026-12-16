@@ -5,7 +5,7 @@
 const { ipcMain, dialog, shell } = require("electron");
 const path = require("path");
 const fs = require("fs");
-const { spawnSync } = require("child_process");
+const { spawn, spawnSync } = require("child_process");
 const { getDaemonBridge } = require("../daemonBridge.cjs");
 const coj2Storage = require("../coj2Storage.cjs");
 
@@ -15,6 +15,14 @@ const ENGINE_DLL = "CoJ2_x86.dll";
 const LOG_NAME = "tsc_coj2_hooks.log";
 const STEAM_APP_ID = "21980";
 const GAME_FOLDER_NAME = "Call of Juarez - Bound in Blood";
+/** Always passed on UI launch — skip startup logos/intros. */
+const LAUNCH_ARGS = ["-nologos"];
+const GAME_EXE_CANDIDATES = [
+  "CoJBiBGame_x86.exe",
+  "CoJBiB.exe",
+  "CoJBiBGame.exe",
+  "Call of Juarez Bound in Blood.exe",
+];
 
 function repoRoot() {
   return path.resolve(__dirname, "..", "..", "..");
@@ -242,8 +250,7 @@ function inspectGameDir(gameDir) {
   const enginePath = path.join(gameDir, ENGINE_DLL);
   const destPath = path.join(gameDir, MOD_DLL);
   const logPath = path.join(gameDir, LOG_NAME);
-  const exeCandidates = ["CoJBiB.exe", "CoJBiBGame.exe", "Call of Juarez Bound in Blood.exe"];
-  const exeFound = exeCandidates.some((name) => fs.existsSync(path.join(gameDir, name)));
+  const exeFound = GAME_EXE_CANDIDATES.some((name) => fs.existsSync(path.join(gameDir, name)));
   const engineDll = fs.existsSync(enginePath);
   const gameFound = engineDll || exeFound;
   const dllInstalled = fs.existsSync(destPath);
@@ -270,10 +277,13 @@ function registerCoj2Handlers(getMainWindow) {
   ipcMain.handle("coj2:start", async () => {
     const daemon = getDaemonBridge();
     const solenoid = coj2Storage.getCoj2SolenoidRecoil();
-    return await daemon.coj2Start({
-      enabled: solenoid.enabled,
-      duration_ms: solenoid.durationMs,
-    });
+    return await daemon.coj2Start(
+      {
+        enabled: solenoid.enabled,
+        duration_ms: solenoid.durationMs,
+      },
+      coj2Storage.getCoj2EnabledEvents()
+    );
   });
 
   ipcMain.handle("coj2:stop", async () => {
@@ -293,6 +303,7 @@ function registerCoj2Handlers(getMainWindow) {
         success: true,
         gameDir,
         solenoidRecoil: coj2Storage.getCoj2SolenoidRecoil(),
+        vestGunFire: coj2Storage.getCoj2VestGunFire(),
       };
     } catch (error) {
       console.error("Error in coj2:getSettings:", error);
@@ -306,6 +317,16 @@ function registerCoj2Handlers(getMainWindow) {
       return { success: true, solenoidRecoil: saved };
     } catch (error) {
       console.error("Error in coj2:setSolenoidRecoil:", error);
+      return { success: false, error: error.message };
+    }
+  });
+
+  ipcMain.handle("coj2:setVestGunFire", async (_, enabled) => {
+    try {
+      const vestGunFire = coj2Storage.setCoj2VestGunFire(Boolean(enabled));
+      return { success: true, vestGunFire };
+    } catch (error) {
+      console.error("Error in coj2:setVestGunFire:", error);
       return { success: false, error: error.message };
     }
   });
@@ -432,13 +453,101 @@ function registerCoj2Handlers(getMainWindow) {
 
   ipcMain.handle("coj2:launchGame", async () => {
     try {
-      const url = `steam://rungameid/${STEAM_APP_ID}`;
-      await shell.openExternal(url);
-      return { success: true, method: "steam-protocol" };
+      return launchCoj2Game();
     } catch (error) {
       return { success: false, error: error.message };
     }
   });
+}
+
+/**
+ * Resolve Steam.exe on Windows (registry + common install paths).
+ * @returns {string|null}
+ */
+function findSteamExe() {
+  if (process.platform !== "win32") return null;
+
+  try {
+    const { execSync } = require("child_process");
+    const out = execSync('reg query "HKCU\\Software\\Valve\\Steam" /v SteamPath', {
+      encoding: "utf8",
+      windowsHide: true,
+    });
+    const match = out.match(/SteamPath\s+REG_SZ\s+(.+)/i);
+    if (match?.[1]) {
+      const candidate = path.join(match[1].trim(), "steam.exe");
+      if (fs.existsSync(candidate)) return candidate;
+    }
+  } catch {
+    // registry missing
+  }
+
+  const candidates = [
+    path.join(process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)", "Steam", "steam.exe"),
+    path.join(process.env.ProgramFiles || "C:\\Program Files", "Steam", "steam.exe"),
+    "C:\\Program Files (x86)\\Steam\\steam.exe",
+    "C:\\Program Files\\Steam\\steam.exe",
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
+/**
+ * Launch Bound in Blood always with -nologos.
+ * Prefer steam.exe -applaunch (steam:// URLs often drop args).
+ */
+function launchCoj2Game() {
+  const gameDir = coj2Storage.getCoj2GameDir() || ensureGameDir();
+  const steamExe = findSteamExe();
+  const launchArgs = [...LAUNCH_ARGS];
+
+  if (steamExe) {
+    const args = ["-applaunch", String(STEAM_APP_ID), ...launchArgs];
+    spawn(steamExe, args, {
+      detached: true,
+      stdio: "ignore",
+      windowsHide: true,
+    }).unref();
+    console.log(`[coj2] Launch via Steam: ${steamExe} ${args.join(" ")}`);
+    return {
+      success: true,
+      method: "steam-applaunch",
+      args: launchArgs,
+    };
+  }
+
+  if (gameDir) {
+    const exeName = GAME_EXE_CANDIDATES.find((name) =>
+      fs.existsSync(path.join(gameDir, name))
+    );
+    if (exeName) {
+      const exe = path.join(gameDir, exeName);
+      spawn(exe, launchArgs, {
+        cwd: gameDir,
+        detached: true,
+        stdio: "ignore",
+        windowsHide: true,
+      }).unref();
+      console.log(`[coj2] Launch via exe: ${exe} ${launchArgs.join(" ")}`);
+      return {
+        success: true,
+        method: "direct-exe",
+        args: launchArgs,
+      };
+    }
+  }
+
+  const url = `steam://rungameid/${STEAM_APP_ID}`;
+  shell.openExternal(url);
+  return {
+    success: true,
+    method: "steam-protocol",
+    warning:
+      "Steam.exe not found and no game exe found — opened Steam without -nologos. " +
+      "Set the game folder (or install Steam) so launch args apply.",
+  };
 }
 
 module.exports = { registerCoj2Handlers };
