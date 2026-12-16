@@ -4,6 +4,8 @@ import { getIntegratedGamesSorted, filterIntegratedGames } from "../data/integra
 import type { IntegratedGameConfig } from "../types/integratedGames";
 import { GameCover } from "../components/GameCover";
 
+const chipBase = "shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium";
+
 function GameRow({ game }: { game: IntegratedGameConfig }) {
   return (
     <Link
@@ -13,19 +15,20 @@ function GameRow({ game }: { game: IntegratedGameConfig }) {
       <GameCover game={game} size="sm" />
 
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="truncate text-sm font-medium text-slate-100 group-hover:text-white">
             {game.name}
           </span>
+          {game.vest && (
+            <span className={`${chipBase} bg-emerald-500/10 text-emerald-300/90`}>Vest</span>
+          )}
+          {game.recoil && (
+            <span className={`${chipBase} bg-sky-500/10 text-sky-300/90`}>Recoil</span>
+          )}
           {game.requiresMod && (
-            <span className="shrink-0 rounded bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-medium text-amber-300/90">
-              Mod
-            </span>
+            <span className={`${chipBase} bg-amber-500/10 text-amber-300/90`}>Mod</span>
           )}
         </div>
-        <p className="truncate text-xs text-slate-400 mt-0.5">
-          {game.description}
-        </p>
       </div>
 
       <svg

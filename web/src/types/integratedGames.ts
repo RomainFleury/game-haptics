@@ -8,8 +8,14 @@ export interface IntegratedGameConfig {
   id: string;
   /** Display name */
   name: string;
-  /** Short description */
+  /**
+   * Longer blurb for the game detail page only (not shown in the Games list).
+   */
   description: string;
+  /** Games list: drives vest haptics */
+  vest?: boolean;
+  /** Games list: drives solenoid / Recoil Link */
+  recoil?: boolean;
   /**
    * Optional local cover image (bundled asset URL). Preferred over Steam art /
    * initials when set — used for non-Steam tools like Screen Health.
