@@ -14,6 +14,7 @@ const { registerL4D2Handlers } = require("./l4d2Handlers.cjs");
 const { registerMafia3Handlers } = require("./mafia3Handlers.cjs");
 const { registerPistolWhipHandlers } = require("./pistolwhipHandlers.cjs");
 const { registerCoj2Handlers } = require("./coj2Handlers.cjs");
+const { registerUt2004Handlers } = require("./ut2004Handlers.cjs");
 const { registerBattleSisterHandlers } = require("./battlesisterHandlers.cjs");
 const { registerGunmanContractsHandlers } = require("./gunmancontractsHandlers.cjs");
 const { registerCyberpunkHandlers } = require("./cyberpunkHandlers.cjs");
@@ -57,6 +58,9 @@ function registerAllHandlers(getDaemonBridge, getMainWindow, reconnectToDaemon) 
 
   // Call of Juarez: Bound in Blood integration handlers
   registerCoj2Handlers(getMainWindow);
+
+  // Unreal Tournament 2004 integration handlers
+  registerUt2004Handlers(getMainWindow);
 
   // Battle Sister integration handlers
   registerBattleSisterHandlers(getMainWindow);

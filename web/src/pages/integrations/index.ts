@@ -4,6 +4,7 @@ export { L4D2IntegrationPage } from "./L4D2IntegrationPage";
 export { Mafia3IntegrationPage } from "./Mafia3IntegrationPage";
 export { PistolWhipIntegrationPage } from "./PistolWhipIntegrationPage";
 export { Coj2IntegrationPage } from "./Coj2IntegrationPage";
+export { Ut2004IntegrationPage } from "./Ut2004IntegrationPage";
 export { BattleSisterIntegrationPage } from "./BattleSisterIntegrationPage";
 export { GunmanContractsIntegrationPage } from "./GunmanContractsIntegrationPage";
 export { CyberpunkIntegrationPage } from "./CyberpunkIntegrationPage";

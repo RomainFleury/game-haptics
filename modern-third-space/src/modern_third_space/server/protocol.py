@@ -94,6 +94,11 @@ class CommandType(Enum):
     CYBERPUNK_STOP = "cyberpunk_stop"
     CYBERPUNK_STATUS = "cyberpunk_status"
     CYBERPUNK_EVENT = "cyberpunk_event"
+    # Unreal Tournament 2004 (client-only UnrealScript TCP client)
+    UT2004_START = "ut2004_start"
+    UT2004_STOP = "ut2004_stop"
+    UT2004_STATUS = "ut2004_status"
+    UT2004_EVENT = "ut2004_event"
     # Titanfall 2 VR (Northstar TCP client)
     TITANFALL2_START = "titanfall2_start"
     TITANFALL2_STOP = "titanfall2_stop"
@@ -202,6 +207,10 @@ class EventType(Enum):
     CYBERPUNK_STARTED = "cyberpunk_started"
     CYBERPUNK_STOPPED = "cyberpunk_stopped"
     CYBERPUNK_GAME_EVENT = "cyberpunk_game_event"
+    # Unreal Tournament 2004
+    UT2004_STARTED = "ut2004_started"
+    UT2004_STOPPED = "ut2004_stopped"
+    UT2004_GAME_EVENT = "ut2004_game_event"
     # Titanfall 2 VR
     TITANFALL2_STARTED = "titanfall2_started"
     TITANFALL2_STOPPED = "titanfall2_stopped"
@@ -1450,6 +1459,77 @@ def response_cyberpunk_event(
 ) -> Response:
     return Response(
         response="cyberpunk_event",
+        req_id=req_id,
+        success=success,
+        message=error,
+    )
+
+
+def event_ut2004_started() -> Event:
+    return Event(event=EventType.UT2004_STARTED.value)
+
+
+def event_ut2004_stopped() -> Event:
+    return Event(event=EventType.UT2004_STOPPED.value)
+
+
+def event_ut2004_game_event(
+    event_type: str,
+    params: Optional[Dict[str, Any]] = None,
+) -> Event:
+    return Event(
+        event=EventType.UT2004_GAME_EVENT.value,
+        event_type=event_type,
+        params=params,
+    )
+
+
+def response_ut2004_start(
+    success: bool,
+    error: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    return Response(
+        response="ut2004_start",
+        req_id=req_id,
+        success=success,
+        message=error,
+    )
+
+
+def response_ut2004_stop(success: bool, req_id: Optional[str] = None) -> Response:
+    return Response(
+        response="ut2004_stop",
+        req_id=req_id,
+        success=success,
+    )
+
+
+def response_ut2004_status(
+    running: bool,
+    events_received: int = 0,
+    last_event_ts: Optional[float] = None,
+    last_event_type: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    return Response(
+        response="ut2004_status",
+        req_id=req_id,
+        success=True,
+        running=running,
+        events_received=events_received,
+        last_event_ts=last_event_ts,
+        last_event_type=last_event_type,
+    )
+
+
+def response_ut2004_event(
+    success: bool,
+    error: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    return Response(
+        response="ut2004_event",
         req_id=req_id,
         success=success,
         message=error,

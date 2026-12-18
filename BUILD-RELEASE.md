@@ -181,6 +181,7 @@ Game mods are bundled with the app in `resources/mods/`:
 | Pistol Whip / Battle Sister / Gunman | MelonLoader `*.dll` in `mods/<game>/` | **Install Mod** in UI (DLLs must exist under `mods/` at package time) |
 | **Titanfall 2** | `TSCHaptics_Titanfall2.dll` + Northstar mod folder | Built by `titanfall2-mod/build.ps1` during release; **Install Mod** copies into TF2VR / R2Northstar |
 | **Call of Juarez: Bound in Blood** | `mods/coj2/dinput8.dll` | Built/staged by `coj2-mod/build.ps1`; **Install probe** copies into the game root |
+| **Unreal Tournament 2004** | `mods/ut2004/` (`Classes/*.uc`, `README.md`, optional `TSCHaptics_UT2004.u`) | **Install Mod** copies source, compiles with the player's `ucc.exe` if the `.u` is missing, patches `User.ini` |
 | Cyberpunk / Star Citizen extras | under `mods/` as applicable | See each integration README |
 
 **Release requirement:** `windows/build-release.bat` and `web/scripts/build-release.mjs` run `scripts/prepare-release-mods.ps1`, which **rebuilds and verifies** every bundled mod and **fails the release** if any artifact is missing:
@@ -193,6 +194,7 @@ Game mods are bundled with the app in `resources/mods/`:
 | `mods/gunmancontracts/TSCHaptics_GunmanContracts.dll` | `gunmancontracts-mod/build.ps1` | .NET SDK + Gunman Contracts with MelonLoader net6 |
 | L4D2 `*.nut` sources | checked in-repo | present under misc-documentations path |
 | `mods/coj2/dinput8.dll` | `coj2-mod/build.ps1` (or committed under `mods/coj2/`) | MSVC x86 tools if rebuilding |
+| `mods/ut2004/README.md` + `Classes/*.uc` (+ optional `.u`) | checked in from `ut2004-mod/` | UT2004 + `ucc.exe` only if staging a prebuilt `.u` |
 | `mods/mafia3/lua/tschaptics/main.lua` | checked in-repo | — |
 
 Shipped binaries under `mods/**/*.dll` are versioned when present (`!mods/**/*.dll` in `.gitignore`). Melon/TF2 DLLs are still rebuilt at release time when the build machine has the required SDKs / game installs.

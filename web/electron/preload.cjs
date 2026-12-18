@@ -122,6 +122,24 @@ contextBridge.exposeInMainWorld("vestBridge", {
   coj2OpenLog: () => ipcRenderer.invoke("coj2:openLog"),
   coj2LaunchGame: () => ipcRenderer.invoke("coj2:launchGame"),
 
+  // Unreal Tournament 2004 Integration API
+  ut2004Start: () => ipcRenderer.invoke("ut2004:start"),
+  ut2004Stop: () => ipcRenderer.invoke("ut2004:stop"),
+  ut2004Status: () => ipcRenderer.invoke("ut2004:status"),
+  ut2004GetSettings: () => ipcRenderer.invoke("ut2004:getSettings"),
+  ut2004SetSolenoidRecoil: (solenoidRecoil) =>
+    ipcRenderer.invoke("ut2004:setSolenoidRecoil", solenoidRecoil),
+  ut2004SetEnabledEvents: (enabledEvents) =>
+    ipcRenderer.invoke("ut2004:setEnabledEvents", enabledEvents),
+  ut2004BrowseGameDir: () => ipcRenderer.invoke("ut2004:browseGameDir"),
+  ut2004GetGameDir: () => ipcRenderer.invoke("ut2004:getGameDir"),
+  ut2004SetGameDir: (gameDir) => ipcRenderer.invoke("ut2004:setGameDir", gameDir),
+  ut2004CheckModInstalled: () => ipcRenderer.invoke("ut2004:checkModInstalled"),
+  ut2004InstallMod: (options) => ipcRenderer.invoke("ut2004:installMod", options),
+  ut2004DetectGameDir: () => ipcRenderer.invoke("ut2004:detectGameDir"),
+  ut2004OpenGameDir: () => ipcRenderer.invoke("ut2004:openGameDir"),
+  ut2004LaunchGame: () => ipcRenderer.invoke("ut2004:launchGame"),
+
   battlesisterStart: () => ipcRenderer.invoke("battlesister:start"),
   battlesisterStop: () => ipcRenderer.invoke("battlesister:stop"),
   battlesisterStatus: () => ipcRenderer.invoke("battlesister:status"),

@@ -258,6 +258,24 @@ register_integration(GameIntegrationSpec(
     mod_url="https://github.com/floh-bhaptics/GunmanContracts_bhaptics",
 ))
 
+# Unreal Tournament 2004 (client-only UnrealScript TCP client)
+register_integration(GameIntegrationSpec(
+    game_id="ut2004",
+    game_name="Unreal Tournament 2004",
+    integration_type=IntegrationType.TCP_CLIENT,
+    status=IntegrationStatus.BETA,
+    manager_module="ut2004_manager",
+    manager_class="UT2004Manager",
+    daemon_commands=["ut2004_start", "ut2004_stop", "ut2004_status", "ut2004_event"],
+    event_types=[
+        "gun_fire", "player_hit", "death",
+    ],
+    has_directional_damage=True,
+    docs_file="docs-external-integrations-ideas/UT2004_INTEGRATION.md",
+    requires_external_mod=True,
+    mod_url="https://github.com/RomainFleury/game-haptics/tree/master/ut2004-mod",
+))
+
 # Cyberpunk 2077 (RED4ext + redscript TCP client)
 register_integration(GameIntegrationSpec(
     game_id="cyberpunk",

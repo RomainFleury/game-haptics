@@ -121,5 +121,18 @@ if (-not (Test-Path $coj2Dll)) {
 Require-File "mods\coj2\dinput8.dll"
 
 Write-Host ""
+Write-Host ">>> Unreal Tournament 2004 client package" -ForegroundColor Yellow
+Require-File "mods\ut2004\README.md"
+Require-File "mods\ut2004\Classes\TSCHPlayerInput.uc"
+Require-File "mods\ut2004\Classes\TSCHInteraction.uc"
+Require-File "mods\ut2004\Classes\TSCHTcpLink.uc"
+$ut2004u = Join-Path $RepoRoot "mods\ut2004\TSCHaptics_UT2004.u"
+if (Test-Path $ut2004u) {
+    Require-File "mods\ut2004\TSCHaptics_UT2004.u"
+} else {
+    Write-Host "  NOTE TSCHaptics_UT2004.u not staged; Install Mod compiles with the player's ucc.exe" -ForegroundColor DarkYellow
+}
+
+Write-Host ""
 Write-Host "All required release mods are built and present." -ForegroundColor Green
 exit 0
