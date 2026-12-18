@@ -91,6 +91,7 @@ export function Ut2004IntegrationPage() {
   }));
 
   const folderValid = Boolean(modStatus.gameFolderValid);
+  const packageInstalled = Boolean(modStatus.packageInstalled);
   const missingDeps =
     Boolean(gameDir) &&
     (!folderValid || Boolean(modStatus.uccMissing) || (modStatus.compileRequired && !modStatus.uccPresent));
@@ -100,7 +101,7 @@ export function Ut2004IntegrationPage() {
     githubUrl: SOURCE_URL,
     installInstructions: [
       "Browse or Auto-detect the UT2004 folder (steamapps/common/UT2004).",
-      "Click Install Mod. The app copies TSCHaptics_UT2004 source, compiles with System/ucc.exe if TSCHaptics_UT2004.u is missing, backs up User.ini to User.ini.tschaptics.bak, and patches InputClass.",
+      "Click Install Mod. This needs UT2004 mod compilation: the app copies TSCHaptics_UT2004 source, compiles System/TSCHaptics_UT2004.u with System/ucc.exe if the .u is missing, backs up User.ini to User.ini.tschaptics.bak, and patches InputClass.",
       "Click Start on this page, then Launch via Steam.",
       "LAN / Instant Action / listen server: the server stays stock. Each haptic PC installs locally.",
     ],
@@ -108,6 +109,18 @@ export function Ut2004IntegrationPage() {
 
   const configurationPanel = (
     <div className="space-y-4">
+      {!packageInstalled && (
+        <div className="rounded-lg bg-amber-900/30 border border-amber-600/40 px-3 py-2 text-sm text-amber-100 space-y-1">
+          <p className="font-medium">Mod compilation required</p>
+          <p>
+            This build ships UnrealScript source only, not a prebuilt{" "}
+            <code className="bg-amber-950/60 px-1 rounded">TSCHaptics_UT2004.u</code>. Install Mod
+            must compile the package with the game&apos;s{" "}
+            <code className="bg-amber-950/60 px-1 rounded">System/ucc.exe</code>. Use a full UT2004
+            install on the PC that will run the game.
+          </p>
+        </div>
+      )}
       <div className="rounded-lg bg-slate-800/60 p-4 ring-1 ring-white/10 space-y-3">
         <h4 className="text-sm font-medium text-slate-200">Client package install</h4>
         <p className="text-sm text-slate-400">
@@ -321,9 +334,11 @@ export function Ut2004IntegrationPage() {
           to the UT2004 folder.
         </li>
         <li>
-          Click <strong className="text-slate-300">Install Mod</strong>. Confirm the lights for{" "}
-          <code className="bg-slate-800 px-1 rounded">System/TSCHaptics_UT2004.u</code> and{" "}
-          <code className="bg-slate-800 px-1 rounded">User.ini</code> InputClass.
+          Click <strong className="text-slate-300">Install Mod</strong>. Compilation is required:
+          the game&apos;s <code className="bg-slate-800 px-1 rounded">System/ucc.exe</code> builds{" "}
+          <code className="bg-slate-800 px-1 rounded">System/TSCHaptics_UT2004.u</code>. Confirm
+          that light and the <code className="bg-slate-800 px-1 rounded">User.ini</code> InputClass
+          light.
         </li>
         <li>
           Click <strong className="text-slate-300">Start</strong>, then launch via Steam. Instant

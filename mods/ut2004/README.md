@@ -15,8 +15,8 @@ haptic PC. The LAN / listen / dedicated server stays stock.
 
 This folder ships UnrealScript source under `Classes/` plus this README. A
 prebuilt `TSCHaptics_UT2004.u` is included when a release build could compile
-it. If the `.u` is missing, **Install Mod** compiles with the selected game's
-`System/ucc.exe`.
+it. **Mod compilation is required** until that `.u` is staged: **Install Mod**
+compiles with the selected game's `System/ucc.exe`.
 
 ## Setup (UI)
 

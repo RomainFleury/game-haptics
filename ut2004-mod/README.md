@@ -18,10 +18,11 @@ server stay stock: no mutator and no server files.
 
 ## Compile (`ucc make`)
 
-This package needs a real UT2004 install with `System/ucc.exe` (Windows) or
-`System/ucc-bin` (Linux). The cloud build environment does not include UT2004,
-so releases ship source and compile on the player's machine when a prebuilt
-`TSCHaptics_UT2004.u` is missing.
+**Mod compilation is required** until a prebuilt `TSCHaptics_UT2004.u` is
+staged. This package needs a real UT2004 install with `System/ucc.exe`
+(Windows) or `System/ucc-bin` (Linux). The cloud build environment does not
+include UT2004, so releases ship source and compile on the player's machine
+when the `.u` is missing.
 
 1. Copy `TSCHaptics_UT2004/` into the UT2004 install root (next to `System/`).
 2. In `System/UT2004.ini` (or `ut2004.ini`), under `[Editor.EditorEngine]`, add:
