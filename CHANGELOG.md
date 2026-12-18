@@ -6,6 +6,17 @@ This file helps AI assistants quickly understand recent project evolution.
 
 ---
 
+## Unreleased
+
+### Changed
+
+- **Star Citizen** setup now follows the 5.0 in-game flow: turn on Game Telemetry
+  in Options (Comms, FOIP, VR & Head Tracking) and paste Game Telemetry
+  Passphrase. The daemon sends `authorization: Bearer <passphrase>` on
+  `TelemetryStream` and still only reads the stream.
+
+---
+
 ## 0.2.4 (2026-12-16)
 
 Stable Windows cut (installer + portable). Not an alpha/beta prerelease.

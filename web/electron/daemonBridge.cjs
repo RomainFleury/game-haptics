@@ -1390,6 +1390,9 @@ class DaemonBridge extends EventEmitter {
       const params = {};
       if (options.telemetry_host) params.telemetry_host = options.telemetry_host;
       if (options.telemetry_port) params.telemetry_port = options.telemetry_port;
+      if (typeof options.telemetry_passphrase === "string" && options.telemetry_passphrase) {
+        params.telemetry_passphrase = options.telemetry_passphrase;
+      }
       if (options.enabled_events && typeof options.enabled_events === "object") {
         params.enabled_events = options.enabled_events;
       }

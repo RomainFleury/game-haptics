@@ -8,8 +8,8 @@ const path = require("path");
 const { getDaemonBridge } = require("../daemonBridge.cjs");
 const starcitizenStorage = require("../starcitizenStorage.cjs");
 
-const TELEMETRY_KEY = "grpc.client.server.enabled";
-const TELEMETRY_LINE = "grpc.client.server.enabled = 1";
+const TELEMETRY_KEY = "server.game.telemetry.enabled";
+const TELEMETRY_LINE = "server.game.telemetry.enabled = 1";
 
 /**
  * Resolve a user-selected Star Citizen folder (LIVE/PTU/StarCitizen) or user.cfg
@@ -87,7 +87,7 @@ function inspectUserCfg(targetPath) {
   for (const rawLine of lines) {
     const clean = stripInlineComment(rawLine);
     if (!clean) continue;
-    const match = clean.match(/^grpc\.client\.server\.enabled\s*=\s*(.+)$/i);
+    const match = clean.match(/^server\.game\.telemetry\.enabled\s*=\s*(.+)$/i);
     if (match) {
       hasKey = true;
       currentValue = match[1].trim();
@@ -143,7 +143,7 @@ function patchUserCfgFile(targetPath) {
   const updatedLines = lines.map((rawLine) => {
     const clean = stripInlineComment(rawLine);
     if (!clean) return rawLine;
-    if (/^grpc\.client\.server\.enabled\s*=/i.test(clean)) {
+    if (/^server\.game\.telemetry\.enabled\s*=/i.test(clean)) {
       replaced = true;
       return TELEMETRY_LINE;
     }
@@ -180,6 +180,7 @@ function registerStarCitizenHandlers(getMainWindow) {
     return await daemon.starcitizenStart({
       telemetry_host: starcitizenStorage.getStarCitizenTelemetryHost(),
       telemetry_port: starcitizenStorage.getStarCitizenTelemetryPort(),
+      telemetry_passphrase: starcitizenStorage.getStarCitizenTelemetryPassphrase(),
       enabled: solenoid.enabled,
       duration_ms: solenoid.durationMs,
       enabled_events: enabledEvents,
@@ -200,6 +201,7 @@ function registerStarCitizenHandlers(getMainWindow) {
         success: true,
         telemetryHost: starcitizenStorage.getStarCitizenTelemetryHost(),
         telemetryPort: starcitizenStorage.getStarCitizenTelemetryPort(),
+        telemetryPassphrase: starcitizenStorage.getStarCitizenTelemetryPassphrase(),
         solenoidRecoil: starcitizenStorage.getStarCitizenSolenoidRecoil(),
         enabledEvents: starcitizenStorage.getStarCitizenEnabledEvents(),
       };
@@ -242,6 +244,16 @@ function registerStarCitizenHandlers(getMainWindow) {
       return { success: true, telemetryHost: host, telemetryPort: port };
     } catch (error) {
       console.error("Error in starcitizen:setTelemetryEndpoint:", error);
+      return { success: false, error: error.message };
+    }
+  });
+
+  ipcMain.handle("starcitizen:setTelemetryPassphrase", async (_, passphrase) => {
+    try {
+      const saved = starcitizenStorage.setStarCitizenTelemetryPassphrase(passphrase);
+      return { success: true, telemetryPassphrase: saved, hasPassphrase: Boolean(saved) };
+    } catch (error) {
+      console.error("Error in starcitizen:setTelemetryPassphrase:", error);
       return { success: false, error: error.message };
     }
   });

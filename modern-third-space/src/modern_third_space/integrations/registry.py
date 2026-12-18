@@ -405,7 +405,7 @@ register_integration(GameIntegrationSpec(
     ],
     has_directional_damage=True,
     docs_file="docs-external-integrations-ideas/STAR_CITIZEN_INTEGRATION.md",
-    launch_options="user.cfg: server.game.telemetry.enabled = 1",
+    launch_options="Star Citizen 5.0 Options: Game Telemetry on + Game Telemetry Passphrase",
     requires_external_mod=False,
 ))
 

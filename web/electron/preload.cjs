@@ -204,6 +204,8 @@ contextBridge.exposeInMainWorld("vestBridge", {
     ipcRenderer.invoke("starcitizen:setEnabledEvents", enabledEvents),
   starcitizenSetTelemetryEndpoint: (payload) =>
     ipcRenderer.invoke("starcitizen:setTelemetryEndpoint", payload),
+  starcitizenSetTelemetryPassphrase: (passphrase) =>
+    ipcRenderer.invoke("starcitizen:setTelemetryPassphrase", passphrase),
   starcitizenBrowseGameFolder: () => ipcRenderer.invoke("starcitizen:browseGameFolder"),
   starcitizenBrowseUserCfg: () => ipcRenderer.invoke("starcitizen:browseUserCfg"),
   starcitizenCheckUserCfg: (targetPath) =>

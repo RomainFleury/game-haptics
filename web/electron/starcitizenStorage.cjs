@@ -147,6 +147,26 @@ function setStarCitizenTelemetryPort(port) {
   return next;
 }
 
+const PASSPHRASE_MAX_LEN = 128;
+
+function normalizeTelemetryPassphrase(value) {
+  if (typeof value !== "string") return "";
+  return value.trim().slice(0, PASSPHRASE_MAX_LEN);
+}
+
+function getStarCitizenTelemetryPassphrase() {
+  const settings = loadSettings();
+  return normalizeTelemetryPassphrase(settings.telemetryPassphrase);
+}
+
+function setStarCitizenTelemetryPassphrase(passphrase) {
+  const settings = loadSettings();
+  const next = normalizeTelemetryPassphrase(passphrase);
+  settings.telemetryPassphrase = next;
+  saveSettings(settings);
+  return next;
+}
+
 function getStarCitizenUserCfgTarget() {
   const settings = loadSettings();
   const target = typeof settings.userCfgTarget === "string" ? settings.userCfgTarget.trim() : "";
@@ -171,6 +191,8 @@ module.exports = {
   setStarCitizenTelemetryHost,
   getStarCitizenTelemetryPort,
   setStarCitizenTelemetryPort,
+  getStarCitizenTelemetryPassphrase,
+  setStarCitizenTelemetryPassphrase,
   getStarCitizenUserCfgTarget,
   setStarCitizenUserCfgTarget,
 };

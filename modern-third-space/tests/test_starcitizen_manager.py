@@ -2,6 +2,12 @@
 
 from __future__ import annotations
 
+from modern_third_space.integrations.starcitizen.client import (
+    describe_stream_error,
+    normalize_telemetry_passphrase,
+    telemetry_call_metadata,
+)
+from modern_third_space.server.protocol import Command
 from modern_third_space.server.starcitizen_manager import (
     StarCitizenEvent,
     StarCitizenManager,
@@ -251,4 +257,44 @@ def test_manager_gunfire_pulses_recoil():
         }
     )
     assert recoils, "Ship gunfire should also pulse recoil"
+    mgr.stop()
+
+
+def test_normalize_and_metadata_passphrase():
+    assert normalize_telemetry_passphrase("  verse-pass  ") == "verse-pass"
+    assert normalize_telemetry_passphrase(None) == ""
+    assert telemetry_call_metadata("") is None
+    assert telemetry_call_metadata("verse-pass") == (
+        ("authorization", "Bearer verse-pass"),
+    )
+    long_value = "x" * 200
+    assert len(normalize_telemetry_passphrase(long_value)) == 128
+
+
+def test_describe_stream_error_hides_passphrase():
+    missing = describe_stream_error(RuntimeError("UNAUTHENTICATED"), False)
+    assert "Game Telemetry Passphrase" in missing
+    rejected = describe_stream_error(RuntimeError("invalid passphrase"), True)
+    assert "rejected" in rejected.lower()
+    assert "secret-value" not in rejected
+
+
+def test_protocol_parses_telemetry_passphrase():
+    command = Command.from_dict(
+        {
+            "cmd": "starcitizen_start",
+            "telemetry_host": "127.0.0.1",
+            "telemetry_port": 2942,
+            "telemetry_passphrase": "  abc123  ",
+        }
+    )
+    assert command.telemetry_passphrase == "  abc123  "
+
+
+def test_manager_start_keeps_passphrase_without_logging_it(caplog):
+    mgr = StarCitizenManager()
+    ok, err = mgr.start(passphrase="  secret-value  ")
+    assert ok and err is None
+    assert mgr._passphrase == "secret-value"
+    assert "secret-value" not in caplog.text
     mgr.stop()
