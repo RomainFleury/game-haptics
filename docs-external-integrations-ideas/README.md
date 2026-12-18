@@ -127,11 +127,10 @@ These documents outline approaches, patterns, and implementation strategies for 
   - Private KYBER servers and offline development only
   - 📋 **PLANNED** - Native event spike required
 
-- **`UT2004_INTEGRATION.md`** - Unreal Tournament 2004 via UnrealScript mutator + TcpLink
-  - LAN / Instant Action / listen server only (mutator required by the host)
+- **`UT2004_INTEGRATION.md`** - Unreal Tournament 2004 via client-only UnrealScript + TcpLink
+  - LAN / Instant Action / listen server only; LAN server needs no mutator
   - Screen-health vignette already exists; this covers a real game-driven mod
-  - Recommended: mutator → TCP 5050 → `ut2004_manager` → vest + Recoil Link
-  - Each haptic PC runs its own client emit path (host damage + joiner hit FX)
+  - Recommended: per-PC `InputClass` Interaction → TCP 5050 → vest + Recoil Link
   - 🔬 **RESEARCH** - spike TcpLink + fire/hit before daemon/UI
 
 ### Future Additions
