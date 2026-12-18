@@ -128,9 +128,10 @@ These documents outline approaches, patterns, and implementation strategies for 
   - 📋 **PLANNED** - Native event spike required
 
 - **`UT2004_INTEGRATION.md`** - Unreal Tournament 2004 via UnrealScript mutator + TcpLink
+  - LAN / Instant Action / listen server only (mutator required by the host)
   - Screen-health vignette already exists; this covers a real game-driven mod
   - Recommended: mutator → TCP 5050 → `ut2004_manager` → vest + Recoil Link
-  - Alternatives ranked (log-tail, client Interaction, native DLL)
+  - Each haptic PC runs its own client emit path (host damage + joiner hit FX)
   - 🔬 **RESEARCH** - spike TcpLink + fire/hit before daemon/UI
 
 ### Future Additions

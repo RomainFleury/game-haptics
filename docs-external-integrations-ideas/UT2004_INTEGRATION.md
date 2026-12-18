@@ -6,6 +6,10 @@
 > **screen-health** damage-vignette preset (`ut2004_red_vignette_v1`) and an
 > ammo-OCR fixture (`30_ut2004.png`). This document evaluates how to drive the
 > vest **and** Recoil Link / USB solenoid from the game itself via a real mod.
+>
+> **Scope: LAN / Instant Action / listen server only.** This is not for public
+> matchmaking. The LAN host can require the mutator, so client-only public-server
+> workarounds are out of scope.
 
 ## Current state in this repo
 
@@ -19,7 +23,8 @@
 
 Screen capture is a useful **fallback** (hits from vignette, recoil from ammo
 digit OCR), but it cannot match in-game timing, weapon class, or hit direction
-the way a mod can.
+the way a mod can. On LAN we can require the mutator, so screen-health stays
+optional.
 
 ## Engine reality (UT2004 / UE2)
 
@@ -86,44 +91,47 @@ Later: `reload`, shield / adrenaline, vehicle impact, flak splash, etc.
 Build a small package, e.g. `TSCHaptics_UT2004`:
 
 1. **Mutator** registers with `Level.Game.RegisterDamageMutator(Self)`.
-2. `MutatorTakeDamage` filters `Victim == local player pawn`, computes hit
-   angle from `HitLocation` vs pawn rotation, emits `player_hit` / `death`.
+2. `MutatorTakeDamage` filters the local player pawn on the authority host,
+   computes hit angle from `HitLocation` vs pawn rotation, emits `player_hit`
+   / `death` to that machine's daemon.
 3. **Fire path** (pick one during spike):
    - Client `Interaction` that watches local pawn weapon / `bFire` / ammo
      changes and emits `gun_fire` when the local player actually shoots; or
    - Mutator `CheckReplacement` / weapon subclass wrappers that call into a
      shared TCP helper from `ModeDoFire` when
      `Instigator.IsLocallyControlled()` (WeaponFire already has that branch).
-4. **`TcpLink` helper actor** opens `127.0.0.1:5050`, `SendText` newline JSON,
-   reconnects on `Closed`.
+4. **Client hit path** for LAN joiners: Interaction / `ClientPlayTakeHit` so
+   a player who is not the listen-server host still feels directional damage.
+5. **`TcpLink` helper actor** opens `127.0.0.1:5050` on the local PC,
+   `SendText` newline JSON, reconnects on `Closed`.
 
 Why this wins:
 
 - Same integration type as CoJ2 / Melon mods: `IntegrationType.TCP_CLIENT`.
 - No reverse-engineered native headers or DLL injection.
-- Works offline / listen-server / LAN when the mutator is allowed.
+- Works for Instant Action, listen server, and LAN dedicated servers when the
+  host enables the mutator.
 - Maps cleanly onto `ut2004_manager.py` + registry + UI checklist.
 
-Multiplayer caveat: stock dedicated servers must **list/allow** the mutator.
-For public servers that refuse custom mutators, use approach 1b below or keep
-screen-health as fallback.
+### LAN deployment (required mutator)
 
-### 1b. Client-side Interaction + optional log / TCP (MP-friendly spike)
+The LAN host turns the mutator on for the match (`?mutator=` or the Instant
+Action / listen-server mutator list). Every player who wants haptics installs
+the same package locally so each client can talk to **that PC's** daemon.
 
-**Complexity: medium–high** | **Fit: good for public servers**
+`MutatorTakeDamage` is server-authoritative. On a listen server the host is
+also a player, so the host can emit hits to `localhost:5050`. Other LAN
+clients (and every player on a dedicated LAN server) do **not** share that
+process, so each client still needs a local emit path:
 
-Pattern used by many UT2004 client mods:
+- **Fire / recoil:** `WeaponFire.ModeDoFire` already runs locally when
+  `Instigator.IsLocallyControlled()`. Each client emits `gun_fire` itself.
+- **Hits:** listen-server host (and Instant Action) can use
+  `MutatorTakeDamage`. Joining clients use replicated hit feedback such as
+  `ClientPlayTakeHit` / `NotifyTakeHit`, then TcpLink to their own daemon.
 
-- Mutator (or `PlayerController` Interaction registration) only on the
-  **client**, with `simulated` tick / Interaction hooks.
-- Detect local fire via locally controlled weapon FX / ammo / `ModeDoFire`
-  client branch.
-- Detect hits via controller `NotifyTakeHit` / `ClientPlayTakeHit` style
-  feedback (replicated hit FX), not authoritative `MutatorTakeDamage`.
-
-Hits may be less accurate than a server damage mutator, but fire recoil can
-still be excellent on any server. Validate this in a spike before committing
-the MP story.
+A client Interaction belongs in the spike so LAN joiners can emit local
+hit/fire events on their own PCs.
 
 ### 2. Log-tail (Alyx / L4D2 style)
 
@@ -171,7 +179,8 @@ Follow `.cursorrules` game-integration checklist and
    - Compile empty mutator with `ucc make`.
    - Prove `TcpLink` can `Open` localhost:5050 and send one JSON line the
      daemon accepts (even a raw `{"cmd":"ping"}` / test echo).
-   - Prove local `gun_fire` + `player_hit` emission in Instant Action.
+   - Prove local `gun_fire` + `player_hit` in Instant Action and on a joining
+     client of a listen server.
 
 2. **Daemon**
    - `server/ut2004_manager.py` (clone CoJ2 shape: `enable` / `process_event` /
@@ -184,7 +193,8 @@ Follow `.cursorrules` game-integration checklist and
 3. **Mod package**
    - Source: `ut2004-mod/` (UnrealScript + build notes).
    - Packaged artifact: `mods/ut2004/` (compiled `.u` + README).
-   - Install: copy `.u` / ini edits into game `System/`; document mutator name.
+   - Install: copy `.u` / ini edits into each player's game `System/`;
+     document the mutator name. LAN host enables that mutator for the match.
 
 4. **Electron**
    - Games → Unreal Tournament 2004 page: path picker, Install Mod, Start,
@@ -193,8 +203,9 @@ Follow `.cursorrules` game-integration checklist and
 
 5. **Docs**
    - Promote this file from RESEARCH → BETA when the spike lands.
-   - Keep screen-health preset as documented fallback when mutator is
-     unavailable.
+   - Document LAN host setup: install on every haptic PC, enable the mutator
+     on the listen / dedicated LAN server.
+   - Keep the screen-health preset as an optional extra.
 
 ## Suggested haptic mapping (first pass)
 
@@ -218,18 +229,20 @@ mechanical Recoil Link is not pulsed every pellet tick.
   new package, then `ucc make`.
 - Ship the compiled `.u` in releases; end users should not need the full UScript
   toolchain (same idea as shipping Melon DLLs).
-- Test matrix: Instant Action DM, listen server with mutator, one public-server
-  attempt without mutator (client Interaction / screen-health fallback).
+- Test matrix: Instant Action DM, listen-server LAN (host + one joiner), and a
+  dedicated LAN server if available. Public servers are out of scope.
 
 ## Recommendation
 
 **Build an UnrealScript mutator that speaks TCP 5050**, same shape as CoJ2 /
-Cyberpunk managers. Spike TcpLink + local fire/hit first; only then wire
-manager, registry, UI, and packaging. Keep the existing screen-health preset as
-fallback for servers that block mutators.
+Cyberpunk managers. This is a LAN-only integration: the host requires the
+mutator, every haptic player installs the package, and each client talks to
+its own daemon. Spike TcpLink + local fire/hit (including a joining client on
+a listen server) first; only then wire manager, registry, UI, and packaging.
 
-Do **not** start with native DLL injection or the reverse-engineered Native SDK
-unless the UnrealScript spike fails on fire or hit detection.
+Prefer the UnrealScript spike for LAN Instant Action and listen-server play.
+Use native DLL injection or the reverse-engineered Native SDK only if that
+spike fails on fire or hit detection.
 
 ## References
 
