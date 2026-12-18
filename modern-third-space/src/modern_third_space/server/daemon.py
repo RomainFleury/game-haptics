@@ -82,6 +82,7 @@ from .coj2_manager import Coj2Manager
 from .battlesister_manager import BattleSisterManager
 from .gunmancontracts_manager import GunmanContractsManager
 from .cyberpunk_manager import CyberpunkManager
+from .ut2004_manager import UT2004Manager
 from .titanfall2_manager import Titanfall2Manager
 from .starcitizen_manager import StarCitizenManager
 from .ocr_settings import load_ocr_settings, save_ocr_settings
@@ -142,6 +143,13 @@ from .protocol import (
     response_cyberpunk_stop,
     response_cyberpunk_status,
     response_cyberpunk_event,
+    event_ut2004_started,
+    event_ut2004_stopped,
+    event_ut2004_game_event,
+    response_ut2004_start,
+    response_ut2004_stop,
+    response_ut2004_status,
+    response_ut2004_event,
     event_titanfall2_started,
     event_titanfall2_stopped,
     event_titanfall2_game_event,
@@ -297,6 +305,12 @@ class VestDaemon:
             on_recoil=self._on_solenoid_recoil,
         )
 
+        self._ut2004_manager = UT2004Manager(
+            on_game_event=self._on_ut2004_game_event,
+            on_trigger=self._on_ut2004_trigger,
+            on_recoil=self._on_solenoid_recoil,
+        )
+
         self._titanfall2_manager = Titanfall2Manager(
             on_game_event=self._on_titanfall2_game_event,
             on_trigger=self._on_titanfall2_trigger,
@@ -380,6 +394,8 @@ class VestDaemon:
             self._gunmancontracts_manager.disable()
         if self._cyberpunk_manager.enabled:
             self._cyberpunk_manager.disable()
+        if self._ut2004_manager.enabled:
+            self._ut2004_manager.disable()
         if self._titanfall2_manager.enabled:
             self._titanfall2_manager.disable()
         if self._starcitizen_manager.is_running:
@@ -683,6 +699,18 @@ class VestDaemon:
 
         if cmd_type == CommandType.CYBERPUNK_EVENT:
             return await self._cmd_cyberpunk_event(command)
+
+        if cmd_type == CommandType.UT2004_START:
+            return await self._cmd_ut2004_start(command)
+
+        if cmd_type == CommandType.UT2004_STOP:
+            return await self._cmd_ut2004_stop(command)
+
+        if cmd_type == CommandType.UT2004_STATUS:
+            return await self._cmd_ut2004_status(command)
+
+        if cmd_type == CommandType.UT2004_EVENT:
+            return await self._cmd_ut2004_event(command)
 
         if cmd_type == CommandType.TITANFALL2_START:
             return await self._cmd_titanfall2_start(command)
@@ -2138,6 +2166,67 @@ class VestDaemon:
         )
 
     def _on_cyberpunk_trigger(self, cell: int, speed: int) -> None:
+        main_device_id = self._registry.get_main_device_id()
+        if main_device_id is None:
+            return
+        controller = self._registry.get_controller(main_device_id)
+        if controller is None or not controller.status().connected:
+            return
+        controller.trigger_effect(cell, speed)
+        if self._loop is not None:
+            event = event_effect_triggered(cell, speed, device_id=main_device_id)
+            asyncio.run_coroutine_threadsafe(self._clients.broadcast(event), self._loop)
+
+    async def _cmd_ut2004_start(self, command: Command) -> Response:
+        success, error = self._ut2004_manager.start(
+            solenoid_recoil=command.solenoid_recoil,
+            enabled_events=command.enabled_events,
+        )
+        if success:
+            await self._clients.broadcast(event_ut2004_started())
+            return response_ut2004_start(success=True, req_id=command.req_id)
+        return response_ut2004_start(success=False, error=error, req_id=command.req_id)
+
+    async def _cmd_ut2004_stop(self, command: Command) -> Response:
+        success = self._ut2004_manager.stop()
+        if success:
+            await self._clients.broadcast(event_ut2004_stopped())
+        return response_ut2004_stop(success=success, req_id=command.req_id)
+
+    async def _cmd_ut2004_status(self, command: Command) -> Response:
+        return response_ut2004_status(
+            running=self._ut2004_manager.enabled,
+            events_received=self._ut2004_manager.events_received,
+            last_event_ts=self._ut2004_manager.last_event_ts,
+            last_event_type=self._ut2004_manager.last_event_type,
+            req_id=command.req_id,
+        )
+
+    async def _cmd_ut2004_event(self, command: Command) -> Response:
+        handled = self._ut2004_manager.process_event(
+            str(command.event or ""),
+            angle=command.angle,
+            weapon=command.weapon,
+            intensity=command.intensity,
+            damage=command.damage,
+        )
+        if not handled:
+            return response_ut2004_event(
+                success=False,
+                error="Unreal Tournament 2004 integration is not started",
+                req_id=command.req_id,
+            )
+        return response_ut2004_event(success=True, req_id=command.req_id)
+
+    def _on_ut2004_game_event(self, event_type: str, params: dict) -> None:
+        if self._loop is None:
+            return
+        asyncio.run_coroutine_threadsafe(
+            self._clients.broadcast(event_ut2004_game_event(event_type, params)),
+            self._loop,
+        )
+
+    def _on_ut2004_trigger(self, cell: int, speed: int) -> None:
         main_device_id = self._registry.get_main_device_id()
         if main_device_id is None:
             return

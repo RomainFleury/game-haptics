@@ -68,6 +68,12 @@ extraResources:
       - "*.dll"
       - "README.md"
 
+  # Unreal Tournament 2004 client UnrealScript package (source + optional .u + README)
+  - from: "../mods/ut2004/"
+    to: "mods/ut2004/"
+    filter:
+      - "**/*"
+
   # Battle Sister MelonLoader DLL (built TSCHaptics_BattleSister.dll, plus README)
   - from: "../mods/battlesister/"
     to: "mods/battlesister/"

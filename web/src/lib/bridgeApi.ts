@@ -695,6 +695,84 @@ declare global {
       coj2OpenGameDir: () => Promise<{ success: boolean; gameDir?: string; error?: string }>;
       coj2OpenLog: () => Promise<{ success: boolean; logPath?: string; error?: string }>;
       coj2LaunchGame: () => Promise<{ success: boolean; method?: string; error?: string }>;
+      ut2004Start: () => Promise<{ success: boolean; error?: string }>;
+      ut2004Stop: () => Promise<{ success: boolean; error?: string }>;
+      ut2004Status: () => Promise<{
+        success: boolean;
+        running: boolean;
+        events_received?: number;
+        last_event_ts?: number | null;
+        last_event_type?: string | null;
+        error?: string;
+      }>;
+      ut2004GetSettings: () => Promise<{
+        success: boolean;
+        gameDir?: string | null;
+        solenoidRecoil?: SolenoidRecoilSettings;
+        enabledEvents?: Record<string, boolean>;
+        error?: string;
+      }>;
+      ut2004SetSolenoidRecoil: (
+        solenoidRecoil: Partial<SolenoidRecoilSettings>
+      ) => Promise<{ success: boolean; solenoidRecoil?: SolenoidRecoilSettings; error?: string }>;
+      ut2004SetEnabledEvents: (
+        enabledEvents: Record<string, boolean>
+      ) => Promise<{ success: boolean; enabledEvents?: Record<string, boolean>; error?: string }>;
+      ut2004BrowseGameDir: () => Promise<{
+        success: boolean;
+        gameDir?: string;
+        canceled?: boolean;
+        error?: string;
+      }>;
+      ut2004GetGameDir: () => Promise<{
+        success: boolean;
+        gameDir?: string | null;
+        error?: string;
+      }>;
+      ut2004SetGameDir: (gameDir: string | null) => Promise<{ success: boolean; error?: string }>;
+      ut2004CheckModInstalled: () => Promise<{
+        success: boolean;
+        installed?: boolean;
+        gameFound?: boolean;
+        gameFolderValid?: boolean;
+        packageInstalled?: boolean;
+        inputClassPatched?: boolean;
+        inputClassConflict?: boolean;
+        conflictClass?: string | null;
+        uccPresent?: boolean;
+        compileRequired?: boolean;
+        uccMissing?: boolean;
+        sourceAvailable?: boolean;
+        missingFiles?: string[];
+        gameDir?: string | null;
+        error?: string;
+      }>;
+      ut2004InstallMod: (options?: { pickFolder?: boolean }) => Promise<{
+        success: boolean;
+        canceled?: boolean;
+        copiedFiles?: string[];
+        destination?: string;
+        warning?: string;
+        installed?: boolean;
+        gameFolderValid?: boolean;
+        packageInstalled?: boolean;
+        inputClassPatched?: boolean;
+        inputClassConflict?: boolean;
+        conflictClass?: string | null;
+        error?: string;
+      }>;
+      ut2004DetectGameDir: () => Promise<{
+        success: boolean;
+        gameDir?: string;
+        error?: string;
+      }>;
+      ut2004OpenGameDir: () => Promise<{ success: boolean; gameDir?: string; error?: string }>;
+      ut2004LaunchGame: () => Promise<{
+        success: boolean;
+        method?: string;
+        warning?: string;
+        error?: string;
+      }>;
       battlesisterStart: () => Promise<{ success: boolean; error?: string }>;
       battlesisterStop: () => Promise<{ success: boolean; error?: string }>;
       battlesisterStatus: () => Promise<{
@@ -1638,6 +1716,119 @@ export async function coj2LaunchGame(): Promise<{
   error?: string;
 }> {
   return await ensureBridge().coj2LaunchGame();
+}
+
+export type Ut2004Status = {
+  running: boolean;
+  events_received?: number;
+  last_event_ts?: number | null;
+  last_event_type?: string | null;
+  error?: string;
+};
+
+export async function ut2004Start(): Promise<{ success: boolean; error?: string }> {
+  return await ensureBridge().ut2004Start();
+}
+
+export async function ut2004Stop(): Promise<{ success: boolean; error?: string }> {
+  return await ensureBridge().ut2004Stop();
+}
+
+export async function ut2004Status(): Promise<Ut2004Status> {
+  return await ensureBridge().ut2004Status();
+}
+
+export async function ut2004GetSettings(): Promise<{
+  success: boolean;
+  gameDir?: string | null;
+  solenoidRecoil?: SolenoidRecoilSettings;
+  enabledEvents?: Record<string, boolean>;
+  error?: string;
+}> {
+  return await ensureBridge().ut2004GetSettings();
+}
+
+export async function ut2004SetSolenoidRecoil(
+  solenoidRecoil: Partial<SolenoidRecoilSettings>
+): Promise<{ success: boolean; solenoidRecoil?: SolenoidRecoilSettings; error?: string }> {
+  return await ensureBridge().ut2004SetSolenoidRecoil(solenoidRecoil);
+}
+
+export async function ut2004SetEnabledEvents(
+  enabledEvents: Record<string, boolean>
+): Promise<{ success: boolean; enabledEvents?: Record<string, boolean>; error?: string }> {
+  return await ensureBridge().ut2004SetEnabledEvents(enabledEvents);
+}
+
+export async function ut2004BrowseGameDir(): Promise<{
+  success: boolean;
+  gameDir?: string;
+  canceled?: boolean;
+  error?: string;
+}> {
+  return await ensureBridge().ut2004BrowseGameDir();
+}
+
+export async function ut2004CheckModInstalled(): Promise<{
+  success: boolean;
+  installed?: boolean;
+  gameFound?: boolean;
+  gameFolderValid?: boolean;
+  packageInstalled?: boolean;
+  inputClassPatched?: boolean;
+  inputClassConflict?: boolean;
+  conflictClass?: string | null;
+  uccPresent?: boolean;
+  compileRequired?: boolean;
+  uccMissing?: boolean;
+  sourceAvailable?: boolean;
+  missingFiles?: string[];
+  gameDir?: string | null;
+  error?: string;
+}> {
+  return await ensureBridge().ut2004CheckModInstalled();
+}
+
+export async function ut2004InstallMod(options?: { pickFolder?: boolean }): Promise<{
+  success: boolean;
+  canceled?: boolean;
+  copiedFiles?: string[];
+  destination?: string;
+  warning?: string;
+  installed?: boolean;
+  gameFolderValid?: boolean;
+  packageInstalled?: boolean;
+  inputClassPatched?: boolean;
+  inputClassConflict?: boolean;
+  conflictClass?: string | null;
+  error?: string;
+}> {
+  return await ensureBridge().ut2004InstallMod(options);
+}
+
+export async function ut2004DetectGameDir(): Promise<{
+  success: boolean;
+  gameDir?: string;
+  error?: string;
+}> {
+  return await ensureBridge().ut2004DetectGameDir();
+}
+
+export async function ut2004OpenGameDir(): Promise<{
+  success: boolean;
+  gameDir?: string;
+  error?: string;
+}> {
+  return await ensureBridge().ut2004OpenGameDir();
+}
+
+export async function ut2004LaunchGame(): Promise<{
+  success: boolean;
+  method?: string;
+  warning?: string;
+  error?: string;
+}> {
+  return await ensureBridge().ut2004LaunchGame();
 }
 
 export type BattleSisterStatus = {

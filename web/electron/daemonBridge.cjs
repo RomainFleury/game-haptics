@@ -1222,6 +1222,53 @@ class DaemonBridge extends EventEmitter {
     }
   }
 
+  async ut2004Start(solenoidRecoil, enabledEvents) {
+    try {
+      const params = {};
+      if (solenoidRecoil && typeof solenoidRecoil === "object") {
+        params.solenoid_recoil = solenoidRecoil;
+      }
+      if (enabledEvents && typeof enabledEvents === "object") {
+        params.enabled_events = enabledEvents;
+      }
+      const response = await this.sendCommand("ut2004_start", params);
+      return {
+        success: response.success ?? true,
+        error: response.message,
+      };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async ut2004Stop() {
+    try {
+      await this.sendCommand("ut2004_stop");
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async ut2004Status() {
+    try {
+      const response = await this.sendCommand("ut2004_status");
+      return {
+        success: true,
+        running: response.running ?? false,
+        events_received: response.events_received ?? 0,
+        last_event_ts: response.last_event_ts ?? null,
+        last_event_type: response.last_event_type ?? null,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        running: false,
+        error: error.message,
+      };
+    }
+  }
+
   async battlesisterStart(solenoidRecoil) {
     try {
       const params = {};

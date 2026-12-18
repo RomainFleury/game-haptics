@@ -129,9 +129,9 @@ These documents outline approaches, patterns, and implementation strategies for 
 
 - **`UT2004_INTEGRATION.md`** - Unreal Tournament 2004 via client-only UnrealScript + TcpLink
   - LAN / Instant Action / listen server only; LAN server needs no mutator
-  - Screen-health vignette already exists; this covers a real game-driven mod
-  - Recommended: per-PC `InputClass` Interaction → TCP 5050 → vest + Recoil Link
-  - 🔬 **RESEARCH** - spike TcpLink + fire/hit before daemon/UI
+  - Per-PC `InputClass` Interaction → TCP 5050 → vest + Recoil Link
+  - Screen-health vignette remains an optional fallback
+  - 🧪 **BETA** - See `ut2004-mod/` and Games → Unreal Tournament 2004
 
 ### Future Additions
 

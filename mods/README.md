@@ -15,6 +15,10 @@ mods/
 ├── coj2/                  # Bound in Blood dinput8 probe (build from coj2-mod/)
 │   ├── dinput8.dll
 │   └── README.md
+├── ut2004/                # UT2004 client UnrealScript (source from ut2004-mod/)
+│   ├── Classes/*.uc
+│   ├── TSCHaptics_UT2004.u   # optional; Install Mod can compile with ucc.exe
+│   └── README.md
 ├── battlesister/          # Battle Sister MelonLoader README (build DLL from battlesister-mod/)
 │   └── README.md
 └── gunmancontracts/       # Gunman Contracts MelonLoader README (build DLL from gunmancontracts-mod/)

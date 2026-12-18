@@ -543,6 +543,13 @@ class TestIntegrationSnapshot:
             "has_manager": True,
             "event_count_min": 6,
         },
+        "ut2004": {
+            "game_name": "Unreal Tournament 2004",
+            "integration_type": "tcp_client",
+            "status": "beta",
+            "has_manager": True,
+            "event_count_min": 3,
+        },
         "titanfall2": {
             "game_name": "Titanfall 2",
             "integration_type": "tcp_client",

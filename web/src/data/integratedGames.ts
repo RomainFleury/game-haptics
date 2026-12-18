@@ -90,6 +90,18 @@ export const integratedGames: IntegratedGameConfig[] = [
     tags: ["fps", "western", "beta"],
   },
   {
+    id: "ut2004",
+    name: "Unreal Tournament 2004",
+    description: "Client-only UnrealScript TCP events for LAN / Instant Action",
+    vest: true,
+    recoil: true,
+    steamAppId: 13250,
+    hasConfiguration: true,
+    hasSetupGuide: true,
+    requiresMod: true,
+    tags: ["fps", "arena", "beta"],
+  },
+  {
     id: "battlesister",
     name: "Warhammer 40,000: Battle Sister",
     description: "VR shooter haptics via MelonLoader TCP events",
