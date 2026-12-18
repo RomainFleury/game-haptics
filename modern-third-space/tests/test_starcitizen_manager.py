@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from modern_third_space.integrations.starcitizen import telemetry_pb2
 from modern_third_space.integrations.starcitizen.client import (
     describe_stream_error,
     normalize_telemetry_passphrase,
     telemetry_call_metadata,
+    validate_telemetry_passphrase,
 )
 from modern_third_space.server.protocol import Command
 from modern_third_space.server.starcitizen_manager import (
@@ -267,8 +269,12 @@ def test_normalize_and_metadata_passphrase():
     assert telemetry_call_metadata("verse-pass") == (
         ("authorization", "Bearer verse-pass"),
     )
-    long_value = "x" * 200
-    assert len(normalize_telemetry_passphrase(long_value)) == 128
+    cleaned, error = validate_telemetry_passphrase("x" * 129)
+    assert cleaned == ""
+    assert error and "128" in error
+    cleaned, error = validate_telemetry_passphrase("pilot-vänguard")
+    assert cleaned == ""
+    assert error and "ASCII" in error
 
 
 def test_describe_stream_error_hides_passphrase():
@@ -277,6 +283,8 @@ def test_describe_stream_error_hides_passphrase():
     rejected = describe_stream_error(RuntimeError("invalid passphrase"), True)
     assert "rejected" in rejected.lower()
     assert "secret-value" not in rejected
+    exhausted = describe_stream_error(RuntimeError("RESOURCE_EXHAUSTED"), True)
+    assert "wrong passphrases" in exhausted.lower()
 
 
 def test_protocol_parses_telemetry_passphrase():
@@ -298,3 +306,52 @@ def test_manager_start_keeps_passphrase_without_logging_it(caplog):
     assert mgr._passphrase == "secret-value"
     assert "secret-value" not in caplog.text
     mgr.stop()
+
+
+def test_official_schema_includes_header_and_read_only_client():
+    fields = telemetry_pb2.TelemetryStreamResponse.DESCRIPTOR.fields_by_name
+    assert fields["header"].number == 1
+    assert fields["vehicle"].number == 3
+    assert fields["weapons"].number == 4
+    assert fields["events"].number == 5
+    assert fields["actor"].number == 6
+    assert fields["force_feedback"].number == 7
+    assert fields["turret"].number == 8
+    assert fields["game"].number == 9
+    methods = {
+        method.name
+        for method in telemetry_pb2.DESCRIPTOR.services_by_name[
+            "GameTelemetryService"
+        ].methods
+    }
+    assert methods == {
+        "TelemetryStream",
+        "TriggerGameAction",
+        "ListTriggerableActions",
+    }
+
+
+def test_duplicate_header_sequence_is_skipped():
+    events = []
+    mgr = StarCitizenManager(on_game_event=lambda t, p: events.append(t))
+    mgr.start(passphrase="test-pass")
+    frame = {
+        "header": {"sequence": 10},
+        "events": {"events": [{"type": 2}]},
+    }
+    first = mgr.process_frame(frame)
+    second = mgr.process_frame(frame)
+    assert any(event.type == "actor_dead" for event in first)
+    assert second == []
+    assert events.count("actor_dead") == 1
+    mgr.stop()
+
+
+def test_manager_rejects_invalid_passphrase_and_port():
+    mgr = StarCitizenManager()
+    ok, err = mgr.start(passphrase="bad passphrase with ü")
+    assert ok is False
+    assert err and "ASCII" in err
+    ok, err = mgr.start(port=80, passphrase="ok-pass")
+    assert ok is False
+    assert err and "1024" in err

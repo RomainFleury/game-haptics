@@ -130,7 +130,7 @@ function setStarCitizenTelemetryHost(host) {
 function getStarCitizenTelemetryPort() {
   const settings = loadSettings();
   const port = settings.telemetryPort;
-  if (typeof port === "number" && Number.isFinite(port) && port > 0 && port < 65536) {
+  if (typeof port === "number" && Number.isFinite(port) && port >= 1024 && port <= 65535) {
     return Math.round(port);
   }
   return 2942;
@@ -140,7 +140,7 @@ function setStarCitizenTelemetryPort(port) {
   const settings = loadSettings();
   let next = 2942;
   if (typeof port === "number" && Number.isFinite(port)) {
-    next = Math.max(1, Math.min(65535, Math.round(port)));
+    next = Math.max(1024, Math.min(65535, Math.round(port)));
   }
   settings.telemetryPort = next;
   saveSettings(settings);
@@ -149,9 +149,29 @@ function setStarCitizenTelemetryPort(port) {
 
 const PASSPHRASE_MAX_LEN = 128;
 
+function validateStarCitizenTelemetryPassphrase(value) {
+  if (typeof value !== "string" || !value.trim()) {
+    return "Paste the Game Telemetry Passphrase from Star Citizen Options (Comms, FOIP, VR & Head Tracking).";
+  }
+  const cleaned = value.trim();
+  if (cleaned.length > PASSPHRASE_MAX_LEN) {
+    return "Game Telemetry Passphrase must be at most 128 characters.";
+  }
+  for (let i = 0; i < cleaned.length; i += 1) {
+    const code = cleaned.charCodeAt(i);
+    if (code < 0x20 || code > 0x7e) {
+      return "Game Telemetry Passphrase may hold only printable ASCII characters.";
+    }
+  }
+  return null;
+}
+
 function normalizeTelemetryPassphrase(value) {
   if (typeof value !== "string") return "";
-  return value.trim().slice(0, PASSPHRASE_MAX_LEN);
+  const cleaned = value.trim();
+  if (!cleaned) return "";
+  if (validateStarCitizenTelemetryPassphrase(cleaned)) return "";
+  return cleaned;
 }
 
 function getStarCitizenTelemetryPassphrase() {
@@ -161,24 +181,19 @@ function getStarCitizenTelemetryPassphrase() {
 
 function setStarCitizenTelemetryPassphrase(passphrase) {
   const settings = loadSettings();
-  const next = normalizeTelemetryPassphrase(passphrase);
+  if (typeof passphrase !== "string" || !passphrase.trim()) {
+    settings.telemetryPassphrase = "";
+    saveSettings(settings);
+    return { value: "", error: null };
+  }
+  const error = validateStarCitizenTelemetryPassphrase(passphrase);
+  if (error) {
+    return { value: getStarCitizenTelemetryPassphrase(), error };
+  }
+  const next = passphrase.trim();
   settings.telemetryPassphrase = next;
   saveSettings(settings);
-  return next;
-}
-
-function getStarCitizenUserCfgTarget() {
-  const settings = loadSettings();
-  const target = typeof settings.userCfgTarget === "string" ? settings.userCfgTarget.trim() : "";
-  return target || null;
-}
-
-function setStarCitizenUserCfgTarget(targetPath) {
-  const settings = loadSettings();
-  const next = typeof targetPath === "string" && targetPath.trim() ? targetPath.trim() : null;
-  settings.userCfgTarget = next;
-  saveSettings(settings);
-  return next;
+  return { value: next, error: null };
 }
 
 module.exports = {
@@ -193,6 +208,5 @@ module.exports = {
   setStarCitizenTelemetryPort,
   getStarCitizenTelemetryPassphrase,
   setStarCitizenTelemetryPassphrase,
-  getStarCitizenUserCfgTarget,
-  setStarCitizenUserCfgTarget,
+  validateStarCitizenTelemetryPassphrase,
 };

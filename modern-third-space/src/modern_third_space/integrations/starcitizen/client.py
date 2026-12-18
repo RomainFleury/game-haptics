@@ -1,8 +1,11 @@
 """
-gRPC client for Star Citizen's local GameTelemetryService.
+gRPC client for Star Citizen's official local GameTelemetryService.
 
 grpcio/protobuf ship with the TSC Haptics app + daemon build. Converts stream
 responses into plain dicts that starcitizen_manager.normalize_frame understands.
+
+Star Citizen SDK 5.0.4:
+https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/
 """
 
 from __future__ import annotations
@@ -14,22 +17,42 @@ logger = logging.getLogger(__name__)
 
 PASSPHRASE_MAX_LEN = 128
 AUTH_METADATA_KEY = "authorization"
+PASSPHRASE_HINT = (
+    "Copy Game Telemetry Passphrase from Options > Comms, FOIP, VR & Head Tracking."
+)
+
+
+def validate_telemetry_passphrase(value: Optional[str]) -> Tuple[str, Optional[str]]:
+    """
+    Trim and validate a Game Telemetry Passphrase.
+
+    Official rules: up to 128 printable ASCII characters, with no space at
+    either end. Empty input is treated as missing, not invalid.
+    """
+    if not isinstance(value, str):
+        return "", None
+    cleaned = value.strip()
+    if not cleaned:
+        return "", None
+    if len(cleaned) > PASSPHRASE_MAX_LEN:
+        return "", "Game Telemetry Passphrase must be at most 128 characters."
+    if any(ord(ch) < 0x20 or ord(ch) > 0x7E for ch in cleaned):
+        return "", "Game Telemetry Passphrase may hold only printable ASCII characters."
+    return cleaned, None
 
 
 def normalize_telemetry_passphrase(value: Optional[str]) -> str:
-    """Return a trimmed passphrase, or empty if none was provided."""
-    if not isinstance(value, str):
+    """Return a validated passphrase, or empty if missing or invalid."""
+    cleaned, error = validate_telemetry_passphrase(value)
+    if error:
         return ""
-    cleaned = value.strip()
-    if len(cleaned) > PASSPHRASE_MAX_LEN:
-        return cleaned[:PASSPHRASE_MAX_LEN]
     return cleaned
 
 
 def telemetry_call_metadata(
     passphrase: Optional[str],
 ) -> Optional[Tuple[Tuple[str, str], ...]]:
-    """Build gRPC metadata for the 5.0 Bearer passphrase, if one is set."""
+    """Build gRPC metadata `authorization: Bearer <passphrase>`."""
     cleaned = normalize_telemetry_passphrase(passphrase)
     if not cleaned:
         return None
@@ -51,6 +74,16 @@ def describe_stream_error(exc: BaseException, has_passphrase: bool) -> str:
         pass
 
     haystack = f"{code_name} {details}".lower()
+    if "resource_exhausted" in haystack:
+        return (
+            "Star Citizen briefly blocked telemetry after a burst of wrong passphrases. "
+            "Wait a second, then Start again with the current Game Telemetry Passphrase."
+        )
+    if "unavailable" in haystack and "passphrase" in haystack:
+        return (
+            "Star Citizen does not have a Game Telemetry Passphrase yet. "
+            + PASSPHRASE_HINT
+        )
     auth_failed = (
         "unauthenticated" in haystack
         or "unauthorized" in haystack
@@ -61,19 +94,18 @@ def describe_stream_error(exc: BaseException, has_passphrase: bool) -> str:
     if auth_failed:
         if not has_passphrase:
             return (
-                "Star Citizen 5.0 requires the Game Telemetry Passphrase. "
-                "Copy it from Options > Comms, FOIP, VR & Head Tracking and paste it here."
+                "Star Citizen 5.0 requires the Game Telemetry Passphrase. " + PASSPHRASE_HINT
             )
         return (
             "The game rejected the Game Telemetry Passphrase. "
-            "Copy the current value from Options > Comms, FOIP, VR & Head Tracking. "
-            "Regenerating the passphrase disconnects connected apps."
+            + PASSPHRASE_HINT
+            + " Regenerating the passphrase closes open streams."
         )
     if not has_passphrase:
         return (
             (details or "Star Citizen telemetry stream failed")
-            + ". Star Citizen 5.0 also needs the Game Telemetry Passphrase "
-            "from Options > Comms, FOIP, VR & Head Tracking."
+            + ". Star Citizen 5.0 also needs the Game Telemetry Passphrase. "
+            + PASSPHRASE_HINT
         )
     return details or "Star Citizen telemetry stream failed"
 
@@ -106,27 +138,28 @@ def iter_telemetry_frames(
     passphrase: Optional[str] = None,
 ) -> Iterator[Dict[str, Any]]:
     """
-    Yield TelemetryStreamResponse dicts until stop_check() is true or stream ends.
+    Yield official TelemetryStreamResponse dicts until stop_check() is true.
 
-    Star Citizen 5.0 expects `authorization: Bearer <passphrase>` on the stream.
-    This client only reads TelemetryStream; it never calls TriggerGameAction.
+    Every call sends `authorization: Bearer <passphrase>`. This client only
+    reads TelemetryStream; it never calls TriggerGameAction.
     """
     import grpc
 
     from . import telemetry_pb2, telemetry_pb2_grpc
 
+    metadata: Optional[Sequence[Tuple[str, str]]] = telemetry_call_metadata(passphrase)
+    if not metadata:
+        raise RuntimeError(
+            "Star Citizen 5.0 requires the Game Telemetry Passphrase. " + PASSPHRASE_HINT
+        )
+
     target = f"{host}:{port}"
     channel = grpc.insecure_channel(target)
-    metadata: Optional[Sequence[Tuple[str, str]]] = telemetry_call_metadata(passphrase)
     try:
         grpc.channel_ready_future(channel).result(timeout=3.0)
         stub = telemetry_pb2_grpc.GameTelemetryServiceStub(channel)
         request = telemetry_pb2.TelemetryStreamRequest()
-        stream = (
-            stub.TelemetryStream(request, metadata=metadata)
-            if metadata
-            else stub.TelemetryStream(request)
-        )
+        stream = stub.TelemetryStream(request, metadata=metadata)
         for response in stream:
             if stop_check is not None and stop_check():
                 break

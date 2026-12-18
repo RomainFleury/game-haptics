@@ -1,4 +1,4 @@
-"""Star Citizen local telemetry helpers (community-reconstructed schema)."""
+"""Star Citizen official local telemetry helpers (SDK 5.0.4 schema)."""
 
 from __future__ import annotations
 

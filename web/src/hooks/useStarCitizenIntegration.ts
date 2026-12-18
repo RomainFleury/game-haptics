@@ -86,10 +86,22 @@ export function useStarCitizenIntegration() {
     setLoading(true);
     setError(null);
     try {
-      if (!telemetryPassphrase.trim()) {
+      const trimmed = telemetryPassphrase.trim();
+      if (!trimmed) {
         setError(
           "Paste the Game Telemetry Passphrase from Star Citizen Options (Comms, FOIP, VR & Head Tracking)."
         );
+        return;
+      }
+      if (trimmed.length > 128) {
+        setError("Game Telemetry Passphrase must be at most 128 characters.");
+        return;
+      }
+      if ([...trimmed].some((ch) => {
+        const code = ch.charCodeAt(0);
+        return code < 0x20 || code > 0x7e;
+      })) {
+        setError("Game Telemetry Passphrase may hold only printable ASCII characters.");
         return;
       }
       const saved = await starcitizenSetTelemetryPassphrase(telemetryPassphrase);
