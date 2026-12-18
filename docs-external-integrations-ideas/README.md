@@ -127,6 +127,12 @@ These documents outline approaches, patterns, and implementation strategies for 
   - Private KYBER servers and offline development only
   - 📋 **PLANNED** - Native event spike required
 
+- **`UT2004_INTEGRATION.md`** - Unreal Tournament 2004 via client-only UnrealScript + TcpLink
+  - LAN / Instant Action / listen server only; LAN server needs no mutator
+  - Screen-health vignette already exists; this covers a real game-driven mod
+  - Recommended: per-PC `InputClass` Interaction → TCP 5050 → vest + Recoil Link
+  - 🔬 **RESEARCH** - spike TcpLink + fire/hit before daemon/UI
+
 ### Future Additions
 
 This folder will grow as new integration strategies are developed for:
