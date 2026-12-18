@@ -2222,6 +2222,7 @@ class VestDaemon:
             port=command.telemetry_port,
             enabled_events=command.enabled_events,
             solenoid_recoil=command.solenoid_recoil,
+            passphrase=command.telemetry_passphrase,
         )
         if success:
             await self._clients.broadcast(

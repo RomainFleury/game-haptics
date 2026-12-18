@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   useStarCitizenIntegration,
   StarCitizenGameEvent,
@@ -105,18 +106,14 @@ export function StarCitizenIntegrationPage() {
     telemetryHost,
     telemetryPort,
     saveTelemetryEndpoint,
-    userCfgStatus,
-    userCfgBusy,
-    userCfgMessage,
-    browseGameFolder,
-    browseUserCfg,
-    checkUserCfg,
-    patchUserCfg,
+    telemetryPassphrase,
+    saveTelemetryPassphrase,
     restartRequired,
     start,
     stop,
     clearEvents,
   } = useStarCitizenIntegration();
+  const [showPassphrase, setShowPassphrase] = useState(false);
 
   const events: GameEvent[] = gameEvents.map((e: StarCitizenGameEvent) => ({
     id: e.id,
@@ -130,92 +127,50 @@ export function StarCitizenIntegrationPage() {
       <div className="rounded-lg bg-slate-800/60 p-4 ring-1 ring-white/10 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h4 className="text-sm font-medium text-slate-200">Star Citizen user.cfg</h4>
+            <h4 className="text-sm font-medium text-slate-200">Game Telemetry Passphrase</h4>
             <p className="text-xs text-slate-500">
-              Select your LIVE/PTU folder or <code className="bg-slate-900 px-1 rounded">user.cfg</code>{" "}
-              to check or enable <code className="bg-slate-900 px-1 rounded">grpc.client.server.enabled = 1</code>
+              In Star Citizen 5.0, open Options, last tab (Comms, FOIP, VR & Head Tracking),
+              turn on Game Telemetry, then copy Game Telemetry Passphrase here.
+              TSC Haptics only reads the telemetry stream.
             </p>
           </div>
-          {userCfgStatus?.userCfgPath ? (
-            userCfgStatus.telemetryEnabled ? (
-              <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300 ring-1 ring-emerald-500/30">
-                Telemetry enabled
-              </span>
-            ) : !userCfgStatus.fileExists ? (
-              <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-200 ring-1 ring-amber-500/30">
-                user.cfg not found
-              </span>
-            ) : userCfgStatus.hasKey ? (
-              <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-200 ring-1 ring-amber-500/30">
-                Telemetry disabled ({userCfgStatus.currentValue})
-              </span>
-            ) : (
-              <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-200 ring-1 ring-amber-500/30">
-                Telemetry key missing
-              </span>
-            )
+          {telemetryPassphrase.trim() ? (
+            <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300 ring-1 ring-emerald-500/30">
+              Passphrase saved
+            </span>
           ) : (
-            <span className="rounded-full bg-slate-700/60 px-2.5 py-1 text-xs font-medium text-slate-300">
-              Not selected
+            <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-200 ring-1 ring-amber-500/30">
+              Passphrase needed
             </span>
           )}
         </div>
-
         <div className="flex flex-wrap items-center gap-2">
+          <input
+            type={showPassphrase ? "text" : "password"}
+            value={telemetryPassphrase}
+            onChange={(e) => void saveTelemetryPassphrase(e.target.value)}
+            placeholder="Paste Game Telemetry Passphrase"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={128}
+            className="min-w-[16rem] flex-1 rounded-lg bg-slate-900 border border-slate-600 px-3 py-2 text-sm text-white"
+          />
           <button
             type="button"
-            disabled={userCfgBusy}
-            onClick={() => void browseGameFolder()}
-            className="rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-50 px-3 py-1.5 text-xs font-medium text-white transition-colors"
+            onClick={() => setShowPassphrase((prev) => !prev)}
+            className="rounded-lg bg-slate-700 hover:bg-slate-600 px-3 py-2 text-xs font-medium text-white transition-colors"
           >
-            Select Star Citizen Folder
-          </button>
-          <button
-            type="button"
-            disabled={userCfgBusy}
-            onClick={() => void browseUserCfg()}
-            className="rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-50 px-3 py-1.5 text-xs font-medium text-white transition-colors"
-          >
-            Select user.cfg
-          </button>
-          <button
-            type="button"
-            disabled={userCfgBusy || !userCfgStatus?.userCfgPath}
-            onClick={() => void checkUserCfg()}
-            className="rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-600 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors"
-          >
-            Re-check
-          </button>
-          <button
-            type="button"
-            disabled={
-              userCfgBusy || !userCfgStatus?.userCfgPath || Boolean(userCfgStatus?.telemetryEnabled)
-            }
-            onClick={() => void patchUserCfg()}
-            className="rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 px-3 py-1.5 text-xs font-medium text-white transition-colors"
-          >
-            {userCfgStatus?.fileExists ? "Patch user.cfg" : "Create & Patch user.cfg"}
+            {showPassphrase ? "Hide" : "Show"}
           </button>
         </div>
-
-        {userCfgStatus?.userCfgPath && (
-          <div className="text-xs text-slate-400 font-mono break-all bg-slate-900/60 rounded px-2.5 py-1.5 border border-slate-700/50">
-            {userCfgStatus.userCfgPath}
-          </div>
-        )}
-
-        {userCfgMessage && (
-          <div className="text-xs text-emerald-300 bg-emerald-950/40 border border-emerald-700/40 rounded px-2.5 py-1.5">
-            {userCfgMessage}
-          </div>
-        )}
       </div>
 
       <div className="rounded-lg bg-slate-800/60 p-4 ring-1 ring-white/10 space-y-3">
         <h4 className="text-sm font-medium text-slate-200">Telemetry endpoint</h4>
         <p className="text-xs text-slate-500">
-          Enable in LIVE/PTU <code className="bg-slate-900 px-1 rounded">user.cfg</code>:{" "}
-          <code className="bg-slate-900 px-1 rounded">grpc.client.server.enabled = 1</code>
+          Default local listener is{" "}
+          <code className="bg-slate-900 px-1 rounded">127.0.0.1:2942</code>.
+          Game.log diagnostics can be added later if the game moves the port.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <label className="block space-y-1">
@@ -341,19 +296,23 @@ export function StarCitizenIntegrationPage() {
   const setupGuide = (
     <div className="space-y-3 text-sm text-slate-400">
       <p className="text-slate-300">
-        Star Citizen streams local telemetry. <strong className="text-slate-200">TSC Haptics</strong>{" "}
-        Star Citizen reads that stream — no Game.log watcher and no external mod.
+        Star Citizen 5.0 streams local telemetry after you turn it on in the game options.
+        <strong className="text-slate-200"> TSC Haptics</strong> reads that stream only.
+        Game Telemetry Actions can stay off.
       </p>
       <ol className="list-decimal list-outside ml-4 space-y-2">
         <li>
-          Add <code className="bg-slate-800 px-1 rounded">grpc.client.server.enabled = 1</code> to
-          LIVE/PTU <code className="bg-slate-800 px-1 rounded">user.cfg</code>.
+          In Star Citizen, open Options, the last tab (Comms, FOIP, VR & Head Tracking),
+          and scroll to the bottom.
+        </li>
+        <li>Turn on Game Telemetry. Leave Game Telemetry Actions off.</li>
+        <li>
+          Copy Game Telemetry Passphrase and paste it into the Passphrase field on this page.
         </li>
         <li>
-          Confirm the game opens a listener (default{" "}
-          <code className="bg-slate-800 px-1 rounded">127.0.0.1:2942</code>).
+          Start the TSC Haptics daemon, click Start here, then spawn into the universe.
+          The stream begins after your character is in the world.
         </li>
-        <li>Start the TSC Haptics daemon, click Start here, then play.</li>
       </ol>
     </div>
   );
@@ -364,7 +323,7 @@ export function StarCitizenIntegrationPage() {
     </div>
   ) : status.running ? (
     <div className="rounded-lg bg-amber-900/20 px-4 py-2 text-sm text-amber-200">
-      Waiting for telemetry port
+      Waiting for telemetry stream
     </div>
   ) : null;
 

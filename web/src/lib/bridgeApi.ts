@@ -939,6 +939,7 @@ declare global {
         success: boolean;
         telemetryHost?: string;
         telemetryPort?: number;
+        telemetryPassphrase?: string;
         solenoidRecoil?: SolenoidRecoilSettings;
         enabledEvents?: Record<string, boolean>;
         error?: string;
@@ -956,6 +957,12 @@ declare global {
         success: boolean;
         telemetryHost?: string;
         telemetryPort?: number;
+        error?: string;
+      }>;
+      starcitizenSetTelemetryPassphrase: (passphrase: string) => Promise<{
+        success: boolean;
+        telemetryPassphrase?: string;
+        hasPassphrase?: boolean;
         error?: string;
       }>;
       starcitizenBrowseGameFolder: () => Promise<StarCitizenUserCfgStatus>;
@@ -2002,6 +2009,7 @@ export async function starcitizenGetSettings(): Promise<{
   success: boolean;
   telemetryHost?: string;
   telemetryPort?: number;
+  telemetryPassphrase?: string;
   solenoidRecoil?: SolenoidRecoilSettings;
   enabledEvents?: Record<string, boolean>;
   error?: string;
@@ -2031,6 +2039,17 @@ export async function starcitizenSetTelemetryEndpoint(payload: {
   error?: string;
 }> {
   return await ensureBridge().starcitizenSetTelemetryEndpoint(payload);
+}
+
+export async function starcitizenSetTelemetryPassphrase(
+  passphrase: string
+): Promise<{
+  success: boolean;
+  telemetryPassphrase?: string;
+  hasPassphrase?: boolean;
+  error?: string;
+}> {
+  return await ensureBridge().starcitizenSetTelemetryPassphrase(passphrase);
 }
 
 export async function starcitizenBrowseGameFolder(): Promise<StarCitizenUserCfgStatus> {

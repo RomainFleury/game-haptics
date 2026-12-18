@@ -1,11 +1,11 @@
 """
 Star Citizen local telemetry manager for the vest daemon.
 
-Star Citizen can host an unofficial local gRPC service
+Star Citizen 5.0 hosts an unofficial local gRPC service
 (`sc.game.telemetry.v1.GameTelemetryService`) on localhost (commonly
-127.0.0.1:2942) when enabled via user.cfg:
-
-    server.game.telemetry.enabled = 1
+127.0.0.1:2942) when Game Telemetry is turned on in Options
+(Comms, FOIP, VR & Head Tracking). Clients send the Game Telemetry
+Passphrase as `authorization: Bearer <passphrase>`.
 
 The stream (~20 Hz) carries actor vitals, vehicle state (shields, health,
 boost, G-meter, annunciators), discrete game events, and force-feedback
@@ -17,6 +17,10 @@ This manager:
 3. Diffs consecutive frames into haptic events
 4. Maps those events onto vest cells
 5. Pulses Recoil Link / USB solenoid on FPS and ship gunfire
+
+The integration only reads TelemetryStream. It does not enable Game
+Telemetry Actions or call TriggerGameAction. Game.log diagnostics can
+be added later; they are not part of this setup path.
 
 Schema notes are community-reconstructed and may change between LIVE/PTU
 builds. CIG has not published an official telemetry API document.
@@ -732,6 +736,7 @@ class StarCitizenManager:
         self._running = False
         self._host = self.DEFAULT_HOST
         self._port = self.DEFAULT_PORT
+        self._passphrase = ""
         self._thread: Optional[threading.Thread] = None
         self._stop_event = threading.Event()
         self._enabled_events = dict(DEFAULT_ENABLED_EVENTS)
@@ -795,6 +800,7 @@ class StarCitizenManager:
         port: Optional[int] = None,
         enabled_events: Optional[Dict[str, Any]] = None,
         solenoid_recoil: Optional[Dict[str, Any]] = None,
+        passphrase: Optional[str] = None,
     ) -> tuple[bool, Optional[str]]:
         """Start telemetry reader (and optional gRPC reconnect loop)."""
         if self._running:
@@ -805,6 +811,10 @@ class StarCitizenManager:
             self._port = int(port or self.DEFAULT_PORT)
         except (TypeError, ValueError):
             return False, "Invalid telemetry port"
+
+        from ..integrations.starcitizen.client import normalize_telemetry_passphrase
+
+        self._passphrase = normalize_telemetry_passphrase(passphrase)
 
         settings = parse_solenoid_settings(solenoid_recoil)
         self._solenoid_enabled = bool(settings["enabled"])
@@ -829,11 +839,12 @@ class StarCitizenManager:
         )
         self._thread.start()
         logger.info(
-            "Star Citizen telemetry started (host=%s port=%s grpc=%s solenoid=%s)",
+            "Star Citizen telemetry started (host=%s port=%s grpc=%s solenoid=%s passphrase=%s)",
             self._host,
             self._port,
             self._grpc_available,
             self._solenoid_enabled,
+            "set" if self._passphrase else "missing",
         )
         return True, None
 
@@ -967,7 +978,8 @@ class StarCitizenManager:
                 self._connected = False
                 self._last_error = (
                     f"No telemetry listener on {self._host}:{self._port}. "
-                    "Enable with user.cfg: grpc.client.server.enabled = 1"
+                    "In Star Citizen 5.0, open Options > Comms, FOIP, VR & Head Tracking, "
+                    "turn on Game Telemetry, then spawn into the universe."
                 )
                 self._stop_event.wait(RECONNECT_SECONDS)
                 continue
@@ -986,9 +998,11 @@ class StarCitizenManager:
             try:
                 self._stream_grpc()
             except Exception as exc:
+                from ..integrations.starcitizen.client import describe_stream_error
+
                 self._connected = False
-                self._last_error = str(exc)
-                logger.warning("Star Citizen telemetry stream error: %s", exc)
+                self._last_error = describe_stream_error(exc, bool(self._passphrase))
+                logger.warning("Star Citizen telemetry stream error: %s", self._last_error)
                 self._stop_event.wait(RECONNECT_SECONDS)
 
     def _stream_grpc(self) -> None:
@@ -1007,6 +1021,7 @@ class StarCitizenManager:
                 host=self._host,
                 port=self._port,
                 stop_check=self._stop_event.is_set,
+                passphrase=self._passphrase,
             ):
                 if self._stop_event.is_set():
                     break

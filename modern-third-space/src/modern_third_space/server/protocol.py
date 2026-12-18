@@ -304,6 +304,7 @@ class Command:
     # Star Citizen telemetry
     telemetry_host: Optional[str] = None
     telemetry_port: Optional[int] = None
+    telemetry_passphrase: Optional[str] = None  # 5.0 Game Telemetry Passphrase
     frame: Optional[Dict[str, Any]] = None  # Normalized/raw telemetry frame for ingest
     params: Optional[Dict[str, Any]] = None  # Extra event params
 
@@ -358,6 +359,7 @@ class Command:
             ocr_engine=data.get("ocr_engine"),
             telemetry_host=data.get("telemetry_host"),
             telemetry_port=data.get("telemetry_port"),
+            telemetry_passphrase=data.get("telemetry_passphrase"),
             frame=data.get("frame"),
             params=data.get("params"),
         )
@@ -1588,9 +1590,6 @@ def response_starcitizen_status(
     error: Optional[str] = None,
     req_id: Optional[str] = None,
 ) -> Response:
-    detail = error
-    if host and port and not detail:
-        detail = f"{host}:{port}"
     return Response(
         response="starcitizen_status",
         req_id=req_id,
@@ -1600,7 +1599,7 @@ def response_starcitizen_status(
         events_received=events_received,
         last_event_ts=last_event_ts,
         last_event_type=last_event_type,
-        message=detail,
+        message=error,
     )
 
 

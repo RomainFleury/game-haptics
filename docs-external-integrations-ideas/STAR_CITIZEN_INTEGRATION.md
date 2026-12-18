@@ -21,38 +21,36 @@ Older Game.log research (directional death lines, hostility hits) is kept only
 as archive notes:
 [`archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md`](archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md).
 
-## Enable telemetry in the game
+## Enable telemetry in the game (Star Citizen 5.0)
 
-Add to `user.cfg` in the LIVE or PTU install folder
-(e.g. `...\Roberts Space Industries\StarCitizen\LIVE\user.cfg`):
+Follow the in-game 5.0 setup used by current telemetry apps such as VerseMFD
+1.0.9:
 
-```
-grpc.client.server.enabled = 1
-```
+1. In Star Citizen, open **Options**, last tab **Comms, FOIP, VR & Head Tracking**,
+   and scroll to the bottom.
+2. Turn on **Game Telemetry**.
+3. Leave **Game Telemetry Actions** off. TSC Haptics only reads the stream and
+   never calls `TriggerGameAction`.
+4. Copy **Game Telemetry Passphrase** and paste it into the TSC Haptics Star
+   Citizen page.
+5. Spawn into the universe. The stream starts after the character is in the world.
 
-Optional related settings (verified in LIVE builds):
-
-| Setting | Purpose |
-|---------|---------|
-| `grpc.client.server.enabled` | Starts local gRPC server (hosts `GameTelemetryService`) |
-| `grpc.client.server.address` | Override bind address/port (default `127.0.0.1:2942`) |
-| `server.game.telemetry.stream.interval.ms` | Frame interval (50 ~= 20 Hz) |
-| `server.game.telemetry.generate.without.clients` | Generate telemetry frames even without connected clients |
-| `server.game.telemetry.test.data` | Emit synthetic test data instead of real game state |
-
-On startup the game log may print (diagnostics only — we do not parse events
-from it):
+The game sends the passphrase as gRPC metadata:
 
 ```
-Service 'sc.game.telemetry.v1.GameTelemetryService' registered
-Local services server is running on 127.0.0.1:2942
+authorization: Bearer <passphrase>
 ```
 
-**Default host/port used by this draft:** `127.0.0.1:2942`
+The passphrase stays on this PC in the app settings. Regenerating it in the
+game disconnects connected apps; paste the new value and Start again.
 
-> Note: Some PTU builds have temporarily disabled the listener even when the
-> cvar is set. LIVE 4.10.x has been reported working for read-only streaming.
-> Always verify the port is open before debugging the vest side.
+**Default host/port:** `127.0.0.1:2942`
+
+Game.log diagnostics (telemetry on, port, game version) can be added later.
+This integration does not parse Game.log for haptic events.
+
+> Older LIVE 4.10 / early-PTU `user.cfg` or environment-variable setup is no
+> longer the product path. Use the 5.0 options + passphrase flow.
 
 ## Architecture
 
@@ -75,8 +73,8 @@ Service: `sc.game.telemetry.v1.GameTelemetryService`
 | `ListTriggerableActions` | Allowlisted action names (write path) |
 | `TriggerGameAction` | Fire an allowlisted action |
 
-This integration consumes **TelemetryStream** (read path). Write actions are
-documented for future sim-pit / panel work but not wired yet.
+This integration consumes **TelemetryStream** only (read path). Write actions
+are unused: Game Telemetry Actions can stay off.
 
 ## Stream sections used for haptics
 
@@ -112,7 +110,7 @@ Player world position is **not** exposed.
 
 | Command | Purpose |
 |---------|---------|
-| `starcitizen_start` | Start reconnecting reader (`telemetry_host`, `telemetry_port`, `enabled_events`) |
+| `starcitizen_start` | Start reconnecting reader (`telemetry_host`, `telemetry_port`, `telemetry_passphrase`, `enabled_events`) |
 | `starcitizen_stop` | Stop reader |
 | `starcitizen_status` | running / connected / last error / event stats |
 | `starcitizen_ingest` | Push a JSON frame (`frame: {...}`) without live gRPC |
@@ -121,8 +119,8 @@ Player world position is **not** exposed.
 ### Examples
 
 ```bash
-# Start (defaults 127.0.0.1:2942)
-echo '{"cmd":"starcitizen_start","req_id":"1"}' | nc 127.0.0.1 5050
+# Start (defaults 127.0.0.1:2942). Pass the 5.0 Game Telemetry Passphrase.
+echo '{"cmd":"starcitizen_start","req_id":"1","telemetry_passphrase":"PASTE_FROM_GAME_OPTIONS"}' | nc 127.0.0.1 5050
 
 # Status
 echo '{"cmd":"starcitizen_status","req_id":"2"}' | nc 127.0.0.1 5050
@@ -175,11 +173,10 @@ the existing `GameIntegrationPage` shell, then add SC-specific panels.
 1. **Connection & setup**
    - Start/Stop telemetry reader
    - Host/port (default `127.0.0.1:2942`)
+   - Game Telemetry Passphrase paste field
    - Connected / reconnecting / last error
-   - One-click or copy helper for `user.cfg`
-     (`server.game.telemetry.enabled = 1`)
-   - Optional: browse LIVE/PTU folder only to help place `user.cfg` / confirm
-     the listen port from the startup banner (not for event parsing)
+   - Setup guide: Options → Comms, FOIP, VR & Head Tracking → Game Telemetry
+   - Optional later: Game.log diagnostics for telemetry on / port / game version
 
 2. **Live cockpit snapshot** (throttled UI updates, not 20 Hz spam)
    - Health / oxygen / heart rate
@@ -251,12 +248,13 @@ Brand note: user-facing copy should say **TSC Haptics** / Game Haptics, not
 ## Known limitations
 
 - Unofficial / unstable across patches (PTU has dropped the listener before)
+- 5.0 requires the Game Telemetry Passphrase; a regenerated passphrase drops the stream
 - No official units for many floats
 - Shield face index → vest direction mapping is assumed (front/back/left/right)
 - Force-feedback gunfire/shaker thresholds need in-game calibration
 - No death world-direction vector in telemetry (old Game.log had it; archived)
-- TriggerGameAction write path not implemented yet
-- Electron UI panel not included in this draft (plan above)
+- TriggerGameAction write path is intentionally unused
+- Game.log port/version diagnostics are deferred
 - Bass shaker / multi-output backends not wired yet
 
 ## References
