@@ -129,9 +129,10 @@ export function StarCitizenIntegrationPage() {
           <div>
             <h4 className="text-sm font-medium text-slate-200">Game Telemetry Passphrase</h4>
             <p className="text-xs text-slate-500">
-              In Star Citizen 5.0, open Options, last tab (Comms, FOIP, VR & Head Tracking),
-              turn on Game Telemetry, then copy Game Telemetry Passphrase here.
-              TSC Haptics only reads the telemetry stream.
+              In Star Citizen, open Options &gt; Comms, FOIP, VR &amp; Head Tracking,
+              set Game Telemetry to Yes, then copy Game Telemetry Passphrase here.
+              The passphrase is up to 128 printable ASCII characters. TSC Haptics
+              only reads TelemetryStream.
             </p>
           </div>
           {telemetryPassphrase.trim() ? (
@@ -168,9 +169,10 @@ export function StarCitizenIntegrationPage() {
       <div className="rounded-lg bg-slate-800/60 p-4 ring-1 ring-white/10 space-y-3">
         <h4 className="text-sm font-medium text-slate-200">Telemetry endpoint</h4>
         <p className="text-xs text-slate-500">
-          Default local listener is{" "}
+          Official default is{" "}
           <code className="bg-slate-900 px-1 rounded">127.0.0.1:2942</code>.
-          Game.log diagnostics can be added later if the game moves the port.
+          The game accepts ports 1024 to 65535. If the game uses a different
+          telemetry port, set the same port here.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <label className="block space-y-1">
@@ -186,13 +188,13 @@ export function StarCitizenIntegrationPage() {
             <span className="text-xs text-slate-400">Port</span>
             <input
               type="number"
-              min={1}
+              min={1024}
               max={65535}
               value={telemetryPort}
               onChange={(e) =>
                 void saveTelemetryEndpoint(
                   telemetryHost,
-                  Math.max(1, Math.min(65535, Number(e.target.value) || 2942))
+                  Math.max(1024, Math.min(65535, Number(e.target.value) || 2942))
                 )
               }
               className="w-full rounded-lg bg-slate-900 border border-slate-600 px-3 py-2 text-sm text-white"
@@ -296,24 +298,31 @@ export function StarCitizenIntegrationPage() {
   const setupGuide = (
     <div className="space-y-3 text-sm text-slate-400">
       <p className="text-slate-300">
-        Star Citizen 5.0 streams local telemetry after you turn it on in the game options.
-        <strong className="text-slate-200"> TSC Haptics</strong> reads that stream only.
-        Game Telemetry Actions can stay off.
+        Star Citizen 5.0 hosts the official Telemetry API on this PC.
+        <strong className="text-slate-200"> TSC Haptics</strong> reads{" "}
+        <code className="bg-slate-900 px-1 rounded">TelemetryStream</code> only.
+        Game Telemetry Actions can stay off. Several apps can connect at once.
       </p>
       <ol className="list-decimal list-outside ml-4 space-y-2">
         <li>
-          In Star Citizen, open Options, the last tab (Comms, FOIP, VR & Head Tracking),
+          In Star Citizen, open Options &gt; Comms, FOIP, VR &amp; Head Tracking,
           and scroll to the bottom.
         </li>
-        <li>Turn on Game Telemetry. Leave Game Telemetry Actions off.</li>
+        <li>Set Game Telemetry to Yes. Leave Game Telemetry Actions off.</li>
         <li>
           Copy Game Telemetry Passphrase and paste it into the Passphrase field on this page.
+          Regenerating the passphrase closes the stream; paste the new value and Start again.
         </li>
         <li>
           Start the TSC Haptics daemon, click Start here, then spawn into the universe.
-          The stream begins after your character is in the world.
+          A frame without player data in the menu is normal. The stream fills after your
+          character is in the world.
         </li>
       </ol>
+      <p className="text-xs text-slate-500">
+        Official docs currently mark force_feedback as not filled yet. Damage, shields,
+        seat, and death events still come from the other telemetry sections.
+      </p>
     </div>
   );
 

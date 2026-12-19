@@ -1043,10 +1043,6 @@ declare global {
         hasPassphrase?: boolean;
         error?: string;
       }>;
-      starcitizenBrowseGameFolder: () => Promise<StarCitizenUserCfgStatus>;
-      starcitizenBrowseUserCfg: () => Promise<StarCitizenUserCfgStatus>;
-      starcitizenCheckUserCfg: (targetPath?: string) => Promise<StarCitizenUserCfgStatus>;
-      starcitizenPatchUserCfg: (targetPath?: string) => Promise<StarCitizenUserCfgStatus>;
       // Generic Screen Health Watcher API
       screenHealthExportProfile: (profile: Record<string, any>) => Promise<{
         success: boolean;
@@ -2170,20 +2166,6 @@ export type StarCitizenStatus = {
   error?: string;
 };
 
-export type StarCitizenUserCfgStatus = {
-  success: boolean;
-  canceled?: boolean;
-  selectedPath?: string | null;
-  userCfgPath?: string | null;
-  fileExists?: boolean;
-  telemetryEnabled?: boolean;
-  hasKey?: boolean;
-  currentValue?: string | null;
-  patched?: boolean;
-  created?: boolean;
-  error?: string;
-};
-
 export async function starcitizenStart(): Promise<{ success: boolean; error?: string }> {
   return await ensureBridge().starcitizenStart();
 }
@@ -2241,26 +2223,6 @@ export async function starcitizenSetTelemetryPassphrase(
   error?: string;
 }> {
   return await ensureBridge().starcitizenSetTelemetryPassphrase(passphrase);
-}
-
-export async function starcitizenBrowseGameFolder(): Promise<StarCitizenUserCfgStatus> {
-  return await ensureBridge().starcitizenBrowseGameFolder();
-}
-
-export async function starcitizenBrowseUserCfg(): Promise<StarCitizenUserCfgStatus> {
-  return await ensureBridge().starcitizenBrowseUserCfg();
-}
-
-export async function starcitizenCheckUserCfg(
-  targetPath?: string
-): Promise<StarCitizenUserCfgStatus> {
-  return await ensureBridge().starcitizenCheckUserCfg(targetPath);
-}
-
-export async function starcitizenPatchUserCfg(
-  targetPath?: string
-): Promise<StarCitizenUserCfgStatus> {
-  return await ensureBridge().starcitizenPatchUserCfg(targetPath);
 }
 
 // -------------------------------------------------------------------------

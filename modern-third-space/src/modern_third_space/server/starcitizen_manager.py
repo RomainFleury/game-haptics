@@ -1,15 +1,16 @@
 """
 Star Citizen local telemetry manager for the vest daemon.
 
-Star Citizen 5.0 hosts an unofficial local gRPC service
-(`sc.game.telemetry.v1.GameTelemetryService`) on localhost (commonly
-127.0.0.1:2942) when Game Telemetry is turned on in Options
-(Comms, FOIP, VR & Head Tracking). Clients send the Game Telemetry
+Star Citizen 5.0 hosts the official local gRPC service
+(`sc.game.telemetry.v1.GameTelemetryService`) on localhost
+(127.0.0.1:2942 by default) when Game Telemetry is turned on in Options
+(Comms, FOIP, VR & Head Tracking). Every call sends the Game Telemetry
 Passphrase as `authorization: Bearer <passphrase>`.
 
-The stream (~20 Hz) carries actor vitals, vehicle state (shields, health,
-boost, G-meter, annunciators), discrete game events, and force-feedback
-channels (gunfire / stick shaker).
+The stream (20 Hz by default) carries actor vitals, vehicle state
+(shields, health, boost, G-meter, annunciators), discrete game events,
+and force-feedback channels. Official SDK 5.0.4 documents
+`force_feedback` as not filled yet.
 
 This manager:
 1. Connects to that local stream (grpcio/protobuf bundled in app + daemon)
@@ -19,11 +20,7 @@ This manager:
 5. Pulses Recoil Link / USB solenoid on FPS and ship gunfire
 
 The integration only reads TelemetryStream. It does not enable Game
-Telemetry Actions or call TriggerGameAction. Game.log diagnostics can
-be added later; they are not part of this setup path.
-
-Schema notes are community-reconstructed and may change between LIVE/PTU
-builds. CIG has not published an official telemetry API document.
+Telemetry Actions or call TriggerGameAction.
 """
 
 from __future__ import annotations
@@ -178,8 +175,8 @@ def cells_for_shield_face(face_index: int) -> List[int]:
     """
     Map vehicle shield face index to vest cells.
 
-    Face order is not officially documented. Community tooling commonly
-    treats indices as front, back, left, right (then extras as full vest).
+    Official SDK face order is Front, Back, Left, Right. Extra faces map
+    to the full vest.
     """
     mapping = {
         0: list(FRONT_CELLS),
@@ -341,13 +338,15 @@ def normalize_frame(raw: Dict[str, Any]) -> Dict[str, Any]:
     """
     Normalize a TelemetryStreamResponse-like dict into a flat snapshot.
 
-    Accepts either camelCase (GameGlass-style) or snake_case protobuf JSON.
+    Accepts snake_case protobuf JSON from the official stream, and
+    camelCase JSON from ingest tests.
     """
     actor = raw.get("actor") or {}
     vehicle = raw.get("vehicle") or {}
     events = raw.get("events") or {}
     force_feedback = raw.get("force_feedback") or raw.get("forceFeedback") or {}
     game = raw.get("game") or {}
+    header = raw.get("header") or {}
 
     vitals = actor.get("vitals") or {}
     actor_state = actor.get("state") or {}
@@ -463,7 +462,14 @@ def normalize_frame(raw: Dict[str, Any]) -> Dict[str, Any]:
         if "MAJOR" in state_name or "MINOR" in state_name:
             warning_keys.append(str(key))
 
+    sequence = header.get("sequence")
+    try:
+        sequence_i = int(sequence) if sequence is not None else None
+    except (TypeError, ValueError):
+        sequence_i = None
+
     return {
+        "sequence": sequence_i,
         "health_ratio": _ratio(_gauge_current(health), _gauge_max(health)),
         "oxygen_ratio": _ratio(_gauge_current(oxygen), _gauge_max(oxygen)),
         "heart_rate": heart_rate_f,
@@ -741,6 +747,7 @@ class StarCitizenManager:
         self._stop_event = threading.Event()
         self._enabled_events = dict(DEFAULT_ENABLED_EVENTS)
         self._previous_snapshot: Optional[Dict[str, Any]] = None
+        self._last_sequence: Optional[int] = None
         self._connected = False
         self._grpc_available = False
         self._last_error: Optional[str] = None
@@ -811,16 +818,22 @@ class StarCitizenManager:
             self._port = int(port or self.DEFAULT_PORT)
         except (TypeError, ValueError):
             return False, "Invalid telemetry port"
+        if self._port < 1024 or self._port > 65535:
+            return False, "Telemetry port must be between 1024 and 65535"
 
-        from ..integrations.starcitizen.client import normalize_telemetry_passphrase
+        from ..integrations.starcitizen.client import validate_telemetry_passphrase
 
-        self._passphrase = normalize_telemetry_passphrase(passphrase)
+        cleaned, passphrase_error = validate_telemetry_passphrase(passphrase)
+        if passphrase_error:
+            return False, passphrase_error
+        self._passphrase = cleaned
 
         settings = parse_solenoid_settings(solenoid_recoil)
         self._solenoid_enabled = bool(settings["enabled"])
         self._solenoid_recoil_ms = int(settings["duration_ms"])
         self._enabled_events = normalize_enabled_events(enabled_events)
         self._previous_snapshot = None
+        self._last_sequence = None
         self._events_received = 0
         self._frames_received = 0
         self._last_event_ts = None
@@ -868,10 +881,21 @@ class StarCitizenManager:
             return []
 
         snapshot = normalize_frame(raw_frame)
+        sequence = snapshot.get("sequence")
         with self._lock:
+            # Official docs: a repeated header.sequence means the same frame
+            # was sent again. Skip it so haptics do not fire twice.
+            if (
+                isinstance(sequence, int)
+                and self._last_sequence is not None
+                and sequence == self._last_sequence
+            ):
+                return []
             previous = self._previous_snapshot
             detected = detect_events(snapshot, previous)
             self._previous_snapshot = snapshot
+            if isinstance(sequence, int):
+                self._last_sequence = sequence
             self._frames_received += 1
 
         emitted: List[StarCitizenEvent] = []
@@ -974,12 +998,21 @@ class StarCitizenManager:
         """Background loop: probe port and stream via gRPC when available."""
         while not self._stop_event.is_set():
             open_now = telemetry_port_open(self._host, self._port)
+            if not self._passphrase:
+                self._connected = False
+                self._last_error = (
+                    "Star Citizen 5.0 requires the Game Telemetry Passphrase. "
+                    "Copy it from Options > Comms, FOIP, VR & Head Tracking."
+                )
+                self._stop_event.wait(RECONNECT_SECONDS)
+                continue
+
             if not open_now:
                 self._connected = False
                 self._last_error = (
                     f"No telemetry listener on {self._host}:{self._port}. "
-                    "In Star Citizen 5.0, open Options > Comms, FOIP, VR & Head Tracking, "
-                    "turn on Game Telemetry, then spawn into the universe."
+                    "In Star Citizen, open Options > Comms, FOIP, VR & Head Tracking, "
+                    "set Game Telemetry to Yes, then spawn into the universe."
                 )
                 self._stop_event.wait(RECONNECT_SECONDS)
                 continue

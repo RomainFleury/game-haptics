@@ -10,6 +10,10 @@ This file helps AI assistants quickly understand recent project evolution.
 
 ### Changed
 
+- **Star Citizen** now uses the official 5.0 Telemetry API (SDK 5.0.4):
+  in-game Game Telemetry + passphrase, `127.0.0.1:2942`, Bearer auth, and
+  official frame fields including `header.sequence`. Game.log and `user.cfg`
+  setup paths are removed. The product reads `TelemetryStream` only.
 - **Star Citizen** setup now follows the 5.0 in-game flow: turn on Game Telemetry
   in Options (Comms, FOIP, VR & Head Tracking) and paste Game Telemetry
   Passphrase. The daemon sends `authorization: Bearer <passphrase>` on

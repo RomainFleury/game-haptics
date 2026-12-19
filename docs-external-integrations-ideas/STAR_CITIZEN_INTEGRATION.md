@@ -1,62 +1,64 @@
 # Star Citizen Integration
 
-## Status: BETA (local telemetry)
+## Status: BETA (official local telemetry)
 
 ## Overview
 
-Star Citizen exposes a **local gRPC telemetry service** that tools on the same
-PC can read. **TSC Haptics uses this telemetry path only** for Star Citizen
-haptics (vest cells now; bass shakers / FFB routing planned in the UI).
+Star Citizen 5.0 hosts the official **Telemetry API**: a local gRPC service
+that tools on the same PC can read. **TSC Haptics uses this telemetry path
+only** for Star Citizen haptics (vest cells now; bass shakers / FFB routing
+planned in the UI).
 
-Telemetry covers ship systems, vitals, force feedback, and discrete
-seat/death events at ~20 Hz. No Game.log watcher is planned for the product
-path.
+Official sources:
 
-CIG has not published an official public API document. Community research
-(Pipeline Discord / Oshida notes, GameGlass data reference, voidput /
-greenygh0st / Sokren tooling) reconstructed the service from embedded protobuf
-descriptors.
+- Telemetry API guide: https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/
+- API reference (SDK 5.0.4): https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/
+- SDK schemas: https://github.com/cig-oss/starcitizen-sdk
 
-Older Game.log research (directional death lines, hostility hits) is kept only
-as archive notes:
-[`archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md`](archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md).
+Telemetry covers ship systems, vitals, and discrete seat/death events at
+**20 Hz** by default (`server.game.telemetry.stream.interval.ms = 50`).
+Several apps can connect at the same time.
 
 ## Enable telemetry in the game (Star Citizen 5.0)
 
-Follow the in-game 5.0 setup used by current telemetry apps such as VerseMFD
-1.0.9:
+Follow the official in-game setup:
 
-1. In Star Citizen, open **Options**, last tab **Comms, FOIP, VR & Head Tracking**,
+1. In Star Citizen, open **Options > Comms, FOIP, VR & Head Tracking**,
    and scroll to the bottom.
-2. Turn on **Game Telemetry**.
-3. Leave **Game Telemetry Actions** off. TSC Haptics only reads the stream and
-   never calls `TriggerGameAction`.
+2. Set **Game Telemetry** to **Yes**. The service starts at once on
+   `127.0.0.1:2942`.
+3. Leave **Game Telemetry Actions** off. TSC Haptics only reads the stream
+   and never calls `TriggerGameAction`.
 4. Copy **Game Telemetry Passphrase** and paste it into the TSC Haptics Star
    Citizen page.
-5. Spawn into the universe. The stream starts after the character is in the world.
+5. Spawn into the universe. A frame without `actor` in the menu is normal.
 
-The game sends the passphrase as gRPC metadata:
+Every call sends the passphrase as gRPC metadata (`Bearer` is case-sensitive):
 
 ```
 authorization: Bearer <passphrase>
 ```
 
-The passphrase stays on this PC in the app settings. Regenerating it in the
-game disconnects connected apps; paste the new value and Start again.
+The passphrase is up to 128 printable ASCII characters. It stays on this PC
+in the app settings. Regenerating it in the game closes open streams with
+`UNAUTHENTICATED`; paste the new value and Start again.
 
-**Default host/port:** `127.0.0.1:2942`
+**Default host/port:** `127.0.0.1:2942`  
+Accepted port range: 1024 to 65535.
 
-Game.log diagnostics (telemetry on, port, game version) can be added later.
-This integration does not parse Game.log for haptic events.
+Official status codes:
 
-> Older LIVE 4.10 / early-PTU `user.cfg` or environment-variable setup is no
-> longer the product path. Use the 5.0 options + passphrase flow.
+| Status | Meaning |
+|--------|---------|
+| `UNAUTHENTICATED` | Passphrase missing or wrong |
+| `RESOURCE_EXHAUSTED` | Burst of wrong passphrases; retry after about one second |
+| `UNAVAILABLE` | The game does not have a passphrase yet |
 
 ## Architecture
 
 ```
 Star Citizen (local gRPC :2942)
-        │ TelemetryStream (~20 Hz)
+        │ TelemetryStream (20 Hz default)
         ▼
 StarCitizenManager (daemon)
         │ diffs frames → haptic events
@@ -76,6 +78,10 @@ Service: `sc.game.telemetry.v1.GameTelemetryService`
 This integration consumes **TelemetryStream** only (read path). Write actions
 are unused: Game Telemetry Actions can stay off.
 
+Each `TelemetryStreamResponse` always includes `header` (`sequence`,
+`game_time_unix_ms`) and `game`. A repeated `header.sequence` means the same
+frame was sent again; TSC Haptics skips that duplicate.
+
 ## Stream sections used for haptics
 
 | Section | Useful fields | Haptic mapping |
@@ -83,24 +89,34 @@ are unused: Game Telemetry Actions can stay off.
 | `events` | spawn, dead, downed, respawn, enter/leave seat | Death / seat transitions |
 | `actor.vitals` | health, oxygen, heart_rate | Damage, low health/O2, heartbeat |
 | `actor.environment` | ambient_radiation_rate | Radiation pulse |
-| `vehicle.state.health` | hull | Ship damage |
+| `vehicle.state.health` | hull (0.0-1.0) | Ship damage |
 | `vehicle.state.shields` | level + faces[] | Shield hits (faces → direction) |
 | `vehicle.state.flight.instruments` | boost, g_meter | Boost / G-force rumble |
 | `vehicle.state.annunciators` | MAJOR/MINOR warnings | Warning buzz |
 | `vehicle.state.quantum_travel` | aligning / traveling | Quantum spool feel |
 | `force_feedback` | gunfire, stick_shaker | Weapon / stall-style shake |
 
+Official shield face order is **Front, Back, Left, Right**.
+
+### Force feedback in 5.0
+
+The official Telemetry API guide currently lists `force_feedback` as
+**Not filled yet**. The schema still defines `gunfire` and `stick_shaker`
+(0.0 to 1.0). TSC Haptics keeps those mappings for when the game fills the
+channel. Until then, Recoil Link gunfire pulses may stay quiet even while
+other telemetry haptics work.
+
 ### Gunfire → vest + Recoil Link
 
-`force_feedback.gunfire` drives both vest cells and mechanical recoil
-(Recoil Link when connected, else USB LC relay):
+When `force_feedback.gunfire` is present, it drives both vest cells and
+mechanical recoil (Recoil Link when connected, else USB LC relay):
 
 | Context | Event | How we classify | Recoil |
 |---------|-------|-----------------|--------|
 | On foot / EVA | `gunfire` | locomotion on_foot/eva | pistol-scale pulse |
 | Seated / pilot / gunner | `ship_gunfire` | seated, seat name, or pilot/gunner role | heavier rifle-scale pulse |
 
-Sustained fire is throttled (~90 ms FPS / ~110 ms ship) so the ~20 Hz stream
+Sustained fire is throttled (~90 ms FPS / ~110 ms ship) so the 20 Hz stream
 does not spam the solenoid. Pass `solenoid_recoil: {enabled, duration_ms}` on
 `starcitizen_start` (same schema as other games).
 
@@ -119,7 +135,7 @@ Player world position is **not** exposed.
 ### Examples
 
 ```bash
-# Start (defaults 127.0.0.1:2942). Pass the 5.0 Game Telemetry Passphrase.
+# Start (defaults 127.0.0.1:2942). Pass the Game Telemetry Passphrase.
 echo '{"cmd":"starcitizen_start","req_id":"1","telemetry_passphrase":"PASTE_FROM_GAME_OPTIONS"}' | nc 127.0.0.1 5050
 
 # Status
@@ -149,7 +165,7 @@ pip install -e .
 Without a live game connection the manager still accepts
 `starcitizen_ingest` / `starcitizen_event` for development.
 
-Community-reconstructed schema lives at:
+Official SDK 5.0.4 field numbers live at:
 
 `modern-third-space/src/modern_third_space/integrations/starcitizen/telemetry.proto`
 
@@ -159,111 +175,30 @@ Community-reconstructed schema lives at:
 |------|------|
 | `server/starcitizen_manager.py` | Frame diffing, haptic map, manager |
 | `integrations/starcitizen/client.py` | gRPC TelemetryStream client |
-| `integrations/starcitizen/telemetry.proto` | Reconstructed schema |
+| `integrations/starcitizen/telemetry.proto` | Official 5.0.4 schema surface |
 | `integrations/registry.py` | `starcitizen` registration |
 
-## UI plan (Electron)
+## UI
 
-Do **not** build Star Citizen as "event log only." Telemetry is mostly
-continuous state (~20 Hz) plus a few discrete events. The page should follow
-the existing `GameIntegrationPage` shell, then add SC-specific panels.
-
-### Recommended page sections
-
-1. **Connection & setup**
-   - Start/Stop telemetry reader
-   - Host/port (default `127.0.0.1:2942`)
-   - Game Telemetry Passphrase paste field
-   - Connected / reconnecting / last error
-   - Setup guide: Options → Comms, FOIP, VR & Head Tracking → Game Telemetry
-   - Optional later: Game.log diagnostics for telemetry on / port / game version
-
-2. **Live cockpit snapshot** (throttled UI updates, not 20 Hz spam)
-   - Health / oxygen / heart rate
-   - Hull + shield level
-   - Four shield faces as a simple directional widget (matches vest fronts)
-   - Boost engaged + G-meter
-   - Seat / crew role / master mode / quantum state
-   - This is the "am I getting data?" confidence panel
-
-3. **Discrete event feed** (same pattern as Titanfall / Alyx)
-   - Death, downed, respawn, enter/leave seat, warnings, hits
-   - Filter noise (do not log every G-meter tick)
-   - Test inject buttons (`starcitizen_event`) for calibration without undocking
-
-4. **Outputs / routing** (TSC Haptics differentiator)
-   - **Vest**: toggles + intensity for impact-style events
-     (damage, shield face hits, death, warnings)
-   - **Force feedback channels** from telemetry:
-     map `gunfire`, `stick_shaker`, linear/angular resistance to future FFB
-     / shaker outputs (and optionally soft vest rumble while calibrating)
-   - **Bass shakers** (planned): continuous signals — G-meter, boost output,
-     quantum spool, thruster rumble — not the event log
-   - **Recoil Link / solenoid**: optional gunfire pulse when seated as pilot
-     or FPS (gated; do not double-kick with vest forever)
-
-5. **Per-signal calibration**
-   - Enable/disable map (`enabled_events`)
-   - Deadzones / thresholds (especially FFB gunfire & stick shaker)
-   - Intensity multipliers per output class
-
-### What belongs where
-
-| Signal kind | Example | Prefer output |
-|-------------|---------|---------------|
-| Discrete impact | hull hit, shield face drop, death | Vest cells |
-| Continuous motion | G-meter, boost, QT spool | Bass shaker |
-| Stick / weapon FFB | `stick_shaker`, `gunfire` | FFB / shaker (vest optional) |
-| Body vitals | heartbeat, low O2 | Soft vest pulse |
-| Annunciator flash | MAJOR hit/shield warn | Short vest buzz + UI flash |
-
-### Why not "just live events"?
-
-An event-only UI under-sells SC telemetry and fights the stream rate. Users
-need:
-
-- proof the gRPC pipe is alive (snapshot gauges);
-- setup that is easy on LIVE vs PTU; and
-- routing so vest + shakers + FFB do different jobs instead of everything
-  vibrating the vest.
-
-Bass-shaker / FFB hardware backends can land later; the UI should still
-expose **routing toggles and calibration** against named signals so we do not
-have to redesign the page when outputs arrive.
-
-### Implementation sketch (follow-up PR)
-
-| Piece | Location |
-|-------|----------|
-| Page | `web/src/pages/integrations/StarCitizenIntegrationPage.tsx` |
-| Hook | `web/src/hooks/useStarCitizenIntegration.ts` |
-| Game card | `web/src/data/integratedGames.ts` |
-| IPC | `web/electron/ipc/starcitizenHandlers.cjs` + storage |
-| Settings UI | Per-event checkboxes + Recoil Link checkbox + host/port |
-| Snapshot events | Optional later: throttled `starcitizen_snapshot` |
+The Electron page follows the existing `GameIntegrationPage` shell and adds
+Star Citizen setup, passphrase, endpoint, Recoil Link, and per-event toggles.
 
 Brand note: user-facing copy should say **TSC Haptics** / Game Haptics, not
 "modern-third-space". See `TSCHAPTICS_BRANDING.md`.
 
 ## Known limitations
 
-- Unofficial / unstable across patches (PTU has dropped the listener before)
+- Official API can change between game releases with no backward-compatibility guarantee
 - 5.0 requires the Game Telemetry Passphrase; a regenerated passphrase drops the stream
-- No official units for many floats
-- Shield face index → vest direction mapping is assumed (front/back/left/right)
-- Force-feedback gunfire/shaker thresholds need in-game calibration
-- No death world-direction vector in telemetry (old Game.log had it; archived)
+- Official guide currently marks `force_feedback` as not filled yet
+- Force-feedback gunfire/shaker thresholds need in-game calibration once that channel is filled
+- No death world-direction vector in telemetry
 - TriggerGameAction write path is intentionally unused
-- Game.log port/version diagnostics are deferred
 - Bass shaker / multi-output backends not wired yet
 
 ## References
 
-- Reddit discussion of local telem / sim-pit intent:
-  https://www.reddit.com/r/starcitizen/comments/1y0t13f/am_i_way_off_here_or_is_the_addition_of_local/
-- GameGlass Star Citizen data reference: https://gameglass.gg/games/star-citizen/data
-- Community clients: voidput/sc-telemetry, Sokren/sc-telemetry-deck, greenygh0st notes
-- Wingman-AI PTU build 13392454 status report (full proto schema, switches, passphrase notes):
-  [`Star Citizen PTU game telemetry - status report - build 13392454.pdf`](Star%20Citizen%20PTU%20game%20telemetry%20-%20status%20report%20-%20build%2013392454.pdf)
-- Archived Game.log notes:
-  [`archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md`](archive/STAR_CITIZEN_GAMELOG_ARCHIVE.md)
+- Star Citizen Telemetry API: https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/
+- Telemetry API 5.0.4 reference: https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/
+- Star Citizen SDK: https://github.com/cig-oss/starcitizen-sdk
+- Introducing Telemetry & StarDeck: https://robertsspaceindustries.com/comm-link/transmission/21500-Introducing-Telemetry-StarDeck

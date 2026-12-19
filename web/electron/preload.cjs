@@ -206,12 +206,6 @@ contextBridge.exposeInMainWorld("vestBridge", {
     ipcRenderer.invoke("starcitizen:setTelemetryEndpoint", payload),
   starcitizenSetTelemetryPassphrase: (passphrase) =>
     ipcRenderer.invoke("starcitizen:setTelemetryPassphrase", passphrase),
-  starcitizenBrowseGameFolder: () => ipcRenderer.invoke("starcitizen:browseGameFolder"),
-  starcitizenBrowseUserCfg: () => ipcRenderer.invoke("starcitizen:browseUserCfg"),
-  starcitizenCheckUserCfg: (targetPath) =>
-    ipcRenderer.invoke("starcitizen:checkUserCfg", targetPath),
-  starcitizenPatchUserCfg: (targetPath) =>
-    ipcRenderer.invoke("starcitizen:patchUserCfg", targetPath),
 
   // Predefined Effects Library API
   playEffect: (effectName) => ipcRenderer.invoke("effects:play", effectName),

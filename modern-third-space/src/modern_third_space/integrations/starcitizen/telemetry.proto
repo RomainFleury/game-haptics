@@ -1,13 +1,20 @@
 syntax = "proto3";
 package sc.game.telemetry.v1;
 
-// Community-reconstructed schema for Star Citizen's local GameTelemetryService.
-// Not an official CIG API. Field layout may change between LIVE/PTU builds.
-// Sources: public community notes / GameGlass data reference / PTU research posts.
+// Client schema for Star Citizen 5.0 GameTelemetryService.
+// Field numbers and names follow the official Star Citizen SDK 5.0.4
+// Protocol Buffers (package sc.game.telemetry.v1). Nested messages keep
+// the official field numbers used by TSC Haptics; unused official fields
+// are omitted and ignored by protobuf decoding.
 
 message Gauge {
   float current = 1;
   float max = 2;
+}
+
+message FrameHeader {
+  uint64 sequence = 1;
+  int64 game_time_unix_ms = 2;
 }
 
 message VehicleShields {
@@ -91,6 +98,8 @@ message VehicleFrame {
   reserved 1;
 }
 
+message WeaponsFrame {}
+
 message GameEvent {
   enum GameEventType {
     GAME_EVENT_TYPE_UNSPECIFIED = 0;
@@ -120,11 +129,11 @@ message FeedbackAxes {
 }
 
 message ForceFeedbackFrame {
+  reserved 1;
   FeedbackAxes angular = 2;
   FeedbackAxes linear = 3;
   float gunfire = 4;
   float stick_shaker = 5;
-  reserved 1;
 }
 
 message ActorVitals {
@@ -133,11 +142,11 @@ message ActorVitals {
   Gauge hunger = 3;
   Gauge thirst = 4;
   Gauge body_temperature = 5;
+  reserved 6;
   float heart_rate = 7;
   float gravity = 8;
   float pressure = 9;
   int32 intoxication_level = 10;
-  reserved 6;
 }
 
 message ActorEnvironment {
@@ -172,6 +181,10 @@ message ActorFrame {
   ActorEnvironment environment = 3;
 }
 
+message TurretFrame {
+  bool light_amplification = 1;
+}
+
 message GameFrame {
   enum GameState {
     GAME_STATE_UNSPECIFIED = 0;
@@ -187,14 +200,52 @@ message GameFrame {
 message TelemetryStreamRequest {}
 
 message TelemetryStreamResponse {
+  reserved 2;
+  FrameHeader header = 1;
   VehicleFrame vehicle = 3;
+  WeaponsFrame weapons = 4;
   EventsFrame events = 5;
   ActorFrame actor = 6;
   ForceFeedbackFrame force_feedback = 7;
+  TurretFrame turret = 8;
   GameFrame game = 9;
-  reserved 1, 2;
+}
+
+message TriggerGameActionRequest {
+  string action_name = 1;
+  optional uint32 hold_ms = 2;
+}
+
+enum TriggerGameActionStatus {
+  TRIGGER_GAME_ACTION_STATUS_UNSPECIFIED = 0;
+  TRIGGER_GAME_ACTION_STATUS_OK = 1;
+  TRIGGER_GAME_ACTION_STATUS_UNKNOWN_ACTION = 2;
+  TRIGGER_GAME_ACTION_STATUS_MAP_INACTIVE = 3;
+  TRIGGER_GAME_ACTION_STATUS_RATE_LIMITED = 4;
+  TRIGGER_GAME_ACTION_STATUS_FAILED = 5;
+  TRIGGER_GAME_ACTION_STATUS_HOLD_NOT_ALLOWED = 6;
+  TRIGGER_GAME_ACTION_STATUS_FILTERED = 7;
+}
+
+message TriggerGameActionResponse {
+  TriggerGameActionStatus status = 1;
+  string message = 2;
+}
+
+message ListTriggerableActionsRequest {}
+
+message TriggerableAction {
+  string action_name = 1;
+  string category = 2;
+  bool holdable = 3;
+}
+
+message ListTriggerableActionsResponse {
+  repeated TriggerableAction actions = 1;
 }
 
 service GameTelemetryService {
   rpc TelemetryStream(TelemetryStreamRequest) returns (stream TelemetryStreamResponse);
+  rpc TriggerGameAction(TriggerGameActionRequest) returns (TriggerGameActionResponse);
+  rpc ListTriggerableActions(ListTriggerableActionsRequest) returns (ListTriggerableActionsResponse);
 }
