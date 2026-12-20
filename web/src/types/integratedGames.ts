@@ -31,7 +31,7 @@ export interface IntegratedGameConfig {
   hasConfiguration?: boolean;
   /** Whether this game requires a mod */
   requiresMod?: boolean;
-  /** Tags for filtering */
+  /** Tags for filtering. A `beta` tag also shows a Beta chip on the Games list. */
   tags?: string[];
 }
 

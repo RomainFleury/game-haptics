@@ -159,7 +159,7 @@ export const integratedGames: IntegratedGameConfig[] = [
     hasConfiguration: true,
     hasSetupGuide: true,
     requiresMod: true,
-    tags: ["fps", "rpg", "beta"],
+    tags: ["fps", "rpg"],
   },
   {
     id: "titanfall2",
