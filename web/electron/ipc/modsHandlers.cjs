@@ -75,6 +75,13 @@ const MOD_CONFIG = {
     targetFolder: "mods",
     description: "DMF TCP client for Darktide haptic feedback",
   },
+  "vermintide2": {
+    name: "Warhammer: Vermintide 2",
+    directory: "vermintide2",
+    files: ["tsc_haptics/tsc_haptics.mod"],
+    targetFolder: "mods_src",
+    description: "VMF TCP client source for Vermintide 2 haptic feedback",
+  },
   "gunmancontracts": {
     name: "Gunman Contracts Standalone",
     directory: "gunmancontracts",

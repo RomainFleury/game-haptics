@@ -389,6 +389,29 @@ register_integration(GameIntegrationSpec(
     mod_url="https://github.com/RomainFleury/game-haptics/tree/master/darktide-mod",
 ))
 
+# Warhammer: Vermintide 2 (VMF TCP client)
+register_integration(GameIntegrationSpec(
+    game_id="vermintide2",
+    game_name="Warhammer: Vermintide 2",
+    integration_type=IntegrationType.TCP_CLIENT,
+    status=IntegrationStatus.BETA,
+    manager_module="vermintide2_manager",
+    manager_class="Vermintide2Manager",
+    daemon_commands=["vermintide2_start", "vermintide2_stop", "vermintide2_status", "vermintide2_event"],
+    event_types=[
+        "handgun_fire", "shotgun_fire", "crossbow_fire", "bow_fire",
+        "staff_fire", "beam_fire", "flamer_fire",
+        "melee_hit", "player_hit", "knocked_down", "death", "disabler",
+        "block", "perfect_block", "guard_broken", "push", "reload",
+        "weapon_swap", "heal", "overcharge", "low_health", "ability",
+        "boss_spawn", "revive", "dodge",
+    ],
+    has_directional_damage=True,
+    docs_file="docs-external-integrations-ideas/VERMINTIDE2_INTEGRATION.md",
+    requires_external_mod=True,
+    mod_url="https://github.com/RomainFleury/game-haptics/tree/master/vermintide2-mod",
+))
+
 # Star Citizen (local gRPC telemetry)
 register_integration(GameIntegrationSpec(
     game_id="starcitizen",

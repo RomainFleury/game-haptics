@@ -109,6 +109,11 @@ class CommandType(Enum):
     DARKTIDE_STOP = "darktide_stop"
     DARKTIDE_STATUS = "darktide_status"
     DARKTIDE_EVENT = "darktide_event"
+    # Warhammer: Vermintide 2 (VMF TCP client)
+    VERMINTIDE2_START = "vermintide2_start"
+    VERMINTIDE2_STOP = "vermintide2_stop"
+    VERMINTIDE2_STATUS = "vermintide2_status"
+    VERMINTIDE2_EVENT = "vermintide2_event"
     # Star Citizen local gRPC telemetry
     STARCITIZEN_START = "starcitizen_start"
     STARCITIZEN_STOP = "starcitizen_stop"
@@ -224,6 +229,9 @@ class EventType(Enum):
     DARKTIDE_STARTED = "darktide_started"
     DARKTIDE_STOPPED = "darktide_stopped"
     DARKTIDE_GAME_EVENT = "darktide_game_event"
+    VERMINTIDE2_STARTED = "vermintide2_started"
+    VERMINTIDE2_STOPPED = "vermintide2_stopped"
+    VERMINTIDE2_GAME_EVENT = "vermintide2_game_event"
     # Star Citizen local gRPC telemetry
     STARCITIZEN_STARTED = "starcitizen_started"
     STARCITIZEN_STOPPED = "starcitizen_stopped"
@@ -1470,6 +1478,77 @@ def response_darktide_event(
 ) -> Response:
     return Response(
         response="darktide_event",
+        req_id=req_id,
+        success=success,
+        message=error,
+    )
+
+
+def event_vermintide2_started() -> Event:
+    return Event(event=EventType.VERMINTIDE2_STARTED.value)
+
+
+def event_vermintide2_stopped() -> Event:
+    return Event(event=EventType.VERMINTIDE2_STOPPED.value)
+
+
+def event_vermintide2_game_event(
+    event_type: str,
+    params: Optional[Dict[str, Any]] = None,
+) -> Event:
+    return Event(
+        event=EventType.VERMINTIDE2_GAME_EVENT.value,
+        event_type=event_type,
+        params=params,
+        hand=(params or {}).get("hand"),
+    )
+
+
+def response_vermintide2_start(
+    success: bool,
+    error: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    return Response(
+        response="vermintide2_start",
+        req_id=req_id,
+        success=success,
+        message=error,
+    )
+
+
+def response_vermintide2_stop(success: bool, req_id: Optional[str] = None) -> Response:
+    return Response(
+        response="vermintide2_stop",
+        req_id=req_id,
+        success=success,
+    )
+
+
+def response_vermintide2_status(
+    running: bool,
+    events_received: int = 0,
+    last_event_ts: Optional[float] = None,
+    last_event_type: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    return Response(
+        response="vermintide2_status",
+        req_id=req_id,
+        running=running,
+        events_received=events_received,
+        last_event_ts=last_event_ts,
+        last_event_type=last_event_type,
+    )
+
+
+def response_vermintide2_event(
+    success: bool,
+    error: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    return Response(
+        response="vermintide2_event",
         req_id=req_id,
         success=success,
         message=error,

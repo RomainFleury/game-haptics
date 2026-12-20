@@ -18,6 +18,7 @@ const { registerUt2004Handlers } = require("./ut2004Handlers.cjs");
 const { registerBattleSisterHandlers } = require("./battlesisterHandlers.cjs");
 const { registerGunmanContractsHandlers } = require("./gunmancontractsHandlers.cjs");
 const { registerDarktideHandlers } = require("./darktideHandlers.cjs");
+const { registerVermintide2Handlers } = require("./vermintide2Handlers.cjs");
 const { registerCyberpunkHandlers } = require("./cyberpunkHandlers.cjs");
 const { registerTitanfall2Handlers } = require("./titanfall2Handlers.cjs");
 const { registerStarCitizenHandlers } = require("./starcitizenHandlers.cjs");
@@ -71,6 +72,9 @@ function registerAllHandlers(getDaemonBridge, getMainWindow, reconnectToDaemon) 
 
   // Darktide DMF integration handlers
   registerDarktideHandlers(getMainWindow);
+
+  // Vermintide 2 VMF integration handlers
+  registerVermintide2Handlers(getMainWindow);
 
   // Cyberpunk 2077 integration handlers
   registerCyberpunkHandlers(getMainWindow);

@@ -23,7 +23,9 @@ mods/
 │   └── README.md
 ├── gunmancontracts/       # Gunman Contracts MelonLoader README (build DLL from gunmancontracts-mod/)
 │   └── README.md
-└── darktide/              # Darktide DMF mod (source from darktide-mod/)
+├── darktide/              # Darktide DMF mod (source from darktide-mod/)
+│   └── tsc_haptics/
+└── vermintide2/           # Vermintide 2 VMF mod source (from vermintide2-mod/)
     └── tsc_haptics/
 ```
 

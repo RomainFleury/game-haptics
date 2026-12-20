@@ -8,6 +8,7 @@ export { Ut2004IntegrationPage } from "./Ut2004IntegrationPage";
 export { BattleSisterIntegrationPage } from "./BattleSisterIntegrationPage";
 export { GunmanContractsIntegrationPage } from "./GunmanContractsIntegrationPage";
 export { DarktideIntegrationPage } from "./DarktideIntegrationPage";
+export { Vermintide2IntegrationPage } from "./Vermintide2IntegrationPage";
 export { CyberpunkIntegrationPage } from "./CyberpunkIntegrationPage";
 export { Titanfall2IntegrationPage } from "./Titanfall2IntegrationPage";
 export { StarCitizenIntegrationPage } from "./StarCitizenIntegrationPage";
