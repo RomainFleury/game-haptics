@@ -82,6 +82,9 @@ if (-not $SkipMelon) {
     Require-File "mods\gunmancontracts\TSCHaptics_GunmanContracts.dll"
 }
 
+Require-File "mods\darktide\tsc_haptics\tsc_haptics.mod"
+Require-File "mods\darktide\tsc_haptics\scripts\mods\tsc_haptics\tsc_haptics.lua"
+
 # --- L4D2 VScripts (source of truth for electron-builder) ---
 if (-not $SkipL4d2Check) {
     Write-Host ""

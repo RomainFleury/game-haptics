@@ -1,0 +1,12 @@
+{
+    "name": "TSC Haptics",
+    "author": "TSC Haptics",
+    "version": "0.1.0",
+    "description": "Sends local Darktide combat events to the TSC Haptics daemon on TCP 5050.",
+    "dependencies": {
+        "required": [],
+        "self_after": [],
+        "self_before": []
+    },
+    "localization": {}
+}

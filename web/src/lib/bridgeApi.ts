@@ -873,6 +873,60 @@ declare global {
         warning?: string;
         error?: string;
       }>;
+      darktideStart: () => Promise<{ success: boolean; error?: string }>;
+      darktideStop: () => Promise<{ success: boolean; error?: string }>;
+      darktideStatus: () => Promise<{
+        success: boolean;
+        running: boolean;
+        events_received?: number;
+        last_event_ts?: number | null;
+        last_event_type?: string | null;
+        error?: string;
+      }>;
+      darktideGetSettings: () => Promise<{
+        success: boolean;
+        gameDir?: string | null;
+        solenoidRecoil?: SolenoidRecoilSettings;
+        enabledEvents?: Record<string, boolean>;
+        error?: string;
+      }>;
+      darktideSetSolenoidRecoil: (
+        solenoidRecoil: Partial<SolenoidRecoilSettings>
+      ) => Promise<{ success: boolean; solenoidRecoil?: SolenoidRecoilSettings; error?: string }>;
+      darktideSetEnabledEvents: (
+        enabledEvents: Record<string, boolean>
+      ) => Promise<{ success: boolean; enabledEvents?: Record<string, boolean>; error?: string }>;
+      darktideBrowseGameDir: () => Promise<{
+        success: boolean;
+        gameDir?: string;
+        canceled?: boolean;
+        error?: string;
+      }>;
+      darktideGetGameDir: () => Promise<{
+        success: boolean;
+        gameDir?: string | null;
+        error?: string;
+      }>;
+      darktideSetGameDir: (gameDir: string | null) => Promise<{ success: boolean; error?: string }>;
+      darktideCheckModInstalled: () => Promise<{
+        success: boolean;
+        installed?: boolean;
+        loaderInstalled?: boolean;
+        dmfInstalled?: boolean;
+        modInstalled?: boolean;
+        loadOrderInstalled?: boolean;
+        sourceAvailable?: boolean;
+        missingFiles?: string[];
+        gameDir?: string;
+        error?: string;
+      }>;
+      darktideInstallMod: () => Promise<{
+        success: boolean;
+        copiedFiles?: string[];
+        destination?: string;
+        warning?: string;
+        error?: string;
+      }>;
       cyberpunkStart: () => Promise<{ success: boolean; error?: string }>;
       cyberpunkStop: () => Promise<{ success: boolean; error?: string }>;
       cyberpunkStatus: () => Promise<{
@@ -1974,6 +2028,83 @@ export async function gunmancontractsInstallMod(): Promise<{
   error?: string;
 }> {
   return await ensureBridge().gunmancontractsInstallMod();
+}
+
+export type DarktideStatus = {
+  success?: boolean;
+  running: boolean;
+  events_received?: number;
+  last_event_ts?: number | null;
+  last_event_type?: string | null;
+  error?: string;
+};
+
+export async function darktideStart(): Promise<{ success: boolean; error?: string }> {
+  return await ensureBridge().darktideStart();
+}
+
+export async function darktideStop(): Promise<{ success: boolean; error?: string }> {
+  return await ensureBridge().darktideStop();
+}
+
+export async function darktideStatus(): Promise<DarktideStatus> {
+  return await ensureBridge().darktideStatus();
+}
+
+export async function darktideGetSettings(): Promise<{
+  success: boolean;
+  gameDir?: string | null;
+  solenoidRecoil?: SolenoidRecoilSettings;
+  enabledEvents?: Record<string, boolean>;
+  error?: string;
+}> {
+  return await ensureBridge().darktideGetSettings();
+}
+
+export async function darktideSetSolenoidRecoil(
+  solenoidRecoil: Partial<SolenoidRecoilSettings>
+): Promise<{ success: boolean; solenoidRecoil?: SolenoidRecoilSettings; error?: string }> {
+  return await ensureBridge().darktideSetSolenoidRecoil(solenoidRecoil);
+}
+
+export async function darktideSetEnabledEvents(
+  enabledEvents: Record<string, boolean>
+): Promise<{ success: boolean; enabledEvents?: Record<string, boolean>; error?: string }> {
+  return await ensureBridge().darktideSetEnabledEvents(enabledEvents);
+}
+
+export async function darktideBrowseGameDir(): Promise<{
+  success: boolean;
+  gameDir?: string;
+  canceled?: boolean;
+  error?: string;
+}> {
+  return await ensureBridge().darktideBrowseGameDir();
+}
+
+export async function darktideCheckModInstalled(): Promise<{
+  success: boolean;
+  installed?: boolean;
+  loaderInstalled?: boolean;
+  dmfInstalled?: boolean;
+  modInstalled?: boolean;
+  loadOrderInstalled?: boolean;
+  sourceAvailable?: boolean;
+  missingFiles?: string[];
+  gameDir?: string;
+  error?: string;
+}> {
+  return await ensureBridge().darktideCheckModInstalled();
+}
+
+export async function darktideInstallMod(): Promise<{
+  success: boolean;
+  copiedFiles?: string[];
+  destination?: string;
+  warning?: string;
+  error?: string;
+}> {
+  return await ensureBridge().darktideInstallMod();
 }
 
 export type CyberpunkStatus = {

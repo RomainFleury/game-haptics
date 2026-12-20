@@ -8,6 +8,12 @@ This file helps AI assistants quickly understand recent project evolution.
 
 ## Unreleased
 
+### Added
+
+- **Darktide** beta integration: DMF mod `tsc_haptics` sends local combat events
+  to the daemon. Core fire, hits, and death are on by default. Block, perfect
+  block, guard break, and other extra cues can be enabled on the Darktide page.
+
 ### Changed
 
 - **Star Citizen** now uses the official 5.0 Telemetry API (SDK 5.0.4):

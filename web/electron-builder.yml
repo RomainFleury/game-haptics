@@ -81,6 +81,12 @@ extraResources:
       - "*.dll"
       - "README.md"
 
+  # Darktide DMF mod (tsc_haptics folder, plus README)
+  - from: "../mods/darktide/"
+    to: "mods/darktide/"
+    filter:
+      - "**/*"
+
   # Gunman Contracts MelonLoader DLL (built TSCHaptics_GunmanContracts.dll, plus README)
   - from: "../mods/gunmancontracts/"
     to: "mods/gunmancontracts/"

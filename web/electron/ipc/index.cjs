@@ -17,6 +17,7 @@ const { registerCoj2Handlers } = require("./coj2Handlers.cjs");
 const { registerUt2004Handlers } = require("./ut2004Handlers.cjs");
 const { registerBattleSisterHandlers } = require("./battlesisterHandlers.cjs");
 const { registerGunmanContractsHandlers } = require("./gunmancontractsHandlers.cjs");
+const { registerDarktideHandlers } = require("./darktideHandlers.cjs");
 const { registerCyberpunkHandlers } = require("./cyberpunkHandlers.cjs");
 const { registerTitanfall2Handlers } = require("./titanfall2Handlers.cjs");
 const { registerStarCitizenHandlers } = require("./starcitizenHandlers.cjs");
@@ -68,6 +69,9 @@ function registerAllHandlers(getDaemonBridge, getMainWindow, reconnectToDaemon) 
   // Gunman Contracts Standalone integration handlers
   registerGunmanContractsHandlers(getMainWindow);
 
+  // Darktide DMF integration handlers
+  registerDarktideHandlers(getMainWindow);
+
   // Cyberpunk 2077 integration handlers
   registerCyberpunkHandlers(getMainWindow);
 
@@ -107,6 +111,7 @@ module.exports = {
   registerCoj2Handlers,
   registerBattleSisterHandlers,
   registerGunmanContractsHandlers,
+  registerDarktideHandlers,
   registerCyberpunkHandlers,
   registerStarCitizenHandlers,
   registerEffectsHandlers,

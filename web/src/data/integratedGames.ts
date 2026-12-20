@@ -114,6 +114,18 @@ export const integratedGames: IntegratedGameConfig[] = [
     tags: ["vr", "fps", "warhammer", "beta"],
   },
   {
+    id: "darktide",
+    name: "Warhammer 40,000: Darktide",
+    description: "Co-op shooter haptics via DMF TCP events, with optional block feedback",
+    vest: true,
+    recoil: true,
+    steamAppId: 1361210,
+    hasConfiguration: true,
+    hasSetupGuide: true,
+    requiresMod: true,
+    tags: ["fps", "coop", "warhammer", "beta"],
+  },
+  {
     id: "gunmancontracts",
     name: "Gunman Contracts Standalone",
     description: "VR shooter haptics via MelonLoader TCP events",

@@ -571,6 +571,13 @@ class TestIntegrationSnapshot:
             "has_manager": True,
             "event_count_min": 8,
         },
+        "darktide": {
+            "game_name": "Warhammer 40,000: Darktide",
+            "integration_type": "tcp_client",
+            "status": "beta",
+            "has_manager": True,
+            "event_count_min": 20,
+        },
         "starcitizen": {
             "game_name": "Star Citizen",
             "integration_type": "grpc_client",

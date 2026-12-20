@@ -122,6 +122,7 @@ async function prepareBundledMods() {
     "mods/pistolwhip/TSCHaptics_PistolWhip.dll",
     "mods/battlesister/TSCHaptics_BattleSister.dll",
     "mods/gunmancontracts/TSCHaptics_GunmanContracts.dll",
+    "mods/darktide/tsc_haptics/tsc_haptics.mod",
   ];
   for (const rel of required) {
     const full = resolve(PROJECT_ROOT, rel);
@@ -242,6 +243,7 @@ async function main() {
         "mods/pistolwhip/TSCHaptics_PistolWhip.dll",
         "mods/battlesister/TSCHaptics_BattleSister.dll",
         "mods/gunmancontracts/TSCHaptics_GunmanContracts.dll",
+        "mods/darktide/tsc_haptics/tsc_haptics.mod",
       ];
       for (const rel of required) {
         if (!existsSync(resolve(PROJECT_ROOT, rel))) {
