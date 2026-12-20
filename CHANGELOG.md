@@ -10,7 +10,7 @@ This file helps AI assistants quickly understand recent project evolution.
 
 ### Added
 
-- **Games list** shows a Beta chip for integrations tagged `beta`, including Darktide and Vermintide 2.
+- **Games list** shows a Beta chip for integrations tagged `beta`, including Darktide and Vermintide 2. Cyberpunk 2077 is no longer tagged beta.
 - **Vermintide 2** beta integration: VMF mod `tsc_haptics` sends local combat
   events to the daemon. Core fire, hits, knockdown, and death are on by default.
   Block, timed block, guard break, and other extra cues can be enabled on the
