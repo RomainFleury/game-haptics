@@ -28,6 +28,9 @@ function GameRow({ game }: { game: IntegratedGameConfig }) {
           {game.requiresMod && (
             <span className={`${chipBase} bg-amber-500/10 text-amber-300/90`}>Mod</span>
           )}
+          {game.tags?.includes("beta") && (
+            <span className={`${chipBase} bg-violet-500/10 text-violet-300/90`}>Beta</span>
+          )}
         </div>
       </div>
 
