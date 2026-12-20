@@ -21,8 +21,10 @@ mods/
 │   └── README.md
 ├── battlesister/          # Battle Sister MelonLoader README (build DLL from battlesister-mod/)
 │   └── README.md
-└── gunmancontracts/       # Gunman Contracts MelonLoader README (build DLL from gunmancontracts-mod/)
-    └── README.md
+├── gunmancontracts/       # Gunman Contracts MelonLoader README (build DLL from gunmancontracts-mod/)
+│   └── README.md
+└── darktide/              # Darktide DMF mod (source from darktide-mod/)
+    └── tsc_haptics/
 ```
 
 ## Building Mods

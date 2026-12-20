@@ -196,6 +196,7 @@ Game mods are bundled with the app in `resources/mods/`:
 | `mods/coj2/dinput8.dll` | `coj2-mod/build.ps1` (or committed under `mods/coj2/`) | MSVC x86 tools if rebuilding |
 | `mods/ut2004/README.md` + `Classes/*.uc` (+ optional `.u`) | checked in from `ut2004-mod/` | UT2004 + `ucc.exe` only if staging a prebuilt `.u` |
 | `mods/mafia3/lua/tschaptics/main.lua` | checked in-repo | — |
+| `mods/darktide/tsc_haptics/` | checked in from `darktide-mod/` | — |
 
 Shipped binaries under `mods/**/*.dll` are versioned when present (`!mods/**/*.dll` in `.gitignore`). Melon/TF2 DLLs are still rebuilt at release time when the build machine has the required SDKs / game installs.
 

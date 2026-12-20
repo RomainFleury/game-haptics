@@ -79,6 +79,13 @@ These documents outline approaches, patterns, and implementation strategies for 
   - Source available: bHaptics and OWO GitHub repos
   - 📋 **PLANNED** - Ready for implementation
 
+- **`DARKTIDE_INTEGRATION.md`** - Warhammer 40,000: Darktide via DMF TCP
+  - Client-side `tsc_haptics` mod sends local combat events to the daemon
+  - Core fire, hits, toughness, disablers, knockdown, and death are on by default
+  - Blocks, perfect blocks, guard breaks, and other extra cues are optional toggles
+  - Steam App ID 1361210; requires Darktide Mod Loader and DMF
+  - **BETA** - See `darktide-mod/`
+
 - **`BATTLESISTER_INTEGRATION.md`** - Warhammer 40,000: Battle Sister via MelonLoader TCP
   - Harmony patches from [BattleSister_bhaptics](https://github.com/floh-bhaptics/BattleSister_bhaptics)
   - Events: bolter/grenade-launcher fire, melee, two-hand brace, directional hits, explosions, death, low health

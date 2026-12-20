@@ -104,6 +104,11 @@ class CommandType(Enum):
     TITANFALL2_STOP = "titanfall2_stop"
     TITANFALL2_STATUS = "titanfall2_status"
     TITANFALL2_EVENT = "titanfall2_event"
+    # Warhammer 40,000: Darktide (DMF TCP client)
+    DARKTIDE_START = "darktide_start"
+    DARKTIDE_STOP = "darktide_stop"
+    DARKTIDE_STATUS = "darktide_status"
+    DARKTIDE_EVENT = "darktide_event"
     # Star Citizen local gRPC telemetry
     STARCITIZEN_START = "starcitizen_start"
     STARCITIZEN_STOP = "starcitizen_stop"
@@ -215,6 +220,10 @@ class EventType(Enum):
     TITANFALL2_STARTED = "titanfall2_started"
     TITANFALL2_STOPPED = "titanfall2_stopped"
     TITANFALL2_GAME_EVENT = "titanfall2_game_event"
+    # Warhammer 40,000: Darktide
+    DARKTIDE_STARTED = "darktide_started"
+    DARKTIDE_STOPPED = "darktide_stopped"
+    DARKTIDE_GAME_EVENT = "darktide_game_event"
     # Star Citizen local gRPC telemetry
     STARCITIZEN_STARTED = "starcitizen_started"
     STARCITIZEN_STOPPED = "starcitizen_stopped"
@@ -1390,6 +1399,77 @@ def response_gunmancontracts_event(
 ) -> Response:
     return Response(
         response="gunmancontracts_event",
+        req_id=req_id,
+        success=success,
+        message=error,
+    )
+
+
+def event_darktide_started() -> Event:
+    return Event(event=EventType.DARKTIDE_STARTED.value)
+
+
+def event_darktide_stopped() -> Event:
+    return Event(event=EventType.DARKTIDE_STOPPED.value)
+
+
+def event_darktide_game_event(
+    event_type: str,
+    params: Optional[Dict[str, Any]] = None,
+) -> Event:
+    return Event(
+        event=EventType.DARKTIDE_GAME_EVENT.value,
+        event_type=event_type,
+        params=params,
+        hand=(params or {}).get("hand"),
+    )
+
+
+def response_darktide_start(
+    success: bool,
+    error: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    return Response(
+        response="darktide_start",
+        req_id=req_id,
+        success=success,
+        message=error,
+    )
+
+
+def response_darktide_stop(success: bool, req_id: Optional[str] = None) -> Response:
+    return Response(
+        response="darktide_stop",
+        req_id=req_id,
+        success=success,
+    )
+
+
+def response_darktide_status(
+    running: bool,
+    events_received: int = 0,
+    last_event_ts: Optional[float] = None,
+    last_event_type: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    return Response(
+        response="darktide_status",
+        req_id=req_id,
+        running=running,
+        events_received=events_received,
+        last_event_ts=last_event_ts,
+        last_event_type=last_event_type,
+    )
+
+
+def response_darktide_event(
+    success: bool,
+    error: Optional[str] = None,
+    req_id: Optional[str] = None,
+) -> Response:
+    return Response(
+        response="darktide_event",
         req_id=req_id,
         success=success,
         message=error,

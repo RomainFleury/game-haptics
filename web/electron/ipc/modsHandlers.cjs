@@ -68,6 +68,13 @@ const MOD_CONFIG = {
     targetFolder: "Mods",
     description: "MelonLoader TCP client for Battle Sister haptic feedback",
   },
+  "darktide": {
+    name: "Warhammer 40,000: Darktide",
+    directory: "darktide",
+    files: ["tsc_haptics/tsc_haptics.mod"],
+    targetFolder: "mods",
+    description: "DMF TCP client for Darktide haptic feedback",
+  },
   "gunmancontracts": {
     name: "Gunman Contracts Standalone",
     directory: "gunmancontracts",

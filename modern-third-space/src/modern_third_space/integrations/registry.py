@@ -365,6 +365,30 @@ register_integration(GameIntegrationSpec(
     docs_file="docs-feature-ideas/generic-screen-health-watcher/conception/initial-project.md",
 ))
 
+# Warhammer 40,000: Darktide (DMF TCP client)
+register_integration(GameIntegrationSpec(
+    game_id="darktide",
+    game_name="Warhammer 40,000: Darktide",
+    integration_type=IntegrationType.TCP_CLIENT,
+    status=IntegrationStatus.BETA,
+    manager_module="darktide_manager",
+    manager_class="DarktideManager",
+    daemon_commands=["darktide_start", "darktide_stop", "darktide_status", "darktide_event"],
+    event_types=[
+        "gun_fire", "rifle_fire", "shotgun_fire", "plasma_fire", "flamer_fire",
+        "melee_hit", "player_hit", "toughness_broken", "knocked_down", "death",
+        "disabler", "explosion",
+        "block", "perfect_block", "guard_broken", "push", "reload", "weapon_swap",
+        "heal", "corruption", "low_health", "suppression", "stamina_depleted",
+        "dodge", "tired_dodge", "boss_spawn", "ability", "grenade",
+        "friendly_fire", "peril", "revive",
+    ],
+    has_directional_damage=True,
+    docs_file="docs-external-integrations-ideas/DARKTIDE_INTEGRATION.md",
+    requires_external_mod=True,
+    mod_url="https://github.com/RomainFleury/game-haptics/tree/master/darktide-mod",
+))
+
 # Star Citizen (local gRPC telemetry)
 register_integration(GameIntegrationSpec(
     game_id="starcitizen",
