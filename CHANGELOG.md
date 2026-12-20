@@ -10,6 +10,11 @@ This file helps AI assistants quickly understand recent project evolution.
 
 ### Added
 
+- **Vermintide 2** beta integration: VMF mod `tsc_haptics` sends local combat
+  events to the daemon. Core fire, hits, knockdown, and death are on by default.
+  Block, timed block, guard break, and other extra cues can be enabled on the
+  Vermintide 2 page. The game loads a Workshop bundle, so the source still has
+  to be built with Vermintide Mod Builder and played on the Modded Realm.
 - **Darktide** beta integration: DMF mod `tsc_haptics` sends local combat events
   to the daemon. Core fire, hits, and death are on by default. Block, perfect
   block, guard break, and other extra cues can be enabled on the Darktide page.

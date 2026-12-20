@@ -1,0 +1,11 @@
+mod = [
+	"tsc_haptics"
+]
+
+package = [
+	"resource_packages/tsc_haptics/tsc_haptics"
+]
+
+lua = [
+	"scripts/mods/tsc_haptics/*"
+]

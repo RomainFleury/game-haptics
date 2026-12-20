@@ -87,6 +87,12 @@ extraResources:
     filter:
       - "**/*"
 
+  # Vermintide 2 VMF mod source (tsc_haptics folder, plus README)
+  - from: "../mods/vermintide2/"
+    to: "mods/vermintide2/"
+    filter:
+      - "**/*"
+
   # Gunman Contracts MelonLoader DLL (built TSCHaptics_GunmanContracts.dll, plus README)
   - from: "../mods/gunmancontracts/"
     to: "mods/gunmancontracts/"

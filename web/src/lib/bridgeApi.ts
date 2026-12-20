@@ -927,6 +927,59 @@ declare global {
         warning?: string;
         error?: string;
       }>;
+      vermintide2Start: () => Promise<{ success: boolean; error?: string }>;
+      vermintide2Stop: () => Promise<{ success: boolean; error?: string }>;
+      vermintide2Status: () => Promise<{
+        success: boolean;
+        running: boolean;
+        events_received?: number;
+        last_event_ts?: number | null;
+        last_event_type?: string | null;
+        error?: string;
+      }>;
+      vermintide2GetSettings: () => Promise<{
+        success: boolean;
+        gameDir?: string | null;
+        solenoidRecoil?: SolenoidRecoilSettings;
+        enabledEvents?: Record<string, boolean>;
+        error?: string;
+      }>;
+      vermintide2SetSolenoidRecoil: (
+        solenoidRecoil: Partial<SolenoidRecoilSettings>
+      ) => Promise<{ success: boolean; solenoidRecoil?: SolenoidRecoilSettings; error?: string }>;
+      vermintide2SetEnabledEvents: (
+        enabledEvents: Record<string, boolean>
+      ) => Promise<{ success: boolean; enabledEvents?: Record<string, boolean>; error?: string }>;
+      vermintide2BrowseGameDir: () => Promise<{
+        success: boolean;
+        gameDir?: string;
+        canceled?: boolean;
+        error?: string;
+      }>;
+      vermintide2GetGameDir: () => Promise<{
+        success: boolean;
+        gameDir?: string | null;
+        error?: string;
+      }>;
+      vermintide2SetGameDir: (gameDir: string | null) => Promise<{ success: boolean; error?: string }>;
+      vermintide2CheckModInstalled: () => Promise<{
+        success: boolean;
+        installed?: boolean;
+        gameInstalled?: boolean;
+        vmfInstalled?: boolean;
+        modInstalled?: boolean;
+        sourceAvailable?: boolean;
+        missingFiles?: string[];
+        gameDir?: string;
+        error?: string;
+      }>;
+      vermintide2InstallMod: () => Promise<{
+        success: boolean;
+        copiedFiles?: string[];
+        destination?: string;
+        warning?: string;
+        error?: string;
+      }>;
       cyberpunkStart: () => Promise<{ success: boolean; error?: string }>;
       cyberpunkStop: () => Promise<{ success: boolean; error?: string }>;
       cyberpunkStatus: () => Promise<{
@@ -2105,6 +2158,82 @@ export async function darktideInstallMod(): Promise<{
   error?: string;
 }> {
   return await ensureBridge().darktideInstallMod();
+}
+
+export type Vermintide2Status = {
+  success?: boolean;
+  running: boolean;
+  events_received?: number;
+  last_event_ts?: number | null;
+  last_event_type?: string | null;
+  error?: string;
+};
+
+export async function vermintide2Start(): Promise<{ success: boolean; error?: string }> {
+  return await ensureBridge().vermintide2Start();
+}
+
+export async function vermintide2Stop(): Promise<{ success: boolean; error?: string }> {
+  return await ensureBridge().vermintide2Stop();
+}
+
+export async function vermintide2Status(): Promise<Vermintide2Status> {
+  return await ensureBridge().vermintide2Status();
+}
+
+export async function vermintide2GetSettings(): Promise<{
+  success: boolean;
+  gameDir?: string | null;
+  solenoidRecoil?: SolenoidRecoilSettings;
+  enabledEvents?: Record<string, boolean>;
+  error?: string;
+}> {
+  return await ensureBridge().vermintide2GetSettings();
+}
+
+export async function vermintide2SetSolenoidRecoil(
+  solenoidRecoil: Partial<SolenoidRecoilSettings>
+): Promise<{ success: boolean; solenoidRecoil?: SolenoidRecoilSettings; error?: string }> {
+  return await ensureBridge().vermintide2SetSolenoidRecoil(solenoidRecoil);
+}
+
+export async function vermintide2SetEnabledEvents(
+  enabledEvents: Record<string, boolean>
+): Promise<{ success: boolean; enabledEvents?: Record<string, boolean>; error?: string }> {
+  return await ensureBridge().vermintide2SetEnabledEvents(enabledEvents);
+}
+
+export async function vermintide2BrowseGameDir(): Promise<{
+  success: boolean;
+  gameDir?: string;
+  canceled?: boolean;
+  error?: string;
+}> {
+  return await ensureBridge().vermintide2BrowseGameDir();
+}
+
+export async function vermintide2CheckModInstalled(): Promise<{
+  success: boolean;
+  installed?: boolean;
+  gameInstalled?: boolean;
+  vmfInstalled?: boolean;
+  modInstalled?: boolean;
+  sourceAvailable?: boolean;
+  missingFiles?: string[];
+  gameDir?: string;
+  error?: string;
+}> {
+  return await ensureBridge().vermintide2CheckModInstalled();
+}
+
+export async function vermintide2InstallMod(): Promise<{
+  success: boolean;
+  copiedFiles?: string[];
+  destination?: string;
+  warning?: string;
+  error?: string;
+}> {
+  return await ensureBridge().vermintide2InstallMod();
 }
 
 export type CyberpunkStatus = {

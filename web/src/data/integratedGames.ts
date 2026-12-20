@@ -126,6 +126,18 @@ export const integratedGames: IntegratedGameConfig[] = [
     tags: ["fps", "coop", "warhammer", "beta"],
   },
   {
+    id: "vermintide2",
+    name: "Warhammer: Vermintide 2",
+    description: "Co-op melee haptics via VMF TCP events, with optional block feedback",
+    vest: true,
+    recoil: true,
+    steamAppId: 552500,
+    hasConfiguration: true,
+    hasSetupGuide: true,
+    requiresMod: true,
+    tags: ["fps", "coop", "warhammer", "beta"],
+  },
+  {
     id: "gunmancontracts",
     name: "Gunman Contracts Standalone",
     description: "VR shooter haptics via MelonLoader TCP events",

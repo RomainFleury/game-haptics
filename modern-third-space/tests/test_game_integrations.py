@@ -578,6 +578,13 @@ class TestIntegrationSnapshot:
             "has_manager": True,
             "event_count_min": 20,
         },
+        "vermintide2": {
+            "game_name": "Warhammer: Vermintide 2",
+            "integration_type": "tcp_client",
+            "status": "beta",
+            "has_manager": True,
+            "event_count_min": 20,
+        },
         "starcitizen": {
             "game_name": "Star Citizen",
             "integration_type": "grpc_client",

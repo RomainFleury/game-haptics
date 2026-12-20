@@ -79,6 +79,13 @@ These documents outline approaches, patterns, and implementation strategies for 
   - Source available: bHaptics and OWO GitHub repos
   - 📋 **PLANNED** - Ready for implementation
 
+- **`VERMINTIDE2_INTEGRATION.md`** - Warhammer: Vermintide 2 via VMF TCP
+  - Client-side `tsc_haptics` mod sends local combat events to the daemon
+  - Core fire, hits, special grabs, knockdown, and death are on by default
+  - Blocks, timed blocks, guard breaks, and other extra cues are optional toggles
+  - Steam App ID 552500; requires VMF, a Workshop bundle, and the Modded Realm
+  - **BETA** - See `vermintide2-mod/`
+
 - **`DARKTIDE_INTEGRATION.md`** - Warhammer 40,000: Darktide via DMF TCP
   - Client-side `tsc_haptics` mod sends local combat events to the daemon
   - Core fire, hits, toughness, disablers, knockdown, and death are on by default
